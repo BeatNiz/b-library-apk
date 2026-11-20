@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' version '8.13.2' }
+android {
+    namespace 'com.beatniz.blibrary'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.beatniz.blibrary'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '0.1'
+    }
+}
