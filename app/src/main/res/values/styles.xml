@@ -1,0 +1,20 @@
+<resources>
+    <style name="AstroTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#ffbc54</item>
+        <item name="android:colorButtonNormal">#252d37</item>
+        <item name="android:colorBackground">#10141b</item>
+        <item name="android:windowBackground">#10141b</item>
+        <item name="android:statusBarColor">#10141b</item>
+        <item name="android:navigationBarColor">#10141b</item>
+    </style>
+    <style name="PrismTheme" parent="AstroTheme">
+        <item name="android:colorAccent">#dedede</item>
+        <item name="android:colorButtonNormal">#202020</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:textColorPrimary">#f3f3f3</item>
+        <item name="android:textColorSecondary">#cccccc</item>
+    </style>
+</resources>

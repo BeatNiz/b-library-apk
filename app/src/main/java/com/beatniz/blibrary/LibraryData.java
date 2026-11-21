@@ -14,6 +14,7 @@ final class LibraryData {
   static final String[] states = {"Sin empezar", "En lectura", "Terminado"};
 
   static void backup(MainActivity a, File target) throws Exception {
+    checkIdle(a);
     JSONObject t = new JSONObject(), android = new JSONObject();
     for (String table : tables) t.put(table, new JSONArray());
     Set<String> dirs = a.organize.folders();
@@ -48,7 +49,10 @@ final class LibraryData {
                 new JSONArray()
                     .put(path)
                     .put(a.page(id))
-                    .put(a.shelf.getLong("used." + id, 0) / 1000));
+                    .put(
+                        a.shelf.contains("used." + id)
+                            ? a.shelf.getLong("used." + id, 0) / 1000
+                            : JSONObject.NULL));
       t.getJSONArray("reading_modes")
           .put(
               new JSONArray()
@@ -116,6 +120,7 @@ final class LibraryData {
   }
 
   static String restore(MainActivity a, Uri uri, boolean replace) throws Exception {
+    checkIdle(a);
     JSONObject backup = new JSONObject(json(a, uri));
     int version = backup.getInt("version");
     if (!"B-Library".equals(backup.getString("format")) || version < 1 || version > 4)
@@ -148,7 +153,7 @@ final class LibraryData {
         if (m == null) continue;
         if (table.equals("recent")) {
           m.put("page", row.getInt(1));
-          m.put("used", row.optLong(2, 0) * 1000);
+          if (!row.isNull(2)) m.put("used", row.getLong(2) * 1000);
         } else if (table.equals("reading_modes")) {
           m.put("rtl", row.getInt(1) != 0);
           m.put("spread", row.getInt(2) != 0);
@@ -234,12 +239,25 @@ final class LibraryData {
         + ". Los títulos pendientes permiten localizar el original.";
   }
 
+  static void checkIdle(MainActivity a) throws IOException {
+    for (String key : a.shelf.getAll().keySet())
+      if (key.startsWith("move."))
+        throw new IOException(
+            "Reintenta el movimiento pendiente o localiza el original antes de respaldar o"
+                + " restaurar la colección.");
+  }
+
   private static void apply(MainActivity a, SharedPreferences.Editor e, String id, Object value)
       throws Exception {
     JSONObject m = (JSONObject) value;
     for (String key : a.shelf.getAll().keySet())
       if (key.startsWith("mark." + id + ".")) e.remove(key);
-    e.remove("page." + id).remove("used." + id).remove("order." + id).remove("completed." + id);
+    e.remove("page." + id)
+        .remove("used." + id)
+        .remove("order." + id)
+        .remove("completed." + id)
+        .remove("rtl." + id)
+        .remove("spread." + id);
     for (Iterator<String> it = m.keys(); it.hasNext(); ) {
       String f = it.next(), key = f + "." + id;
       if (f.startsWith("mark:")) e.putString("mark." + id + "." + f.substring(5), m.getString(f));

@@ -1,0 +1,163 @@
+package com.beatniz.blibrary;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import java.util.*;
+import org.json.*;
+
+final class ScenesScreen {
+  final MainActivity a;
+  final String book;
+  String query = "", tag = "";
+
+  ScenesScreen(MainActivity a, String book) {
+    this.a = a;
+    this.book = book;
+  }
+
+  List<String> keys() {
+    List<String> found = new ArrayList<>();
+    for (String id : book == null ? a.collection.ids() : Collections.singletonList(book)) {
+      for (String key : a.shelf.getAll().keySet())
+        if (key.startsWith("mark." + id + "."))
+          try {
+            JSONObject m = new JSONObject(a.shelf.getString(key, "{}"));
+            if (!CollectionScreen.matches(m.optString("name"), query)) continue;
+            if (!tag.isEmpty() && !tags(m.optString("tags")).contains(CollectionScreen.fold(tag)))
+              continue;
+            found.add(key);
+          } catch (JSONException ignored) {
+          }
+    }
+    Collections.sort(found, Pages::naturalCompare);
+    return found;
+  }
+
+  static Set<String> tags(String value) {
+    Set<String> result = new TreeSet<>();
+    for (String t : value.split(","))
+      if (!t.trim().isEmpty()) result.add(CollectionScreen.fold(t.trim()));
+    return result;
+  }
+
+  String name(String key) {
+    String id = key.substring(5, key.lastIndexOf('.'));
+    int page = Integer.parseInt(key.substring(key.lastIndexOf('.') + 1));
+    try {
+      JSONObject m = new JSONObject(a.shelf.getString(key, "{}"));
+      return a.title(id)
+          + " · Pág. "
+          + (page + 1)
+          + "  "
+          + m.optString("name")
+          + "  "
+          + m.optString("tags");
+    } catch (JSONException ex) {
+      return key;
+    }
+  }
+
+  void show() {
+    List<String> keys = keys();
+    String[] names = new String[keys.size()];
+    for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
+    new AlertDialog.Builder(a)
+        .setTitle("Escenas" + (tag.isEmpty() ? "" : " · " + tag))
+        .setItems(
+            names,
+            (d, n) -> {
+              String key = keys.get(n), id = key.substring(5, key.lastIndexOf('.'));
+              int page = Integer.parseInt(key.substring(key.lastIndexOf('.') + 1));
+              a.menu(
+                  names[n],
+                  new String[] {"Leer", "Editar o quitar"},
+                  i -> {
+                    if (i == 0) a.read(id, page);
+                    else a.reader.mark(id, page);
+                  });
+            })
+        .setNeutralButton("Filtrar y gestionar", (d, w) -> options())
+        .setNegativeButton("Cerrar", null)
+        .show();
+  }
+
+  void options() {
+    a.menu(
+        "Escenas y etiquetas",
+        new String[] {
+          "Buscar por nombre", "Elegir etiqueta", "Quitar filtros", "Gestionar selección"
+        },
+        n -> {
+          if (n == 0)
+            a.ask(
+                "Nombre de escena",
+                query,
+                s -> {
+                  query = s;
+                  show();
+                });
+          if (n == 1) {
+            Set<String> tags = new TreeSet<>();
+            for (String id : book == null ? a.collection.ids() : Collections.singletonList(book))
+              for (String k : a.shelf.getAll().keySet())
+                if (k.startsWith("mark." + id + "."))
+                  try {
+                    tags.addAll(tags(new JSONObject(a.shelf.getString(k, "{}")).optString("tags")));
+                  } catch (JSONException ignored) {
+                  }
+            List<String> choices = new ArrayList<>();
+            choices.add("Todas las etiquetas");
+            choices.addAll(tags);
+            a.menu(
+                "Etiquetas",
+                choices.toArray(new String[0]),
+                i -> {
+                  tag = i == 0 ? "" : choices.get(i);
+                  show();
+                });
+          }
+          if (n == 2) {
+            query = "";
+            tag = "";
+            show();
+          }
+          if (n == 3) manage();
+        });
+  }
+
+  void manage() {
+    List<String> keys = keys();
+    String[] names = new String[keys.size()];
+    boolean[] checked = new boolean[keys.size()];
+    for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
+    AlertDialog dialog =
+        new AlertDialog.Builder(a)
+            .setTitle("Seleccionar escenas")
+            .setMultiChoiceItems(names, checked, (d, n, b) -> checked[n] = b)
+            .setNeutralButton("Todas", null)
+            .setPositiveButton(
+                "Quitar",
+                (d, w) -> {
+                  List<String> selected = new ArrayList<>();
+                  for (int i = 0; i < keys.size(); i++) if (checked[i]) selected.add(keys.get(i));
+                  if (selected.isEmpty()) return;
+                  a.confirm(
+                      "¿Quitar " + selected.size() + " escenas?",
+                      () -> {
+                        SharedPreferences.Editor e = a.shelf.edit();
+                        for (String k : selected) e.remove(k);
+                        e.apply();
+                        show();
+                      });
+                })
+            .setNegativeButton("Cancelar", null)
+            .show();
+    dialog
+        .getButton(AlertDialog.BUTTON_NEUTRAL)
+        .setOnClickListener(
+            v -> {
+              Arrays.fill(checked, true);
+              for (int i = 0; i < checked.length; i++) dialog.getListView().setItemChecked(i, true);
+            });
+  }
+}

@@ -118,8 +118,14 @@ final class DocumentMoves {
   }
 
   static boolean same(Uri first, Uri second) {
-    return first.getAuthority().equals(second.getAuthority())
-        && DocumentsContract.getDocumentId(first).equals(DocumentsContract.getDocumentId(second));
+    if (first.equals(second)) return true;
+    if (first.getAuthority() == null || !first.getAuthority().equals(second.getAuthority()))
+      return false;
+    try {
+      return DocumentsContract.getDocumentId(first).equals(DocumentsContract.getDocumentId(second));
+    } catch (IllegalArgumentException unsupported) {
+      return false;
+    }
   }
 
   private boolean exists(Uri document) throws IOException {
@@ -146,7 +152,9 @@ final class DocumentMoves {
     MessageDigest sha = MessageDigest.getInstance("SHA-256");
     try (InputStream stream = new DigestInputStream(input(uri), sha)) {
       byte[] buffer = new byte[65536];
-      while (stream.read(buffer) != -1) {}
+      while (stream.read(buffer) != -1) {
+        Operation.check();
+      }
     }
     return sha.digest();
   }

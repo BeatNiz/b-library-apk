@@ -1,7 +1,6 @@
 package com.beatniz.blibrary;
 
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.pdf.PdfRenderer;
 import android.os.ParcelFileDescriptor;
@@ -77,19 +76,11 @@ final class Pages implements Closeable {
         w = p.getWidth();
         h = p.getHeight();
       }
-    } else if (ImagePages.tiff(extension(n))) {
+    } else {
       int[] dims = new int[2];
-      readTiff(n, dims).recycle();
+      readImage(n, dims).recycle();
       w = dims[0];
       h = dims[1];
-    } else {
-      BitmapFactory.Options o = new BitmapFactory.Options();
-      o.inJustDecodeBounds = true;
-      try (InputStream in = zip.getInputStream(images.get(n))) {
-        BitmapFactory.decodeStream(in, null, o);
-      }
-      w = o.outWidth;
-      h = o.outHeight;
     }
     if (w < 1 || h < 1) throw new IOException("Imagen incompatible.");
     double scale =
@@ -117,13 +108,13 @@ final class Pages implements Closeable {
     }
   }
 
-  private Bitmap readTiff(int n, int[] size) throws IOException {
-    File f = File.createTempFile("tiff-", ".tif", directory);
+  private Bitmap readImage(int n, int[] size) throws IOException {
+    File f = File.createTempFile("page-", extension(n), directory);
     try {
       try (OutputStream out = new FileOutputStream(f)) {
         original(n, out);
       }
-      return ImagePages.decode(f, "page.tif", size);
+      return ImagePages.decode(f, "page" + extension(n), size);
     } finally {
       f.delete();
     }
@@ -154,22 +145,7 @@ final class Pages implements Closeable {
         return result;
       }
     }
-    if (ImagePages.tiff(extension(index))) return readTiff(index, new int[2]);
-    ZipEntry entry = images.get(index);
-    if (entry.getSize() > 128L * 1024 * 1024) throw new IOException("Imagen demasiado grande.");
-    BitmapFactory.Options opt = new BitmapFactory.Options();
-    opt.inJustDecodeBounds = true;
-    try (InputStream in = zip.getInputStream(entry)) {
-      BitmapFactory.decodeStream(in, null, opt);
-    }
-    opt.inSampleSize = 1;
-    while (Math.max(opt.outWidth, opt.outHeight) / opt.inSampleSize > 3000) opt.inSampleSize *= 2;
-    opt.inJustDecodeBounds = false;
-    try (InputStream in = zip.getInputStream(entry)) {
-      Bitmap bitmap = BitmapFactory.decodeStream(in, null, opt);
-      if (bitmap == null) throw new IOException("La imagen de esta página está dañada.");
-      return bitmap;
-    }
+    return readImage(index, new int[2]);
   }
 
   public void close() throws IOException {

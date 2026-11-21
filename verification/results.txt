@@ -1,0 +1,53 @@
+B-Library Android 0.3.0 (versionCode 4)
+Fecha de validación: 2026-11-21
+
+Referencia de escritorio:
+6882f763873be4f2669d49bb1a61e40ffc747477
+Matriz de equivalencia: parity.csv, 52 funciones y sus adaptaciones.
+
+Entorno de esta validación:
+Windows, JDK 17.0.17, Android SDK 35, Build Tools 35.0.0.
+Emulador desechable Android 16, API 36.1, x86_64, 720x1280.
+Los datos de prueba se aíslan de las colecciones personales.
+
+Resultados:
+- Suite original de escritorio: 43 pruebas aprobadas.
+- Edición Astro Skull: 23 pruebas instrumentadas aprobadas.
+- Edición Pink Floyd: 23 pruebas instrumentadas aprobadas.
+  En cada edición: AuditTest 15, DeviceFlowsTest 3, PortTest 5.
+- assembleAstroDebug y assemblePinkFloydDebug: correctos.
+- lintAstroDebug y lintPinkFloydDebug: 0 errores, 22 advertencias cada uno.
+  Persisten recomendaciones de API/dependencias, rendimiento, recursos y
+  commit() síncrono necesario para el registro durable de movimientos.
+- apksigner verify: ambas firmas válidas, esquemas v1 y v2.
+- Metadatos APK: versión 0.3.0, código 4; paquetes distintos instalables juntos.
+
+Recorridos adicionales con DocumentsUI real:
+- Elegir PDF, incorporarlo a la biblioteca y abrir una página.
+- Guardar Colección.blibrary y restaurarlo combinando la colección.
+- Guardar y abrir Proyecto.bht, exportar Rotulación.cbz.
+- Guardar Edición.pdf desde el editor PDF.
+- Elegir una imagen y exportar Imágenes.cbr con el conversor.
+- Los cinco archivos exportados se abrieron con el código del escritorio;
+  también se renderizaron las portadas de PDF, CBZ y CBR.
+- Las extensiones personalizadas se conservan sin añadir .json.
+- Inspección visual de las dos identidades y del prisma Pink Floyd.
+
+Alcance y límites:
+- Android 0.3.0 se validó en el emulador indicado, en ambas ediciones.
+- Guardar como PDF del servicio de impresión y los movimientos de originales
+  de ida/vuelta se habían validado en el Samsung con 0.2.1. El adaptador de
+  impresión se conserva y sus rangos, recursos heredados y cancelación pasan
+  de nuevo en esta suite. Sigue pendiente imprimir en papel.
+- No se afirma haber probado todos los dispositivos, versiones de Android,
+  tamaños de colección, documentos o proveedores externos de archivos.
+- En Android anterior a 15 la búsqueda PDF recorre páginas coincidentes;
+  AVIF depende del decodificador del sistema. Ver las demás adaptaciones en
+  parity.csv y README.md.
+- APK de depuración con la clave de desarrollo existente, no publicación
+  de Google Play. Las ediciones usan colecciones privadas independientes.
+- Esta actualización no se instaló en el Samsung durante esta revisión.
+
+SHA-256 de los APK verificados:
+53376C852C311DF9ECAF11F75AF26D9710BF43CFF8A8D1C79E4EF42AD05F2528  app-astro-debug.apk
+82B2D8C140D951500D58FCF293812D82E0E83FA9F06E5AC4F93C16CDE1D69AFA  app-pinkFloyd-debug.apk

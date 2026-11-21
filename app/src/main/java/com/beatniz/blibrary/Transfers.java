@@ -31,6 +31,8 @@ final class Transfers {
   final MainActivity a;
   File staged;
   ArrayList<Uri> queue = new ArrayList<>();
+  ArrayList<String> selected;
+
   String exportFolder = "", locate = "";
   boolean recursive = true;
 
@@ -42,6 +44,7 @@ final class Transfers {
       exportFolder = b.getString("folder", "");
       locate = b.getString("locate", "");
       recursive = b.getBoolean("recursive", true);
+      selected = b.getStringArrayList("selected");
     }
     if (b != null && b.containsKey("stage"))
       staged = new File(a.getCacheDir(), b.getString("stage"));
@@ -52,6 +55,7 @@ final class Transfers {
     b.putString("folder", exportFolder);
     b.putString("locate", locate);
     b.putBoolean("recursive", recursive);
+    b.putStringArrayList("selected", selected);
     if (staged != null) b.putString("stage", staged.getName());
   }
 
@@ -104,7 +108,12 @@ final class Transfers {
 
   void result(int req, Intent data) {
     Uri uri = data.getData();
-    if (req == BOOKS || req == TREE || req == LOCATE || req == DEST) {
+    if (req == BOOKS
+        || req == TREE
+        || req == LOCATE
+        || req == DEST
+        || req == IMAGES
+        || req == IMAGE_TREE) {
       int grants =
           data.getFlags()
               & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
@@ -176,18 +185,28 @@ final class Transfers {
     }
     if (req == DEST) {
       String dir = exportFolder;
+      List<String> selection = selected == null ? a.collection.ids() : new ArrayList<>(selected);
+      selected = null;
+      for (Iterator<String> it = selection.iterator(); it.hasNext(); )
+        if (!Organize.below(a.get("folder", it.next()), dir)) it.remove();
       a.menu(
           "Centralizar " + (dir.isEmpty() ? "toda la colección" : dir),
           new String[] {"Exportar copias", "Mover originales vinculados"},
           mode ->
               a.confirm(
                   mode == 0
-                      ? "¿Exportar copias a esta carpeta?"
-                      : "¿Mover los originales accesibles a la carpeta elegida? Cada original se"
-                          + " elimina después de verificar la copia.",
+                      ? "¿Exportar "
+                          + selection.size()
+                          + " copias a esta carpeta?\n\n"
+                          + a.organize.describe(selection)
+                      : "¿Mover estos "
+                          + selection.size()
+                          + " originales? Cada original se elimina después de verificar la"
+                          + " copia.\n\n"
+                          + a.organize.describe(selection),
                   () ->
-                      a.job(
-                          () -> a.organize.centralize(uri, dir, mode == 1),
+                      a.cancellable(
+                          () -> a.organize.centralize(uri, dir, mode == 1, selection),
                           n -> a.notice(n + " archivos procesados."))));
       return;
     }
@@ -241,6 +260,7 @@ final class Transfers {
           () -> WorkshopFonts.add(a, uri),
           name -> {
             a.reader.ht.font = name;
+            a.shelf.edit().putString("workshopFont", name).apply();
             a.notice("Fuente añadida.");
           });
       return;
@@ -258,7 +278,10 @@ final class Transfers {
     if (in == null) throw new IOException("Documento inaccesible.");
     byte[] bytes = new byte[65536];
     int n;
-    while ((n = in.read(bytes)) != -1) out.write(bytes, 0, n);
+    while ((n = in.read(bytes)) != -1) {
+      Operation.check();
+      out.write(bytes, 0, n);
+    }
   }
 
   interface FileWriterAction {
@@ -266,7 +289,7 @@ final class Transfers {
   }
 
   void export(String name, String mime, FileWriterAction writer) {
-    a.job(
+    a.cancellable(
         () -> {
           File f = File.createTempFile("export-", ".tmp", a.getCacheDir());
           try {
@@ -282,11 +305,21 @@ final class Transfers {
           staged = f;
           Intent i =
               new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                  .setType(mime)
+                  .setType(exportMime(name, mime))
                   .addCategory(Intent.CATEGORY_OPENABLE);
           i.putExtra(Intent.EXTRA_TITLE, name);
           a.startActivityForResult(i, SAVE);
         });
+  }
+
+  static String exportMime(String name, String fallback) {
+    String lower = name.toLowerCase(Locale.ROOT);
+    // DocumentsUI appends the MIME's default suffix when it doesn't recognize ours.
+    if (lower.endsWith(".blibrary")) return "application/x-blibrary";
+    if (lower.endsWith(".bht")) return "application/x-bht";
+    if (lower.endsWith(".cbz")) return "application/x-cbz";
+    if (lower.endsWith(".cbr")) return "application/x-cbr";
+    return fallback;
   }
 
   void backup() {
@@ -299,15 +332,16 @@ final class Transfers {
         "Exportar listado",
         opts,
         i -> {
-          boolean[] fields = new boolean[CollectionScreen.fields.length + 2];
+          boolean[] fields = new boolean[CollectionScreen.fields.length + 3];
           if (i < 2) {
             Arrays.fill(fields, i == 1);
             previewList(fields);
             return;
           }
           String[] names = Arrays.copyOf(CollectionScreen.labels, fields.length);
-          names[names.length - 2] = "Estado";
-          names[names.length - 1] = "Página";
+          names[names.length - 3] = "Estado";
+          names[names.length - 2] = "Página";
+          names[names.length - 1] = "Fecha de finalización";
           new AlertDialog.Builder(a)
               .setTitle("Campos del listado")
               .setMultiChoiceItems(names, fields, (dlg, n, on) -> fields[n] = on)
@@ -317,36 +351,71 @@ final class Transfers {
         });
   }
 
-  void previewList(boolean[] fields) {
+  String listingText(boolean[] fields) {
     StringBuilder text = new StringBuilder();
     List<String> ids = a.collection.ids();
-    Collections.sort(ids, (x, y) -> Pages.naturalCompare(a.get("folder", x), a.get("folder", y)));
-    String previous = null;
+    Collections.sort(
+        ids,
+        (x, y) -> {
+          int dir = Pages.naturalCompare(a.get("folder", x), a.get("folder", y));
+          return dir != 0 ? dir : a.organize.compare(x, y);
+        });
+    String[] previous = new String[0];
     for (String id : ids) {
-      String dir = a.get("folder", id);
-      if (!dir.equals(previous)) {
-        text.append(dir.isEmpty() ? "Mi colección" : dir).append('\n');
-        previous = dir;
+      String folder = a.get("folder", id);
+      String[] parts = folder.isEmpty() ? new String[0] : folder.split("/");
+      boolean changed = false;
+      for (int depth = 0; depth < parts.length; depth++) {
+        changed = changed || depth >= previous.length || !parts[depth].equals(previous[depth]);
+        if (changed) text.append(indent(depth)).append(parts[depth]).append("/\n");
       }
-      text.append("  ").append(a.get("title", id)).append('\n');
+      previous = parts;
+      String indent = indent(parts.length);
+      text.append(indent).append(a.get("title", id)).append('\n');
       for (int n = 0; n < CollectionScreen.fields.length; n++)
         if (fields[n]) {
           String value = a.get(CollectionScreen.fields[n], id);
-          if (!value.isEmpty())
-            text.append("    ")
-                .append(CollectionScreen.labels[n])
-                .append(": ")
-                .append(value)
-                .append('\n');
+          text.append(indent)
+              .append("    ")
+              .append(CollectionScreen.labels[n])
+              .append(": ")
+              .append(
+                  value.isEmpty()
+                      ? "Sin registrar"
+                      : value.replace("\n", "\n" + indent + "        "))
+              .append('\n');
         }
-      if (fields[fields.length - 2])
-        text.append("    Estado: ").append(a.collection.state(id)).append('\n');
-      if (fields[fields.length - 1])
-        text.append("    Página: ").append(a.page(id) + 1).append('\n');
+      int end = CollectionScreen.fields.length;
+      if (fields[end])
+        text.append(indent).append("    Estado: ").append(a.collection.state(id)).append('\n');
+      if (fields[end + 1])
+        text.append(indent).append("    Página: ").append(a.page(id) + 1).append('\n');
+      if (fields.length > end + 2 && fields[end + 2])
+        text.append(indent)
+            .append("    Fecha de finalización: ")
+            .append(DetailsView.completion(a.shelf.getLong("completed." + id, 0)))
+            .append('\n');
     }
+    return text.toString();
+  }
+
+  static String indent(int depth) {
+    StringBuilder value = new StringBuilder();
+    for (int n = 0; n < depth; n++) value.append("    ");
+    return value.toString();
+  }
+
+  void previewList(boolean[] fields) {
+    String text = listingText(fields);
+    ScrollView scroll = new ScrollView(a);
+    TextView view = new TextView(a);
+    view.setText(text);
+    view.setTextIsSelectable(true);
+    view.setPadding(a.dp(16), a.dp(8), a.dp(16), a.dp(8));
+    scroll.addView(view);
     new AlertDialog.Builder(a)
         .setTitle("Vista previa del listado")
-        .setMessage(text.substring(0, Math.min(5000, text.length())))
+        .setView(scroll)
         .setPositiveButton(
             "Exportar",
             (dlg, w) ->
@@ -465,8 +534,20 @@ final class Transfers {
       if (!existing.endsWith(ext))
         throw new IOException("Selecciona un documento del mismo formato.");
       id = existing;
-    } else if (a.shelf.contains("title." + id) && a.file(id).isFile()) return;
-    else if (!a.file(id).exists()) {
+    } else {
+      for (String key : a.collection.ids()) {
+        String linked = a.get("uri", key);
+        boolean same = linked.equals(uri.toString());
+        if (!same && !linked.isEmpty())
+          try {
+            same = DocumentMoves.same(Uri.parse(linked), uri);
+          } catch (IllegalArgumentException ignored) {
+          }
+        if (same && a.file(key).isFile()) return;
+      }
+    }
+    if (existing == null && a.shelf.contains("title." + id) && a.file(id).isFile()) return;
+    if (existing == null && !a.file(id).exists()) {
       String missing = null;
       for (String key : a.collection.ids())
         if (!a.file(key).exists()
@@ -509,7 +590,10 @@ final class Transfers {
       new File(a.getCacheDir(), "cover-" + id + ".jpg").delete();
       SharedPreferences.Editor e =
           a.shelf.edit().putString("title." + id, name).putString("uri." + id, uri.toString());
-      if (existing != null) e.remove("move." + id);
+      if (existing != null) {
+        e.remove("move." + id);
+        a.reader.pe.draft(id).delete();
+      }
       if (!folder.isEmpty()) e.putString("folder." + id, folder);
       e.apply();
     } finally {
@@ -584,6 +668,7 @@ final class Transfers {
       try {
         if (ext.equals("cbr")) ComicArchive.start(out);
         for (int n = 0; n < images.size(); n++) {
+          Operation.check();
           Uri u = images.get(n);
           String sourceName = a.name(u);
           File original = File.createTempFile("image-", ".tmp", a.getCacheDir());

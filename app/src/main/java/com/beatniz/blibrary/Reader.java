@@ -209,10 +209,15 @@ final class Reader {
                 "Taller de rotulación",
                 "Ficha bibliográfica"));
     if (id.endsWith(".pdf")) options.add("Editor PDF");
+    options.add("Tutorial del lector");
     a.menu(
         a.title(id),
         options.toArray(new String[0]),
         i -> {
+          if (i == options.size() - 1) {
+            a.tutorial();
+            return;
+          }
           switch (i) {
             case 0:
               jump();
@@ -370,54 +375,7 @@ final class Reader {
   }
 
   void scenes(String book) {
-    sceneList(book, "");
-  }
-
-  void sceneList(String book, String filter) {
-    List<String> keys = new ArrayList<>(), names = new ArrayList<>();
-    for (String b : book == null ? a.collection.ids() : Collections.singletonList(book)) {
-      String prefix = "mark." + b + ".";
-      List<String> marks = new ArrayList<>();
-      for (String k : a.shelf.getAll().keySet()) if (k.startsWith(prefix)) marks.add(k);
-      Collections.sort(marks, Pages::naturalCompare);
-      for (String k : marks)
-        try {
-          JSONObject obj = new JSONObject(a.shelf.getString(k, "{}"));
-          int p = Integer.parseInt(k.substring(prefix.length()));
-          String text =
-              a.title(b)
-                  + " · Pág. "
-                  + (p + 1)
-                  + "  "
-                  + obj.optString("name")
-                  + "  "
-                  + obj.optString("tags");
-          if (CollectionScreen.fold(text).contains(CollectionScreen.fold(filter))) {
-            keys.add(k);
-            names.add(text);
-          }
-        } catch (Exception ignored) {
-        }
-    }
-    new AlertDialog.Builder(a)
-        .setTitle("Escenas" + (filter.isEmpty() ? "" : " · " + filter))
-        .setItems(
-            names.toArray(new String[0]),
-            (d, n) -> {
-              String k = keys.get(n), b = k.substring(5, k.lastIndexOf('.'));
-              int p = Integer.parseInt(k.substring(k.lastIndexOf('.') + 1));
-              a.menu(
-                  names.get(n),
-                  new String[] {"Leer", "Editar o quitar"},
-                  i -> {
-                    if (i == 0) a.read(b, p);
-                    else mark(b, p);
-                  });
-            })
-        .setNeutralButton(
-            "Buscar", (d, w) -> a.ask("Nombre o etiqueta", filter, s -> sceneList(book, s)))
-        .setNegativeButton("Cerrar", null)
-        .show();
+    new ScenesScreen(a, book).show();
   }
 
   void project(Uri uri) {

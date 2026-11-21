@@ -70,7 +70,7 @@ public class MoveTestProvider extends ContentProvider {
   }
 
   private File root;
-  static final String AUTHORITY = "com.beatniz.blibrary.test.documents";
+  static final String AUTHORITY = BuildConfig.APPLICATION_ID + ".test.documents";
 
   public boolean onCreate() {
     root = new File(getContext().getCacheDir(), "moves");

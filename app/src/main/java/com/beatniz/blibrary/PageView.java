@@ -140,21 +140,21 @@ final class PageView extends View {
           break;
         case "Rotular":
           float l = Math.min(x, xx), t = Math.min(y, yy);
-          int box = Math.max(12, (int) Math.abs(xx - x));
+          int box = Math.max(1, (int) Math.abs(xx - x));
           android.text.TextPaint tp = new android.text.TextPaint(p);
           tp.setTypeface(WorkshopFonts.get(e.optString("font", "sans-serif")));
-          tp.setTextSize(Math.max(12, h * (float) e.optDouble("size", .035)));
+          tp.setTextSize(Math.max(1, h * (float) e.optDouble("size", .035)));
           String text = e.optString("text");
           android.text.StaticLayout layout;
           do {
             layout =
                 new android.text.StaticLayout(
                     text, tp, box, android.text.Layout.Alignment.ALIGN_CENTER, 1, 0, false);
-            if (layout.getHeight() <= Math.max(20, Math.abs(yy - y)) || tp.getTextSize() <= 8)
-              break;
+            if (layout.getHeight() <= Math.max(1, Math.abs(yy - y)) || tp.getTextSize() <= 1) break;
             tp.setTextSize(tp.getTextSize() * .9f);
           } while (true);
           c.save();
+          c.clipRect(l, t, l + box, t + Math.abs(yy - y));
           c.translate(l, t + Math.max(0, (Math.abs(yy - y) - layout.getHeight()) / 2));
           layout.draw(c);
           c.restore();

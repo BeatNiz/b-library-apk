@@ -7,8 +7,25 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode 3
-        versionName '0.2.1'
+        versionCode 4
+        versionName '0.3.0'
+    }
+    buildFeatures { buildConfig true }
+    flavorDimensions 'edition'
+    productFlavors {
+        astro {
+            dimension 'edition'
+            buildConfigField 'boolean', 'PINK_FLOYD', 'false'
+            resValue 'string', 'app_name', 'B-Library'
+            manifestPlaceholders = [appIcon: '@drawable/mark', appTheme: '@style/AstroTheme']
+        }
+        pinkFloyd {
+            dimension 'edition'
+            applicationIdSuffix '.pinkfloyd'
+            buildConfigField 'boolean', 'PINK_FLOYD', 'true'
+            resValue 'string', 'app_name', 'B-Library Pink Floyd'
+            manifestPlaceholders = [appIcon: '@drawable/prism_icon', appTheme: '@style/PrismTheme']
+        }
     }
 }
 dependencies {

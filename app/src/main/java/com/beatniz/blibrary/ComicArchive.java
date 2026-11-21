@@ -26,12 +26,14 @@ final class ComicArchive {
       ByteBuffer buffer = ByteBuffer.allocate(65536);
       long total = 0, entry;
       while ((entry = Archive.readNextHeader(archive)) != 0) {
+        Operation.check();
         String path = ArchiveEntry.pathnameUtf8(entry);
         if (path == null || !image(path)) continue;
         if (ArchiveEntry.isDataEncrypted(entry)) throw new IOException("El cómic está cifrado.");
         zip.putNextEntry(new ZipEntry(path));
         long size = 0;
         while (true) {
+          Operation.check();
           buffer.clear();
           Archive.readData(archive, buffer);
           int n = buffer.position();

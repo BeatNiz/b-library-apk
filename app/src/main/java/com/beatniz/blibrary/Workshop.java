@@ -14,10 +14,14 @@ final class Workshop {
   final MainActivity a;
   int ink = Color.WHITE, maxFont = 48;
   String font = "Comic Neue";
+  final Map<String, ArrayDeque<String>> undo = new HashMap<>(), redo = new HashMap<>();
 
   Workshop(Reader reader) {
     r = reader;
     a = r.a;
+    font = a.shelf.getString("workshopFont", "Comic Neue");
+    maxFont = a.shelf.getInt("workshopSize", 48);
+    ink = a.shelf.getInt("workshopInk", Color.WHITE);
   }
 
   String key() {
@@ -29,7 +33,96 @@ final class Workshop {
   }
 
   void store(JSONObject data) {
+    String previous = a.shelf.getString(key(), "{}");
+    if (previous.equals(data.toString())) return;
+    ArrayDeque<String> history = stack(undo);
+    history.push(previous);
+    while (history.size() > 50) history.removeLast();
+    redo.remove(r.id);
     a.shelf.edit().putString(key(), data.toString()).apply();
+  }
+
+  boolean history(boolean forward) {
+    Map<String, ArrayDeque<String>> from = forward ? redo : undo, to = forward ? undo : redo;
+    ArrayDeque<String> history = from.get(r.id);
+    if (history == null || history.isEmpty()) return false;
+    stack(to).push(a.shelf.getString(key(), "{}"));
+    a.shelf.edit().putString(key(), history.pop()).apply();
+    return true;
+  }
+
+  JSONObject projectData() throws Exception {
+    return new JSONObject()
+        .put("version", 1)
+        .put("page", r.index)
+        .put("pages", r.count)
+        .put("source", a.get("title", r.id))
+        .put("layers", layers());
+  }
+
+  ArrayDeque<String> stack(Map<String, ArrayDeque<String>> map) {
+    ArrayDeque<String> values = map.get(r.id);
+    if (values == null) {
+      values = new ArrayDeque<>();
+      map.put(r.id, values);
+    }
+    return values;
+  }
+
+  void saveProject(File file) throws Exception {
+    try (Writer out = new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8)) {
+      out.write(projectData().toString());
+    }
+  }
+
+  void validateProject(JSONObject data) throws Exception {
+    if (data.getInt("version") != 1
+        || data.getInt("pages") != r.count
+        || data.getInt("page") < 0
+        || data.getInt("page") >= r.count)
+      throw new IOException("El proyecto no coincide con las páginas del libro.");
+    JSONObject all = data.getJSONObject("layers");
+    for (Iterator<String> it = all.keys(); it.hasNext(); ) {
+      String key = it.next();
+      int n = Integer.parseInt(key);
+      if (n < 0 || n >= r.count) throw new IOException("Página inválida.");
+      JSONArray list = all.getJSONArray(key);
+      for (int i = 0; i < list.length(); i++) {
+        JSONObject l = list.getJSONObject(i);
+        String kind = l.getString("kind");
+        if (!l.getString("color").matches("#[0-9a-fA-F]{6}"))
+          throw new IOException("Color inválido.");
+        if (kind.equals("brush")) {
+          int width = l.getInt("width");
+          if (width < 1 || width > 512) throw new IOException("Pincel inválido.");
+          JSONArray pts = l.getJSONArray("points");
+          if (pts.length() == 0) throw new IOException("Trazo vacío.");
+          for (int p = 0; p < pts.length(); p++) coordinates(pts.getJSONArray(p), 2);
+        } else {
+          if (!kind.equals("mask") && !kind.equals("text"))
+            throw new IOException("Capa desconocida.");
+          JSONArray rect = l.getJSONArray("rect");
+          coordinates(rect, 4);
+          if (rect.getDouble(2) <= 0 || rect.getDouble(3) <= 0)
+            throw new IOException("Área inválida.");
+          if (kind.equals("text")) {
+            l.getString("text");
+            if (l.getString("font").isEmpty() || l.getInt("size") < 1 || l.getInt("size") > 512)
+              throw new IOException("Fuente inválida.");
+          }
+        }
+      }
+      display(list, size(n));
+    }
+  }
+
+  static void coordinates(JSONArray values, int count) throws Exception {
+    if (values.length() != count) throw new IOException("Coordenadas inválidas.");
+    for (int n = 0; n < count; n++) {
+      double x = values.getDouble(n);
+      if (Double.isNaN(x) || Double.isInfinite(x) || x < 0 || x > 16000)
+        throw new IOException("Coordenadas inválidas.");
+    }
   }
 
   void open() {
@@ -50,7 +143,8 @@ final class Workshop {
       "Deshacer",
       "Guardar proyecto .bht",
       "Abrir proyecto .bht",
-      "Exportar cómic CBZ"
+      "Exportar cómic CBZ",
+      "Rehacer"
     };
     a.menu(
         "HT · Taller de rotulación",
@@ -68,6 +162,7 @@ final class Workshop {
                   v -> {
                     try {
                       ink = Color.parseColor(v);
+                      a.shelf.edit().putInt("workshopInk", ink).apply();
                     } catch (Exception e) {
                       a.notice("Color inválido.");
                     }
@@ -87,12 +182,14 @@ final class Workshop {
                       return;
                     }
                     font = fonts[n];
+                    a.shelf.edit().putString("workshopFont", font).apply();
                     a.ask(
                         "Tamaño máximo (1–512)",
                         "" + maxFont,
                         v -> {
                           try {
                             maxFont = Math.max(1, Math.min(512, Integer.parseInt(v)));
+                            a.shelf.edit().putInt("workshopSize", maxFont).apply();
                           } catch (Exception e) {
                             a.notice("Tamaño inválido.");
                           }
@@ -103,41 +200,21 @@ final class Workshop {
               editLayer();
               break;
             case 7:
-              try {
-                JSONObject all = layers();
-                JSONArray page = all.optJSONArray("" + r.index);
-                if (page != null && page.length() > 0) {
-                  page.remove(page.length() - 1);
-                  store(all);
-                  preview();
-                }
-              } catch (Exception e) {
-                a.fail(e);
-              }
+              if (history(false)) preview();
+              else a.notice("No hay cambios para deshacer.");
               break;
             case 8:
-              a.files.export(
-                  "Proyecto.bht",
-                  "application/json",
-                  f -> {
-                    JSONObject data =
-                        new JSONObject()
-                            .put("version", 1)
-                            .put("page", r.index)
-                            .put("pages", r.count)
-                            .put("source", a.get("title", r.id))
-                            .put("layers", layers());
-                    try (Writer out =
-                        new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8)) {
-                      out.write(data.toString());
-                    }
-                  });
+              a.files.export("Proyecto.bht", "application/json", this::saveProject);
               break;
             case 9:
               a.files.pick(Transfers.PROJECT, "*/*", false);
               break;
             case 10:
               a.files.export("Rotulación.cbz", "application/octet-stream", this::export);
+              break;
+            case 11:
+              if (history(true)) preview();
+              else a.notice("No hay cambios para rehacer.");
               break;
           }
         });
@@ -160,6 +237,7 @@ final class Workshop {
         (x, y, xx, yy, color) -> {
           if (mode.equals("Tomar color")) {
             ink = color;
+            a.shelf.edit().putInt("workshopInk", ink).apply();
             r.view.tool = null;
             a.notice(hex(ink));
             return;
@@ -281,8 +359,13 @@ final class Workshop {
             JSONObject l = list.optJSONObject(i);
             String[] opts =
                 "text".equals(l.optString("kind"))
-                    ? new String[] {"Quitar", "Editar texto"}
-                    : new String[] {"Quitar"};
+                    ? new String[] {
+                      "Quitar",
+                      "Editar texto",
+                      "Aplicar fuente y tamaño actuales",
+                      "Aplicar tinta actual"
+                    }
+                    : new String[] {"Quitar", "Aplicar tinta actual"};
             a.menu(
                 names[i],
                 opts,
@@ -291,7 +374,7 @@ final class Workshop {
                     list.remove(i);
                     store(all);
                     preview();
-                  } else
+                  } else if (n == 1 && "text".equals(l.optString("kind")))
                     a.ask(
                         "Texto",
                         l.optString("text"),
@@ -304,6 +387,16 @@ final class Workshop {
                             a.fail(e);
                           }
                         });
+                  else
+                    try {
+                      if (n == 2) {
+                        l.put("font", font).put("size", maxFont);
+                      } else l.put("color", hex(ink));
+                      store(all);
+                      preview();
+                    } catch (Exception e) {
+                      a.fail(e);
+                    }
                 });
           });
     } catch (Exception e) {
@@ -315,15 +408,7 @@ final class Workshop {
     a.job(
         () -> {
           JSONObject data = new JSONObject(LibraryData.json(a, uri));
-          if (data.getInt("version") != 1 || data.getInt("pages") != r.count)
-            throw new IOException("El proyecto no coincide con el número de páginas.");
-          JSONObject all = data.getJSONObject("layers");
-          for (Iterator<String> it = all.keys(); it.hasNext(); ) {
-            String key = it.next();
-            int n = Integer.parseInt(key);
-            if (n < 0 || n >= r.count) throw new IOException("Página inválida.");
-            display(all.getJSONArray(key), size(n));
-          }
+          validateProject(data);
           return data;
         },
         data ->
@@ -341,6 +426,7 @@ final class Workshop {
     try (Pages pages = new Pages(a.file(r.id), pdf);
         ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(file))) {
       for (int i = 0; i < pages.size(); i++) {
+        Operation.check();
         JSONArray list = all.optJSONArray("" + i);
         boolean raw = !pdf && (list == null || list.length() == 0);
         zip.putNextEntry(

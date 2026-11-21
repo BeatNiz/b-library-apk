@@ -26,13 +26,23 @@ public class MainActivity extends Activity {
   int generation;
 
   public void onCreate(Bundle state) {
+    shelf = getSharedPreferences("collection", MODE_PRIVATE);
+    setTheme(prism() ? R.style.PrismTheme : R.style.AstroTheme);
     super.onCreate(state);
+    if (!Authorship.valid(Authorship.LABEL, Authorship.PROFILE)) {
+      new AlertDialog.Builder(this)
+          .setMessage("La autoría de B-Library ha cambiado.")
+          .setPositiveButton("Cerrar", (d, w) -> finish())
+          .setCancelable(false)
+          .show();
+      return;
+    }
     WorkshopFonts.init(this);
     PDFBoxResourceLoader.init(getApplicationContext());
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
     root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
-    root.setBackgroundColor(shelf.getBoolean("prism", false) ? android.graphics.Color.BLACK : INK);
+    root.setBackgroundColor(prism() ? android.graphics.Color.BLACK : INK);
     root.setOnApplyWindowInsetsListener(
         (v, i) -> {
           v.setPadding(
@@ -57,33 +67,7 @@ public class MainActivity extends Activity {
   }
 
   void tutorial() {
-    tour(0);
-  }
-
-  void tour(int index) {
-    String[] titles = {"Añadir libros", "Organizar la colección", "Leer", "Editar y compartir"};
-    String[] help = {
-      "En Añadir puedes seleccionar varios PDF, CBZ o CBR. Más → Importar carpeta conserva las"
-          + " subcarpetas.",
-      "Mantén pulsado un título para editar su ficha. En Más puedes gestionar varios libros, crear"
-          + " carpetas y ordenar los tomos de una serie.",
-      "Desliza para pasar de página y pellizca para ampliar. Toca el contador para saltar a una"
-          + " página. Opciones permite activar manga o doble página y guardar escenas.",
-      "Abre el taller de rotulación o el editor PDF desde Opciones. En Más encontrarás el conversor"
-          + " de imágenes y las copias de seguridad."
-    };
-    AlertDialog.Builder dialog =
-        new AlertDialog.Builder(this)
-            .setTitle(titles[index])
-            .setMessage(help[index])
-            .setPositiveButton(
-                index == 3 ? "Entendido" : "Siguiente",
-                (d, w) -> {
-                  if (index < 3) tour(index + 1);
-                })
-            .setNegativeButton("Omitir", null);
-    if (index > 0) dialog.setNeutralButton("Anterior", (d, w) -> tour(index - 1));
-    dialog.show();
+    new GuidedTour(this).start();
   }
 
   @Override
@@ -142,9 +126,14 @@ public class MainActivity extends Activity {
     TextView v = new TextView(this);
     v.setText(text);
     v.setTextSize(size);
-    v.setTextColor(color);
+    v.setTextColor(
+        prism() ? (color == AMBER ? 0xffdedede : color == PAPER ? 0xfff3f3f3 : color) : color);
     v.setPadding(0, dp(5), 0, dp(5));
     return v;
+  }
+
+  boolean prism() {
+    return shelf.getBoolean("prism", BuildConfig.PINK_FLOYD);
   }
 
   Button button(String title, Runnable action) {
@@ -217,10 +206,37 @@ public class MainActivity extends Activity {
   }
 
   <T> void job(Work<T> work, Done<T> done) {
-    ProgressDialog dialog = ProgressDialog.show(this, "B-Library", "Procesando…", true, false);
+    runJob(work, done, false);
+  }
+
+  <T> void cancellable(Work<T> work, Done<T> done) {
+    runJob(work, done, true);
+  }
+
+  <T> void runJob(Work<T> work, Done<T> done, boolean cancelable) {
+    android.os.CancellationSignal signal = new android.os.CancellationSignal();
+    ProgressDialog dialog = new ProgressDialog(this);
+    dialog.setTitle("B-Library");
+    dialog.setMessage("Procesando…");
+    dialog.setIndeterminate(true);
+    dialog.setCancelable(false);
+    if (cancelable)
+      dialog.setButton(ProgressDialog.BUTTON_NEGATIVE, "Cancelar", (d, w) -> signal.cancel());
+    dialog.show();
+    if (cancelable)
+      dialog
+          .getButton(ProgressDialog.BUTTON_NEGATIVE)
+          .setOnClickListener(
+              v -> {
+                signal.cancel();
+                dialog.setMessage("Finalizando la cancelación…");
+                dialog.getButton(ProgressDialog.BUTTON_NEGATIVE).setEnabled(false);
+              });
     worker.execute(
         () -> {
+          Operation.current.set(signal);
           try {
+            Operation.check();
             T result = work.run();
             runOnUiThread(
                 () -> {
@@ -234,9 +250,13 @@ public class MainActivity extends Activity {
                 () -> {
                   if (!isDestroyed()) {
                     dialog.dismiss();
-                    fail(e);
+                    if (e instanceof android.os.OperationCanceledException)
+                      notice("Operación cancelada. Se conservan los pasos terminados.");
+                    else fail(e);
                   }
                 });
+          } finally {
+            Operation.current.remove();
           }
         });
   }
@@ -302,6 +322,13 @@ public class MainActivity extends Activity {
 
   protected void onActivityResult(int request, int result, Intent data) {
     super.onActivityResult(request, result, data);
+    if (result != RESULT_OK) {
+      if (request == Transfers.DEST) files.selected = null;
+      if (request == Transfers.SAVE && files.staged != null) {
+        files.staged.delete();
+        files.staged = null;
+      }
+    }
     if (result == RESULT_OK && data != null) files.result(request, data);
   }
 }

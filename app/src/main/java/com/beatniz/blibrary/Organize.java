@@ -73,7 +73,8 @@ final class Organize {
       "Estado de lectura",
       "Tratar como serie " + (a.shelf.getBoolean("seriesDir." + dir, false) ? "✓" : ""),
       "Ordenar tomos",
-      "Exportar archivos de esta carpeta"
+      "Exportar archivos de esta carpeta",
+      "Eliminar carpeta vacía"
     };
     a.menu(
         dir,
@@ -113,6 +114,14 @@ final class Organize {
                     if (below(path, dir))
                       e.putString("folder." + id, dest + path.substring(dir.length()));
                   }
+                  for (String sub : all)
+                    if (below(sub, dir)) {
+                      String renamed = dest + sub.substring(dir.length());
+                      if (a.shelf.contains("dirCompleted." + sub))
+                        e.putLong(
+                            "dirCompleted." + renamed, a.shelf.getLong("dirCompleted." + sub, 0));
+                      e.remove("dirCompleted." + sub);
+                    }
                   e.apply();
                   a.collection.folder = dest;
                   a.collection.show();
@@ -123,18 +132,18 @@ final class Organize {
             boolean set = !a.shelf.getBoolean(key + dir, false);
             a.menu(
                 set ? "Marcar" : "Desmarcar",
-                new String[] {"Solo esta carpeta", "Incluir subcarpetas y libros"},
+                new String[] {
+                  "Solo esta carpeta"
+                      + (!a.shelf.getBoolean(fav ? "recursiveFavorites" : "recursiveRead", !fav)
+                          ? " ✓"
+                          : ""),
+                  "Incluir subcarpetas y libros"
+                      + (a.shelf.getBoolean(fav ? "recursiveFavorites" : "recursiveRead", !fav)
+                          ? " ✓"
+                          : "")
+                },
                 m -> {
-                  SharedPreferences.Editor e = a.shelf.edit().putBoolean(key + dir, set);
-                  if (m == 1) {
-                    for (String sub : folders()) if (below(sub, dir)) e.putBoolean(key + sub, set);
-                    for (String id : a.collection.ids())
-                      if (below(a.get("folder", id), dir)) {
-                        if (fav) e.putBoolean("fav." + id, set);
-                        else state(e, id, set ? "Terminado" : "Sin empezar");
-                      }
-                  }
-                  e.apply();
+                  markFolder(dir, fav, set, m == 1);
                   a.collection.populate();
                 });
           }
@@ -155,7 +164,109 @@ final class Organize {
             a.files.exportFolder = dir;
             a.files.destination();
           }
+          if (i == 7) {
+            for (String id : a.collection.ids())
+              if (below(a.get("folder", id), dir)) {
+                a.notice("La carpeta contiene títulos.");
+                return;
+              }
+            for (String sub : folders())
+              if (!sub.equals(dir) && below(sub, dir)) {
+                a.notice("La carpeta contiene subcarpetas.");
+                return;
+              }
+            a.confirm(
+                "¿Eliminar la carpeta virtual vacía " + dir + "?",
+                () -> {
+                  SharedPreferences.Editor e = a.shelf.edit();
+                  for (String prefix :
+                      new String[] {"dir.", "dirFav.", "dirRead.", "dirCompleted.", "seriesDir."})
+                    e.remove(prefix + dir);
+                  e.apply();
+                  a.collection.folder = "";
+                  a.collection.show();
+                });
+          }
         });
+  }
+
+  void markSettings() {
+    boolean[] chosen = {
+      a.shelf.getBoolean("recursiveFavorites", false), a.shelf.getBoolean("recursiveRead", true)
+    };
+    new AlertDialog.Builder(a)
+        .setTitle("Marcas de carpetas")
+        .setMultiChoiceItems(
+            new String[] {"Favoritos incluye toda la rama", "Leído incluye toda la rama"},
+            chosen,
+            (d, n, on) -> chosen[n] = on)
+        .setPositiveButton(
+            "Guardar",
+            (d, w) ->
+                a.shelf
+                    .edit()
+                    .putBoolean("recursiveFavorites", chosen[0])
+                    .putBoolean("recursiveRead", chosen[1])
+                    .apply())
+        .setNegativeButton("Cancelar", null)
+        .show();
+  }
+
+  void markFolder(String dir, boolean favorite, boolean enabled, boolean recursive) {
+    String prefix = favorite ? "dirFav." : "dirRead.";
+    SharedPreferences.Editor e = a.shelf.edit().putBoolean("dir." + dir, true);
+    Set<String> dirs = new TreeSet<>(folders());
+    dirs.add(dir);
+    for (String sub : dirs) {
+      if (!sub.equals(dir) && !(recursive && below(sub, dir))) continue;
+      e.putBoolean(prefix + sub, enabled);
+      if (!favorite) {
+        if (enabled) e.putLong("dirCompleted." + sub, System.currentTimeMillis() / 1000);
+        else e.remove("dirCompleted." + sub);
+      }
+    }
+    if (recursive)
+      for (String id : a.collection.ids())
+        if (below(a.get("folder", id), dir)) {
+          if (favorite) e.putBoolean("fav." + id, enabled);
+          else state(e, id, enabled ? "Terminado" : "Sin empezar");
+        }
+    e.putBoolean(favorite ? "recursiveFavorites" : "recursiveRead", recursive).apply();
+  }
+
+  void deleteOriginals(List<String> ids) {
+    a.confirm(
+        "¿Borrar los originales de estos "
+            + ids.size()
+            + " títulos? El proveedor puede eliminarlos definitivamente. Las copias privadas se"
+            + " conservan.\n\n"
+            + describe(ids),
+        () ->
+            a.job(
+                () -> {
+                  int count = 0;
+                  List<String> errors = new ArrayList<>();
+                  for (String id : ids)
+                    try {
+                      String uri = a.get("uri", id);
+                      if (uri.isEmpty()) throw new IOException("Sin original vinculado");
+                      if (!DocumentsContract.deleteDocument(a.getContentResolver(), Uri.parse(uri)))
+                        throw new IOException("No se pudo borrar");
+                      a.shelf.edit().remove("uri." + id).remove("move." + id).commit();
+                      count++;
+                    } catch (Exception ex) {
+                      errors.add(a.title(id) + ": " + ex.getMessage());
+                    }
+                  return Transfers.summary(count, errors);
+                },
+                a::notice));
+  }
+
+  String describe(List<String> ids) {
+    StringBuilder s = new StringBuilder();
+    for (String id : ids)
+      s.append(a.title(id)).append("\n").append(a.get("uri", id)).append("\n\n");
+    return s.toString();
   }
 
   void state(SharedPreferences.Editor e, String id, String state) {
@@ -233,7 +344,9 @@ final class Organize {
                     "Sin empezar",
                     "En lectura",
                     "Terminado",
-                    "Retirar copias privadas"
+                    "Retirar copias privadas",
+                    "Mover originales",
+                    "Borrar originales"
                   };
                   a.menu(
                       chosen.size() + " títulos",
@@ -251,9 +364,22 @@ final class Organize {
                               });
                           return;
                         }
+                        if (n == 7) {
+                          a.files.selected = new ArrayList<>(chosen);
+                          a.files.exportFolder = "";
+                          a.files.destination();
+                          return;
+                        }
+                        if (n == 8) {
+                          deleteOriginals(chosen);
+                          return;
+                        }
                         if (n == 6) {
                           a.confirm(
-                              "¿Retirar " + chosen.size() + " copias privadas de esta colección?",
+                              "¿Retirar "
+                                  + chosen.size()
+                                  + " copias privadas de esta colección?\n\n"
+                                  + describe(chosen),
                               () -> {
                                 for (String id : chosen)
                                   if (!a.file(id).exists() || a.file(id).delete())
@@ -323,11 +449,16 @@ final class Organize {
   }
 
   int centralize(Uri tree, String dir, boolean move) throws Exception {
+    return centralize(tree, dir, move, a.collection.ids());
+  }
+
+  int centralize(Uri tree, String dir, boolean move, List<String> selection) throws Exception {
     Uri root =
         DocumentsContract.buildDocumentUriUsingTree(
             tree, DocumentsContract.getTreeDocumentId(tree));
     int count = 0;
-    for (String id : a.collection.ids()) {
+    for (String id : selection) {
+      Operation.check();
       String path = a.get("folder", id);
       if (!below(path, dir)) continue;
       Uri parent = root;

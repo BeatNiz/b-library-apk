@@ -2,7 +2,6 @@ package com.beatniz.blibrary;
 
 import android.graphics.*;
 import android.media.ExifInterface;
-import android.os.Build;
 import java.io.*;
 import java.util.Locale;
 import org.beyka.tiffbitmapfactory.TiffBitmapFactory;
@@ -35,7 +34,7 @@ final class ImagePages {
       opt.inJustDecodeBounds = false;
       opt.inSampleSize = sample(size);
       bmp = BitmapFactory.decodeFile(f.getPath(), opt);
-      if (bmp != null && Build.VERSION.SDK_INT >= 24) {
+      if (bmp != null) {
         int orient = 1;
         try {
           orient = new ExifInterface(f.getPath()).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1);
@@ -66,6 +65,11 @@ final class ImagePages {
           case 8:
             m.setRotate(-90);
             break;
+        }
+        if (orient >= 5 && orient <= 8) {
+          int old = size[0];
+          size[0] = size[1];
+          size[1] = old;
         }
         if (!m.isIdentity()) {
           Bitmap rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);

@@ -2,6 +2,12 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
+## Ediciones 0.3.0
+
+**Astro Skull** conserva el paquete `com.beatniz.blibrary` y puede actualizar la instalación anterior. **Pink Floyd** usa `com.beatniz.blibrary.pinkfloyd`, un icono propio basado en el SVG del escritorio, la ilustración del prisma, superficies negras y de grafito, controles grises y título serif. Ambas comparten todas las clases funcionales y se pueden instalar juntas. Cada paquete tiene su colección privada; los documentos y las copias `.blibrary` permiten transferirla. El selector de apariencia sigue disponible en ambas ediciones.
+
+La comprobación de autoría verifica el texto y destino de BeatNiz mediante SHA-256. En Android, la firma APK cumple el papel de identidad del paquete; las propiedades del ejecutable PE de Windows no se trasladan.
+
 ## Biblioteca y lector
 
 Pulsa **Añadir** para elegir uno o varios PDF, CBZ o CBR con el selector de Android. **Más → Importar carpeta** recorre sus subcarpetas. Cada libro tiene una copia privada disponible sin conexión. Un CBR se descomprime durante la importación y se guarda internamente como ZIP para acceder a sus páginas en orden natural. Para un PDF protegido, selecciona el archivo individualmente e introduce la contraseña. La copia de lectura privada queda descifrada.
@@ -9,6 +15,10 @@ Pulsa **Añadir** para elegir uno o varios PDF, CBZ o CBR con el selector de And
 Toca una portada o una fila para leer. Desliza para pasar de página, pellizca para ampliar y arrastra la página ampliada para desplazarte. El contador permite ir a una página. **Opciones** incluye miniaturas, ajuste al ancho, pantalla completa, páginas dobles, sentido manga y escenas con nombre y etiquetas. Toca la página para salir de pantalla completa. Las preferencias de sentido, pliego y progreso se guardan por libro.
 
 Mantén pulsado un título para editar su ficha, favorito y estado, localizar el original o retirar su copia privada. **Colección** combina filtros de formato, carpeta y estado con la búsqueda. **Más** reúne el historial, la gestión múltiple, las carpetas, el orden de tomos y las vistas de lista y portadas. En una serie, la última página permite continuar con el siguiente tomo.
+
+**Vista de biblioteca → Detalles** muestra la ficha, formato, página, fecha de finalización y ubicación en columnas desplazables. **Columnas…** guarda los campos visibles. La ficha permite cambiar también la página de reanudación y el estado. **Marcas de carpetas** recuerda el alcance de favoritos y leído. Renombrar una carpeta conserva su jerarquía, marcas y fechas. Solo se pueden eliminar carpetas virtuales vacías.
+
+**Seleccionar varios** permite marcar, agrupar, retirar copias, mover originales o borrar los originales elegidos. Android no proporciona una Papelera universal para todos los proveedores de documentos: la confirmación advierte que el borrado puede ser definitivo y la copia privada sigue disponible. La gestión de escenas e historial admite selección múltiple; retirar una lectura del historial conserva su página.
 
 El listado de la colección se exporta en UTF-8 con vista previa y selección de campos. La copia de metadatos `.blibrary` se guarda en el esquema v4 del escritorio y se pueden importar los esquemas v1 a v4. Android permite combinar fichas o reemplazar el catálogo. Los documentos se transfieren por separado. Los títulos sin coincidencia quedan disponibles para vinculación manual.
 
@@ -20,15 +30,26 @@ El listado de la colección se exporta en UTF-8 con vista previa y selección de
 - **Editor PDF** permite consultar el índice, buscar texto, copiar texto de página o selección, añadir notas y resaltados, quitar anotaciones, girar, mover y eliminar páginas. Trabaja sobre un borrador privado y guarda una copia PDF mediante el selector. La impresión usa el servicio Android y admite intervalos. En Android 15 o superior, la búsqueda permite recorrer las coincidencias y resaltarlas. En versiones anteriores se navega por las páginas que contienen el texto. La búsqueda y la copia requieren una capa de texto.
 - **Conversor de imágenes** reúne selecciones de imágenes y carpetas, con opción de recorrer subcarpetas. Permite reordenar, retirar y exportar a PDF, CBZ o CBR. Los CBR de salida usan RAR5 en modo almacenamiento. Las imágenes de cómic compatibles conservan sus datos originales. PDF y conversiones a PNG usan una resolución de trabajo limitada para controlar la memoria. AVIF depende del decodificador de la versión de Android.
 
+El taller recuerda fuente, tamaño y tinta y dispone de deshacer y rehacer hasta 50 cambios por documento durante la sesión, incluyendo modificaciones y eliminaciones de capas. Los proyectos se validan antes de aplicarse. La exportación y la centralización se pueden cancelar; los archivos ya completados se conservan y se retira la salida incompleta. Los formatos `.blibrary`, `.bht`, `.cbz` y `.cbr` anuncian su tipo al selector para evitar que Android añada extensiones como `.json`.
+
+## Revisión de equivalencia
+
+[La matriz de 52 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 23 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/results.txt) recoge el entorno, las comprobaciones y su alcance.
+
+La batería Android cubre importación, biblioteca, filtros, carpetas, selección, lectura, escenas, historial, rotulación, edición PDF, conversión, respaldos, impresión PDF y recuperación de movimientos interrumpidos. Se comprueban los documentos reabiertos, el contenido, los píxeles, la orientación, las fuentes, las páginas y los metadatos. `AuditTest` solo admite un emulador desechable y limpia su catálogo de prueba; no debe ejecutarse sobre una colección personal.
+
+La validación de 0.3.0 se realiza en un emulador Android 16. La impresión mediante **Guardar como PDF** y los movimientos reales de ida y vuelta también fueron comprobados en el Samsung con 0.2.1; el adaptador de impresión se mantiene. Sigue pendiente una prueba con impresora física. No se declara validación de todas las versiones Android admitidas ni de todos los proveedores externos. En Android anterior a 15, la búsqueda PDF navega por páginas coincidentes; AVIF depende del sistema. El selector de Android y la importación `.blibrary` sustituyen arrastrar desde Explorer y migrar automáticamente el perfil local de B-Reader.
+
 ## Compilar y probar
 
 Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación declara Android 6.0 (API 23) como mínimo. Configura `JAVA_HOME` y `ANDROID_HOME`. Gradle descarga las dependencias de Google, Maven Central y el módulo TIFF de JitPack.
 
 ```powershell
-.\gradlew.bat assembleDebug lintDebug
-.\gradlew.bat connectedDebugAndroidTest
+.\gradlew.bat assembleAstroDebug assemblePinkFloydDebug lintAstroDebug lintPinkFloydDebug
+.\gradlew.bat assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest
+.\gradlew.bat connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest
 ```
 
-Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`. Para instalar una actualización sin borrar los datos, ejecuta `adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk`.
+Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración firmadas con la clave de desarrollo existente; no son una publicación de Google Play.
 
 El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarchive-android), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) y [TiffDecoder](https://github.com/T8RIN/TiffDecoder). Las licencias OFL de las fuentes se incluyen con los archivos en `app/src/main/assets/fonts`.
