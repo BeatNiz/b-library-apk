@@ -390,4 +390,6 @@
     <string name="msg_0387" formatted="false">"‹ 书库"</string>
     <string name="msg_0388" formatted="false">"书库视图提供封面和详细信息表格。管理文件夹可以排列系列顺序，并标记所有子文件夹和书籍。"</string>
     <string name="msg_0389" formatted="false">"为场景添加名称和标签后保存。可以搜索、编辑或批量管理场景。"</string>
+    <string name="msg_0391">"文件超出安全大小限制。"</string>
+    <string name="msg_0392">"无法打开文档。"</string>
 </resources>

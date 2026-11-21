@@ -793,6 +793,10 @@ final class I18nKeys {
       case "Guarda escenas con nombres y etiquetas. Puedes buscarlas, editarlas o gestionar varias"
                + " a la vez.":
         return R.string.msg_0389;
+      case "El archivo supera el límite de seguridad.":
+        return R.string.msg_0391;
+      case "No se pudo abrir el documento.":
+        return R.string.msg_0392;
       default:
         return 0;
     }

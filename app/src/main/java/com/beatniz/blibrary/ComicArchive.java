@@ -18,15 +18,22 @@ final class ComicArchive {
 
   // Convert once on import so that solid archives also support fast random page access.
   static void unpack(File source, File target) throws IOException {
+    NativeDocuments.rar(source, target);
+  }
+
+  static void unpackDescriptor(int source, OutputStream target) throws IOException {
     long archive = Archive.readNew();
-    try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(target))) {
+    try (ZipOutputStream zip = new ZipOutputStream(target)) {
       Archive.readSupportFormatRar(archive);
       Archive.readSupportFormatRar5(archive);
-      Archive.readOpenFileName(archive, source.getPath().getBytes(StandardCharsets.UTF_8), 65536);
+      Archive.readOpenFd(archive, source, 65536);
       ByteBuffer buffer = ByteBuffer.allocate(65536);
       long total = 0, entry;
+      int scanned = 0;
       while ((entry = Archive.readNextHeader(archive)) != 0) {
         Operation.check();
+        if (++scanned > InputLimits.ENTRIES)
+          throw new UiException("El cómic supera el límite de importación.");
         String path = ArchiveEntry.pathnameUtf8(entry);
         if (path == null || !image(path)) continue;
         if (ArchiveEntry.isDataEncrypted(entry)) throw new UiException("El cómic está cifrado.");

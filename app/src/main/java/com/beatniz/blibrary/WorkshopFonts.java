@@ -2,10 +2,10 @@ package com.beatniz.blibrary;
 
 import android.content.Context;
 import android.graphics.Typeface;
-import java.util.HashMap;
 
 final class WorkshopFonts {
-  static final HashMap<String, Typeface> faces = new HashMap<>();
+  static final java.util.concurrent.ConcurrentHashMap<String, Typeface> faces =
+      new java.util.concurrent.ConcurrentHashMap<>();
 
   static void init(Context context) {
     String[][] names = {
@@ -35,7 +35,7 @@ final class WorkshopFonts {
     try {
       try (java.io.InputStream in = a.getContentResolver().openInputStream(uri);
           java.io.OutputStream out = new java.io.FileOutputStream(stage)) {
-        Transfers.copy(in, out);
+        InputLimits.copy(in, out, InputLimits.FONT);
       }
       Typeface face = Typeface.createFromFile(stage);
       String base = new java.io.File(name).getName();

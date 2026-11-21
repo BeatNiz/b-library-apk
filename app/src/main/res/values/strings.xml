@@ -390,4 +390,6 @@
     <string name="msg_0387" formatted="false">"‹ Biblioteca"</string>
     <string name="msg_0388" formatted="false">"Vista de biblioteca ofrece portadas y detalles con columnas. Gestionar carpetas permite ordenar una serie y marcar toda su rama."</string>
     <string name="msg_0389" formatted="false">"Guarda escenas con nombres y etiquetas. Puedes buscarlas, editarlas o gestionar varias a la vez."</string>
+    <string name="msg_0391">"El archivo supera el límite de seguridad."</string>
+    <string name="msg_0392">"No se pudo abrir el documento."</string>
 </resources>

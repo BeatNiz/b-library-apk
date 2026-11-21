@@ -1,0 +1,164 @@
+B-Library Android — revisión de estabilidad y seguridad
+Fecha: 2026-11-21 (America/Mexico_City)
+Base: 0714d3006161327d08ff10df6c1d54f0188f8bee, versión publicada 0.6.0.
+Alcance: ambas ediciones, código Java, manifiestos release fusionados,
+dependencias resueltas, pruebas instrumentadas en emulador Android 16/API 36
+x86_64 y lectura del historial de salidas del Samsung. Esta revisión no es una
+certificación ni un fuzzing exhaustivo de los analizadores de documentos.
+
+ESTADO AL TERMINAR LA REVISIÓN (antes de preparar la release 0.6.1)
+Las correcciones de esta revisión están en el proyecto local. Se compilaron
+debug y release de Astro y Pink Floyd para verificar el código. No se cambió
+versionCode/versionName, no se publicó otra release, no se sustituyeron los APK
+firmados de entrega y no se actualizó ni se borró información del Samsung.
+El teléfono conserva la release 0.6.0 anterior a estas correcciones.
+
+HALLAZGOS Y CORRECCIONES
+
+1. Copias de entrada sin límite medido durante la transferencia.
+   La importación de documentos/fuentes copiaba hasta EOF. El conversor de
+   imágenes verificaba 128 MiB después de escribir el archivo. CBZ confiaba
+   en ZipEntry.getSize(), que procede de metadatos manipulables.
+   Se incorporó InputLimits.copy: documento 4 GiB, imagen 128 MiB y fuente
+   32 MiB. Cuenta bytes reales, comprueba cancelación antes de leer y no
+   escribe el bloque que supera el presupuesto. La extracción CBR conserva
+   sus límites de 128 MiB por imagen y 4 GiB expandidos por archivo. CBZ/CBR
+   rechazan más de 20,000 entradas.
+   Reproducción: un ZIP comprimido con 128 MiB + 64 KiB de ceros y un tamaño
+   declarado falsificado de 1 byte atraviesa la copia antigua. La nueva ruta
+   rechaza la expansión y nunca escribe más de 128 MiB. Prueba incluida.
+
+2. Analizadores nativos antiguos dentro del proceso de la biblioteca.
+   El AAR TiffDecoder 1.0.6 contiene libtiff 3.9.2; se comprobó la cadena de
+   versión del binario arm64 y el código fuente de la etiqueta. Libarchive
+   Android 1.1.6 contiene libarchive 3.8.1. No se presenta su antigüedad como
+   prueba de explotación concreta de un CVE en B-Library.
+   Ahora TIFF y la conversión CBR se ejecutan en NativeDocumentService,
+   android:isolatedProcess=true y android:exported=false. Solo recibe un
+   descriptor de lectura y, para CBR, el descriptor de salida temporal.
+   No recibe rutas del catálogo ni permisos de la aplicación. Se usa un
+   proceso nuevo por petición, con vigilante de 30 s para TIFF y 180 s para
+   CBR; el cliente cancela la conexión y tiene además su propio plazo.
+   La instrumentación comprueba que el UID no es el de la app y pertenece
+   al rango aislado de Android. Alterna TIFF dañados/válidos repetidamente
+   y comprueba la recuperación, además de rechazar CBR inválidos. Los RAR4,
+   RAR5 comprimidos y RAR5 almacenados siguen cubiertos por PortTest.
+   Esto contiene el fallo del decodificador: NO actualiza libtiff/libarchive
+   ni demuestra que sus vulnerabilidades internas hayan desaparecido.
+
+3. Respaldos/proyectos con profundidad, cantidad o índices abusivos.
+   El límite previo de 32 MiB no impedía desbordar la pila del parser JSON.
+   Antes de JSONObject se realiza un recorrido estricto, iterativo, con
+   máximo de 48 niveles y 250,000 tokens. Cada tabla del respaldo acepta
+   hasta 20,000 filas. Se validan estados, páginas no negativas/hasta 100,000
+   y multiplicaciones de fechas. Los proyectos se limitan a 10,000 capas
+   y 100,000 puntos. La restauración no aplica el editor de preferencias
+   hasta completar la validación. Una prueba comprueba que un respaldo
+   inválido no cambia el catálogo ni siquiera en modo reemplazar.
+
+4. Memoria y trabajo obsoleto del lector.
+   PDFBox usa buffers mixtos de 16 MiB en RAM y hasta 512 MiB de almacenamiento
+   para sus streams. Se reutilizan las dimensiones obtenidas al decodificar
+   la página, evitando otra decodificación desde las herramientas de la UI.
+   Se descartan cargas obsoletas del lector/portadas antes de abrir archivos;
+   se reciclan portadas sin vista y el bitmap de PDF si falla el renderizado.
+   El caché de fuentes usa ConcurrentHashMap. El cliente de decodificación
+   rechaza llamadas desde el hilo de UI antes de adquirir el bloqueo de
+   serialización. Pruebas cubren navegación rápida y ese bloqueo.
+   El presupuesto de PDFBox limita streams, no todos los objetos del PDF.
+
+5. Dependencias, permisos y empaquetado.
+   Se sustituyó la resolución transitiva de Bouncy Castle 1.72 por 1.87 para
+   bcprov/bcpkix/bcutil; compila y las pruebas de PDF cifrado siguen pasando.
+   Gradle 8.14.4 tiene distributionSha256Sum verificado desde su servidor.
+   Los manifiestos release no declaran permisos: tampoco INTERNET ni acceso
+   general al almacenamiento. El selector concede acceso por documento.
+   La actividad lanzadora es exportada; el nuevo servicio no lo es. No hay
+   WebView, carga dinámica ni ejecución de comandos en el código de la app.
+   Se deshabilitó explícitamente tráfico HTTP sin cifrar y se añadieron
+   exclusiones de backup/transferencia Android 12+, manteniendo la política
+   allowBackup=false. La exportación manual .blibrary sigue disponible.
+   Git no contiene archivos .p12/.jks/.keystore/.pass de firma.
+
+VALIDACIÓN
+Regresión completa:
+- Astro: 36/36 pruebas, 184.485 s (work/security-astro-full.log).
+- Pink Floyd: 36/36 pruebas, 183.985 s (work/security-pink-final.log).
+Tras el ajuste final que rechaza el hilo de UI antes del bloqueo, se recompilaron
+ambas variantes y se repitió SecurityTest, ampliado de 8 a 9 casos:
+- Astro: 9/9, 25.770 s (work/security-astro-final-targeted.log).
+- Pink Floyd: 9/9, 31.617 s (work/security-pink-final-targeted.log).
+No se suman como 90 casos diferentes: hay pruebas de seguridad repetidas.
+Build debug, APK de instrumentación, release y Lint de ambas ediciones: PASS.
+Durante el empaquetado incremental de Pink Floyd hubo un fallo acompañado por
+un volcado de memoria del daemon de Gradle configurado con solo 512 MiB. El
+reintento secuencial pasó. Se configuraron después 2 GiB y dos workers en el
+proyecto, se ignoraron *.hprof y se comprobó nuevamente el build de ambas
+release y Lint (work/security-final-release.log). El volcado se movió a work/;
+no pertenece al código ni a la entrega. Esto fue un fallo de compilación en el
+PC; no un cierre de la aplicación Android.
+Catálogos: 392 mensajes completos en seis idiomas, placeholders y llamadas OK.
+git diff --check: PASS. No se ejecutó instrumentación destructiva en Samsung.
+Los logs de ejecución están en work/security-*.log (directorio ignorado).
+
+Samsung: lectura con dumpsys, sin instalación ni pruebas destructivas.
+Astro conserva 15 salidas históricas: 11 USER REQUESTED y 4 PACKAGE UPDATED.
+Pink Floyd conserva 6: 4 USER REQUESTED y 2 PACKAGE UPDATED. No hay CRASH,
+CRASH_NATIVE ni ANR en esos registros disponibles. El historial es limitado
+y su ausencia no demuestra que nunca haya existido un fallo.
+
+Lint release: 0 errores y 23 advertencias por edición. Se revisó en particular
+TrustAllX509TrustManager: procede del método getTrustAllTrustManager de
+org.bouncycastle.est.jcajce.JcaJceUtils, incluido transitivamente. B-Library
+no llama a EST/TLS y carece de permiso INTERNET, por lo que ese aviso no
+describe una conexión insegura usada por la app. No se silenció el aviso.
+Los demás avisos incluyen API/toolchain antiguos, asignaciones en draw,
+accesibilidad de PageView, formato de textos y commit de preferencias; el
+commit de los movimientos es deliberado para conservar su diario durable.
+
+PENDIENTES RELEVANTES
+
+A. Actualizar o sustituir los decodificadores nativos antiguos (prioridad alta).
+   El aislamiento es una mitigación; sigue pendiente retirar esas versiones.
+   Se intentó libarchive-android 1.1.7 (libarchive 3.8.8), pero su metadata exige
+   compileSdk 37. No compila con la configuración actual 35/AGP 8.13.2; no se
+   ignoró esa comprobación. Requiere una migración de herramientas y regresión
+   adicional, o compilar una dependencia mantenida con el SDK compatible.
+   TIFF 1.0.6 continúa siendo la última etiqueta del wrapper consultado.
+
+B. Aislar PDFBox y el renderizado PDF, y limitar CPU/memoria total (alta).
+   Los objetos del parser, el renderizador del sistema, imágenes no TIFF y
+   fuentes se procesan todavía dentro de la app. Un archivo especialmente
+   construido puede seguir causando consumo excesivo o un cierre. No se
+   probó resistencia mediante fuzzing prolongado ni contra todos los CVE.
+   Las advertencias oficiales de PDFBox incluyen límites de robustez ante
+   PDFs malformados; limitar sus streams no resuelve todo ese problema.
+   CVE-2026-23907 y CVE-2026-33929 afectan al ejemplo ExtractEmbeddedFiles;
+   ese ejemplo no se utiliza aquí. No se atribuyen automáticamente al core.
+
+C. Cobertura de plataforma y proveedores (media).
+   Las nuevas rutas se probaron en API 36 x86_64, no en todas las versiones
+   admitidas desde API 23 ni en ARM64 físico. Los límites de tiempo del
+   servicio están implementados; no se simuló cada forma de bloqueo nativo.
+   Un proveedor SAF que bloquee una lectura/consulta puede seguir retrasando
+   un trabajo; no existe aún un plazo duro para todos los proveedores. El
+   recorrido de carpetas sigue siendo recursivo y merece límites de profundidad
+   y pruebas específicas con proveedores hostiles.
+
+D. Protección de datos en reposo (decisión de producto).
+   Documentos/borradores/metadatos están en almacenamiento privado de Android,
+   sin cifrado adicional de B-Library ni bloqueo biométrico propio. Al importar
+   un PDF con contraseña se conserva una copia privada descifrada para leerlo.
+   No se modificó esa función. Los backups/exports manuales no están cifrados.
+   No deben confundirse estas propiedades con protección frente a un teléfono
+   desbloqueado, rooteado o una cuenta de sistema comprometida.
+
+FUENTES PRIMARIAS CONSULTADAS
+https://github.com/T8RIN/TiffDecoder/blob/1.0.6/src/main/jni/tiff/libtiff/tiffvers.h
+https://github.com/zhanghai/libarchive-android/releases
+https://github.com/zhanghai/libarchive-android/tree/v1.1.7/library/src/main/jni/external
+https://www.bouncycastle.org/download/bouncy-castle-java/
+https://pdfbox.apache.org/security.html
+https://developer.android.com/reference/android/graphics/pdf/PdfRenderer
+https://developer.android.com/identity/data/autobackup
+https://services.gradle.org/distributions/gradle-8.14.4-all.zip.sha256

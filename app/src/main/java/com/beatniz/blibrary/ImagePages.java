@@ -4,7 +4,6 @@ import android.graphics.*;
 import android.media.ExifInterface;
 import java.io.*;
 import java.util.Locale;
-import org.beyka.tiffbitmapfactory.TiffBitmapFactory;
 
 final class ImagePages {
   static boolean tiff(String name) {
@@ -15,16 +14,7 @@ final class ImagePages {
   static Bitmap decode(File f, String name, int[] size) throws IOException {
     Bitmap bmp;
     if (tiff(name)) {
-      TiffBitmapFactory.Options opt = new TiffBitmapFactory.Options();
-      opt.inJustDecodeBounds = true;
-      opt.inUseOrientationTag = true;
-      TiffBitmapFactory.decodeFile(f, opt);
-      size[0] = opt.outWidth;
-      size[1] = opt.outHeight;
-      opt.inJustDecodeBounds = false;
-      opt.inSampleSize = sample(size);
-      opt.inAvailableMemory = 96L << 20;
-      bmp = TiffBitmapFactory.decodeFile(f, opt);
+      bmp = NativeDocuments.tiff(f, size);
     } else {
       BitmapFactory.Options opt = new BitmapFactory.Options();
       opt.inJustDecodeBounds = true;

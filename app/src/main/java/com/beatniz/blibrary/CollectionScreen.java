@@ -366,8 +366,10 @@ final class CollectionScreen {
   }
 
   void loadCover(String id, ImageView cover) {
+    int ticket = a.generation;
     MainActivity.worker.execute(
         () -> {
+          if (ticket != a.generation || a.isDestroyed()) return;
           try {
             java.io.File f = new java.io.File(a.getCacheDir(), "cover-" + id + ".jpg");
             android.graphics.Bitmap small;
@@ -390,7 +392,8 @@ final class CollectionScreen {
               }
             a.runOnUiThread(
                 () -> {
-                  if (cover.isAttachedToWindow()) cover.setImageBitmap(small);
+                  if (cover.isAttachedToWindow() && !a.isDestroyed()) cover.setImageBitmap(small);
+                  else if (small != null) small.recycle();
                 });
           } catch (Exception ignored) {
           }

@@ -73,8 +73,8 @@ final class PdfPrintAdapter extends PrintDocumentAdapter {
       throws IOException {
     cancellation.throwIfCanceled();
     List<PageRange> written = new ArrayList<>();
-    try (PDDocument source = PDDocument.load(input);
-        PDDocument output = new PDDocument()) {
+    try (PDDocument source = PdfDocuments.open(input);
+        PDDocument output = new PDDocument(PdfDocuments.memory(input.getParentFile()))) {
       int start = -1;
       int last = -1;
       for (int index = 0; index < source.getNumberOfPages(); index++) {

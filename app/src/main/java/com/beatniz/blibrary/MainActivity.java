@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
   Transfers files;
   Organize organize;
   String current;
-  int generation;
+  volatile int generation;
   PopupWindow noticePopup;
 
   @Override

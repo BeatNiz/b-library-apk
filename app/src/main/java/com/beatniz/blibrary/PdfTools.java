@@ -44,7 +44,7 @@ final class PdfTools {
         () -> {
           File f = File.createTempFile("pdf-", ".tmp", a.getFilesDir());
           try {
-            try (PDDocument doc = PDDocument.load(source(id))) {
+            try (PDDocument doc = PdfDocuments.open(source(id))) {
               action.edit(doc);
               doc.save(f);
             }
@@ -97,7 +97,7 @@ final class PdfTools {
             case 2:
               a.job(
                   () -> {
-                    try (PDDocument d = PDDocument.load(source(r.id))) {
+                    try (PDDocument d = PdfDocuments.open(source(r.id))) {
                       return text(d, pg);
                     }
                   },
@@ -248,7 +248,7 @@ final class PdfTools {
                 }
             }
           } else
-            try (PDDocument doc = PDDocument.load(source(book))) {
+            try (PDDocument doc = PdfDocuments.open(source(book))) {
               for (int n = 0; n < doc.getNumberOfPages(); n++)
                 if (CollectionScreen.fold(text(doc, n)).contains(CollectionScreen.fold(q)))
                   hits.add(new Hit(n, new ArrayList<>()));
@@ -296,7 +296,7 @@ final class PdfTools {
     a.job(
         () -> {
           Map<String, Integer> chapters = new LinkedHashMap<>();
-          try (PDDocument d = PDDocument.load(source(r.id))) {
+          try (PDDocument d = PdfDocuments.open(source(r.id))) {
             PDDocumentOutline root = d.getDocumentCatalog().getDocumentOutline();
             if (root != null) chapters(d, root, chapters, 0);
           }
@@ -362,7 +362,7 @@ final class PdfTools {
           if (mode.equals("Seleccionar")) {
             a.job(
                 () -> {
-                  try (PDDocument d = PDDocument.load(source(r.id))) {
+                  try (PDDocument d = PdfDocuments.open(source(r.id))) {
                     PDPage p = d.getPage(pg);
                     PDRectangle b = p.getCropBox();
                     boolean rotated = Math.abs(p.getRotation() % 180) == 90;
@@ -435,7 +435,7 @@ final class PdfTools {
     a.job(
         () -> {
           List<String> list = new ArrayList<>();
-          try (PDDocument d = PDDocument.load(source(r.id))) {
+          try (PDDocument d = PdfDocuments.open(source(r.id))) {
             for (PDAnnotation ann : d.getPage(pg).getAnnotations())
               list.add(
                   annotationName(ann.getSubtype())
@@ -470,7 +470,7 @@ final class PdfTools {
                 OutputStream out = new FileOutputStream(snapshot)) {
               Transfers.copy(in, out);
             }
-            try (PDDocument doc = PDDocument.load(snapshot)) {
+            try (PDDocument doc = PdfDocuments.open(snapshot)) {
               return new PdfPrintAdapter(a, snapshot, doc.getNumberOfPages());
             }
           } catch (Exception error) {

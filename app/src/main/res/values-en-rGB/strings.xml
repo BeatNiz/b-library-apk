@@ -390,4 +390,6 @@
     <string name="msg_0387" formatted="false">"‹ Library"</string>
     <string name="msg_0388" formatted="false">"Library view offers covers and a details table. Manage folders lets you order a series and mark all its subfolders and books."</string>
     <string name="msg_0389" formatted="false">"Save scenes with names and tags. You can search, edit or manage several at once."</string>
+    <string name="msg_0391">"The file exceeds the safety limit."</string>
+    <string name="msg_0392">"The document could not be opened."</string>
 </resources>

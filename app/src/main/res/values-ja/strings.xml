@@ -390,4 +390,6 @@
     <string name="msg_0387" formatted="false">"‹ ライブラリ"</string>
     <string name="msg_0388" formatted="false">"ライブラリでは表紙や詳細の表を表示できます。フォルダ管理ではシリーズの並べ替えや、配下のフォルダと本の一括マークができます。"</string>
     <string name="msg_0389" formatted="false">"シーンに名前とタグを付けて保存できます。検索、編集、複数のシーンの一括管理もできます。"</string>
+    <string name="msg_0391">"ファイルが安全上のサイズ制限を超えています。"</string>
+    <string name="msg_0392">"ドキュメントを開けませんでした。"</string>
 </resources>

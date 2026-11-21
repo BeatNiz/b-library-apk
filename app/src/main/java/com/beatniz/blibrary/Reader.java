@@ -17,6 +17,7 @@ final class Reader {
   String id;
   int index, count, step;
   PageView view;
+  int[] editingDimensions;
   View toolHint;
 
   Reader(MainActivity a) {
@@ -41,6 +42,7 @@ final class Reader {
   void show(String key, int requested, Runnable onReady) {
     a.dismissNotice();
     float previousZoom = key.equals(id) && view != null ? view.zoom : 1;
+    editingDimensions = null;
     id = key;
     a.current = key;
     int ticket = ++a.generation;
@@ -78,6 +80,7 @@ final class Reader {
           });
     MainActivity.worker.execute(
         () -> {
+          if (ticket != a.generation || a.isDestroyed()) return;
           try (Pages pages = new Pages(pe.source(key), key.endsWith(".pdf"))) {
             int total = pages.size(), first = Math.max(0, Math.min(total - 1, requested));
             if (spread && first > 0 && first % 2 == 0) first--;
@@ -102,6 +105,7 @@ final class Reader {
               other.recycle();
               b = both;
             }
+            int[] dimensions = pages.editingSize(first);
             Bitmap ready = b;
             a.runOnUiThread(
                 () -> {
@@ -109,6 +113,7 @@ final class Reader {
                     ready.recycle();
                     return;
                   }
+                  editingDimensions = dimensions;
                   index = start;
                   count = total;
                   step = pair ? 2 : 1;

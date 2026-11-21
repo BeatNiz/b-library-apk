@@ -83,11 +83,14 @@ final class Workshop {
         || data.getInt("page") >= r.count)
       throw new UiException("El proyecto no coincide con las páginas del libro.");
     JSONObject all = data.getJSONObject("layers");
+    int layers = 0, points = 0;
     for (Iterator<String> it = all.keys(); it.hasNext(); ) {
       String key = it.next();
       int n = Integer.parseInt(key);
       if (n < 0 || n >= r.count) throw new UiException("Página inválida.");
       JSONArray list = all.getJSONArray(key);
+      layers += list.length();
+      if (layers > 10000) throw new UiException("Archivo de metadatos demasiado grande.");
       for (int i = 0; i < list.length(); i++) {
         JSONObject l = list.getJSONObject(i);
         String kind = l.getString("kind");
@@ -97,6 +100,8 @@ final class Workshop {
           int width = l.getInt("width");
           if (width < 1 || width > 512) throw new UiException("Pincel inválido.");
           JSONArray pts = l.getJSONArray("points");
+          points += pts.length();
+          if (points > 100000) throw new UiException("Archivo de metadatos demasiado grande.");
           if (pts.length() == 0) throw new UiException("Trazo vacío.");
           for (int p = 0; p < pts.length(); p++) coordinates(pts.getJSONArray(p), 2);
         } else {
@@ -272,6 +277,7 @@ final class Workshop {
   }
 
   int[] size(int page) throws IOException {
+    if (page == r.index && r.editingDimensions != null) return r.editingDimensions.clone();
     try (Pages source = new Pages(a.file(r.id), r.id.endsWith(".pdf"))) {
       return source.editingSize(page);
     }

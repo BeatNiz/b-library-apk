@@ -12,6 +12,7 @@ final class Pages implements Closeable {
   private PdfRenderer pdf;
   private ZipFile zip;
   private File directory;
+  private final Map<Integer, int[]> imageSizes = new HashMap<>();
   private final List<ZipEntry> images = new ArrayList<>();
 
   Pages(File file, boolean isPdf) throws IOException {
@@ -29,9 +30,13 @@ final class Pages implements Closeable {
         directory = file.getParentFile();
         zip = new ZipFile(file);
         Enumeration<? extends ZipEntry> entries = zip.entries();
+        int scanned = 0;
         while (entries.hasMoreElements()) {
+          Operation.check();
+          if (++scanned > InputLimits.ENTRIES)
+            throw new UiException("El cómic supera el límite de importación.");
           ZipEntry entry = entries.nextElement();
-          if (ComicArchive.image(entry.getName())) images.add(entry);
+          if (!entry.isDirectory() && ComicArchive.image(entry.getName())) images.add(entry);
         }
         Collections.sort(images, (a, b) -> naturalCompare(a.getName(), b.getName()));
       }
@@ -77,8 +82,11 @@ final class Pages implements Closeable {
         h = p.getHeight();
       }
     } else {
-      int[] dims = new int[2];
-      readImage(n, dims).recycle();
+      int[] dims = imageSizes.get(n);
+      if (dims == null) {
+        dims = new int[2];
+        readImage(n, dims).recycle();
+      }
       w = dims[0];
       h = dims[1];
     }
@@ -104,7 +112,7 @@ final class Pages implements Closeable {
     if (images.get(n).getSize() > 128L * 1024 * 1024)
       throw new UiException("Imagen demasiado grande.");
     try (InputStream in = zip.getInputStream(images.get(n))) {
-      Transfers.copy(in, out);
+      InputLimits.copy(in, out, InputLimits.IMAGE);
     }
   }
 
@@ -114,7 +122,9 @@ final class Pages implements Closeable {
       try (OutputStream out = new FileOutputStream(f)) {
         original(n, out);
       }
-      return ImagePages.decode(f, "page" + extension(n), size);
+      Bitmap bitmap = ImagePages.decode(f, "page" + extension(n), size);
+      imageSizes.put(n, size.clone());
+      return bitmap;
     } finally {
       f.delete();
     }
@@ -141,8 +151,13 @@ final class Pages implements Closeable {
                 Math.max(1, (int) (page.getHeight() * scale)),
                 Bitmap.Config.ARGB_8888);
         result.eraseColor(Color.WHITE);
-        page.render(result, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-        return result;
+        try {
+          page.render(result, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+          return result;
+        } catch (RuntimeException | Error e) {
+          result.recycle();
+          throw e;
+        }
       }
     }
     return readImage(index, new int[2]);

@@ -4,6 +4,7 @@
 /local.properties
 *.iml
 /work/
+*.hprof
 
 # Signing material stays outside this repository.
 *.keystore

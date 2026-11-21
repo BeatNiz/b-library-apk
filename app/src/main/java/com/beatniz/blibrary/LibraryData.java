@@ -103,11 +103,14 @@ final class LibraryData {
       byte[] buf = new byte[8192];
       int n;
       while ((n = input.read(buf)) != -1) {
+        Operation.check();
         if (out.size() + n > 32 * 1024 * 1024)
           throw new UiException("Archivo de metadatos demasiado grande.");
         out.write(buf, 0, n);
       }
-      return out.toString("UTF-8");
+      String text = out.toString("UTF-8");
+      InputLimits.json(text);
+      return text;
     }
   }
 
@@ -126,13 +129,17 @@ final class LibraryData {
     if (!"B-Library".equals(backup.getString("format")) || version < 1 || version > 4)
       throw new UiException("Copia .blibrary incompatible.");
     JSONObject t = backup.getJSONObject("tables");
-    for (String k : tables) t.getJSONArray(k);
+    for (String k : tables)
+      if (t.getJSONArray(k).length() > InputLimits.ENTRIES)
+        throw new UiException("Archivo de metadatos demasiado grande.");
     Map<String, JSONObject> metadata = new LinkedHashMap<>();
     Map<String, Integer> names = new HashMap<>();
     JSONArray books = t.getJSONArray("library_files");
     for (int i = 0; i < books.length(); i++) {
       JSONArray r = books.getJSONArray(i);
       String path = r.getString(0), name = basename(path).toLowerCase(Locale.ROOT);
+      if (r.getLong(3) < 0 || r.getLong(3) >= states.length)
+        throw new UiException("Copia .blibrary incompatible.");
       JSONObject m =
           new JSONObject()
               .put("folder", r.getString(1))
@@ -152,14 +159,19 @@ final class LibraryData {
         JSONObject m = metadata.get(row.getString(0));
         if (m == null) continue;
         if (table.equals("recent")) {
-          m.put("page", row.getInt(1));
-          if (!row.isNull(2)) m.put("used", row.getLong(2) * 1000);
+          m.put("page", checkedPage(row));
+          if (!row.isNull(2)) {
+            long seconds = row.getLong(2);
+            if (seconds < 0 || seconds > Long.MAX_VALUE / 1000)
+              throw new UiException("Copia .blibrary incompatible.");
+            m.put("used", seconds * 1000);
+          }
         } else if (table.equals("reading_modes")) {
           m.put("rtl", row.getInt(1) != 0);
           m.put("spread", row.getInt(2) != 0);
         } else
           m.put(
-              "mark:" + row.getInt(1),
+              "mark:" + checkedPage(row),
               new JSONObject()
                   .put("name", row.getString(2))
                   .put("tags", row.getString(3))
@@ -236,6 +248,12 @@ final class LibraryData {
     return a.t(
         "Fichas vinculadas: %1$d de %2$d. Los títulos pendientes permiten localizar el original.",
         matched, books.length());
+  }
+
+  static int checkedPage(JSONArray row) throws Exception {
+    long page = row.getLong(1);
+    if (page < 0 || page > 100000) throw new UiException("Página inválida.");
+    return (int) page;
   }
 
   static void checkIdle(MainActivity a) throws IOException {

@@ -566,7 +566,7 @@ final class Transfers {
     try {
       try (InputStream in = a.getContentResolver().openInputStream(uri);
           OutputStream out = new FileOutputStream(raw)) {
-        copy(in, out);
+        InputLimits.copy(in, out, InputLimits.DOCUMENT);
       }
       File ready = raw;
       if (ext.equals(".cbr")) {
@@ -575,7 +575,7 @@ final class Transfers {
         ready = decoded;
       }
       if (ext.equals(".pdf")) {
-        try (PDDocument doc = PDDocument.load(raw, password)) {
+        try (PDDocument doc = PdfDocuments.open(raw, password)) {
           if (doc.isEncrypted()) {
             decoded = File.createTempFile("read-", ".pdf", a.getCacheDir());
             doc.setAllSecurityToBeRemoved(true);
@@ -680,7 +680,7 @@ final class Transfers {
           try {
             try (InputStream in = a.getContentResolver().openInputStream(u);
                 OutputStream temp = new FileOutputStream(original)) {
-              copy(in, temp);
+              InputLimits.copy(in, temp, InputLimits.IMAGE);
             }
             if (original.length() > 128L * 1024 * 1024)
               throw new UiException("Imagen demasiado grande.");

@@ -64,10 +64,14 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.6.0.apk` y `B-Library-Pink-Floyd-0.6.0.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.6.1.apk` y `B-Library-Pink-Floyd-0.6.1.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 
 La [rotación de firma de Android](https://developer.android.com/tools/apksigner) permite actualizar las instalaciones existentes con `adb install -r`, conservando el paquete, UID y datos. Android 9 o posterior usa el certificado de producción; Android 6–8 conserva el firmante anterior por compatibilidad con sus esquemas de firma. Una release no permite `run-as`. No se debe desinstalar la app para sustituir una compilación debug ni intentar instalar después un debug firmado solo con la clave antigua sobre la release.
 
 Para mantener las traducciones, edita `app/src/main/res/values*/strings.xml`. Usa `python tools/check_i18n.py --generate` al añadir mensajes y `python tools/check_i18n.py` para comprobar cobertura y argumentos. Los identificadores y valores persistidos en español se traducen únicamente al mostrarlos. Las excepciones propias conservan el mensaje y los argumentos por separado para no traducir accidentalmente nombres de archivos.
+
+## Estabilidad y seguridad en 0.6.1
+
+La revisión incorpora límites de entrada y JSON, presupuestos de streams PDF, descarte de cargas obsoletas y decodificación TIFF/CBR en un servicio aislado. Las dependencias Bouncy Castle se resuelven a 1.87. [El informe](verification/security-2026-11-21.txt) detalla pruebas y límites: siguen pendientes la sustitución de los decodificadores nativos antiguos y mayor aislamiento de PDF. Los resultados de la revisión no equivalen a una certificación de seguridad.
