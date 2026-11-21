@@ -12,13 +12,14 @@ import org.json.*;
 final class Workshop {
   final Reader r;
   final MainActivity a;
-  int ink = Color.WHITE, maxFont = 48;
+  int ink = Color.WHITE, maxFont = 48, brushWidth = 18;
   String font = "Comic Neue";
   final Map<String, ArrayDeque<String>> undo = new HashMap<>(), redo = new HashMap<>();
 
   Workshop(Reader reader) {
     r = reader;
     a = r.a;
+    brushWidth = a.shelf.getInt("workshopBrush", 18);
     font = a.shelf.getString("workshopFont", "Comic Neue");
     maxFont = a.shelf.getInt("workshopSize", 48);
     ink = a.shelf.getInt("workshopInk", Color.WHITE);
@@ -144,7 +145,10 @@ final class Workshop {
       "Guardar proyecto .bht",
       "Abrir proyecto .bht",
       "Exportar cómic CBZ",
-      "Rehacer"
+      "Rehacer",
+      "Grosor del pincel",
+      "Zoom y ajuste",
+      "Desactivar herramienta"
     };
     a.menu(
         "HT · Taller de rotulación",
@@ -212,6 +216,28 @@ final class Workshop {
             case 10:
               a.files.export("Rotulación.cbz", "application/octet-stream", this::export);
               break;
+            case 12:
+              a.ask(
+                  "Grosor del pincel (1–512 px)",
+                  "" + brushWidth,
+                  value -> {
+                    try {
+                      int width = Integer.parseInt(value);
+                      if (width < 1 || width > 512) throw new NumberFormatException();
+                      brushWidth = width;
+                      a.shelf.edit().putInt("workshopBrush", width).apply();
+                    } catch (NumberFormatException ex) {
+                      a.notice("Introduce un grosor entre 1 y 512.");
+                    }
+                  });
+              break;
+            case 13:
+              r.zoomMenu();
+              break;
+            case 14:
+              r.view.tool = null;
+              r.view.stroke = null;
+              break;
             case 11:
               if (history(true)) preview();
               else a.notice("No hay cambios para rehacer.");
@@ -231,6 +257,14 @@ final class Workshop {
   }
 
   void draw(String mode) {
+    r.view.previewMode = mode;
+    r.view.previewColor = ink;
+    try {
+      r.view.previewThickness = (float) brushWidth / size(r.index)[0];
+    } catch (IOException ex) {
+      a.fail(ex);
+      return;
+    }
     a.notice(
         mode.equals("Tomar color") ? "Toca el color de la página." : "Arrastra sobre la página.");
     r.view.tool =
@@ -240,6 +274,10 @@ final class Workshop {
             a.shelf.edit().putInt("workshopInk", ink).apply();
             r.view.tool = null;
             a.notice(hex(ink));
+            return;
+          }
+          if (mode.equals("Rotular") && Math.abs(x - xx) < .01f && Math.abs(y - yy) < .01f) {
+            editTextAt(x, y);
             return;
           }
           final String book = r.id;
@@ -261,10 +299,7 @@ final class Workshop {
                     JSONArray points = new JSONArray();
                     for (float[] pt : r.view.stroke)
                       points.put(new JSONArray().put(pt[0] * w).put(pt[1] * h));
-                    layer
-                        .put("kind", "brush")
-                        .put("width", Math.max(1, (int) (w * .012)))
-                        .put("points", points);
+                    layer.put("kind", "brush").put("width", brushWidth).put("points", points);
                   } else {
                     layer
                         .put("kind", mode.equals("Rotular") ? "text" : "mask")
@@ -339,6 +374,31 @@ final class Workshop {
     }
   }
 
+  boolean editTextAt(float x, float y) {
+    try {
+      int[] dim = size(r.index);
+      JSONObject all = layers();
+      JSONArray list = all.optJSONArray("" + r.index);
+      if (list == null) return false;
+      for (int i = list.length() - 1; i >= 0; i--) {
+        JSONObject layer = list.getJSONObject(i);
+        if (!"text".equals(layer.optString("kind"))) continue;
+        JSONArray rect = layer.getJSONArray("rect");
+        double px = x * dim[0], py = y * dim[1];
+        if (px >= rect.getDouble(0)
+            && py >= rect.getDouble(1)
+            && px <= rect.getDouble(0) + rect.getDouble(2)
+            && py <= rect.getDouble(1) + rect.getDouble(3)) {
+          editLayer(all, list, i);
+          return true;
+        }
+      }
+    } catch (Exception ex) {
+      a.fail(ex);
+    }
+    return false;
+  }
+
   void editLayer() {
     try {
       JSONObject all = layers();
@@ -352,56 +412,52 @@ final class Workshop {
         JSONObject l = list.getJSONObject(i);
         names[i] = (i + 1) + ". " + l.optString("kind") + " " + l.optString("text");
       }
-      a.menu(
-          "Capas",
-          names,
-          i -> {
-            JSONObject l = list.optJSONObject(i);
-            String[] opts =
-                "text".equals(l.optString("kind"))
-                    ? new String[] {
-                      "Quitar",
-                      "Editar texto",
-                      "Aplicar fuente y tamaño actuales",
-                      "Aplicar tinta actual"
-                    }
-                    : new String[] {"Quitar", "Aplicar tinta actual"};
-            a.menu(
-                names[i],
-                opts,
-                n -> {
-                  if (n == 0) {
-                    list.remove(i);
-                    store(all);
-                    preview();
-                  } else if (n == 1 && "text".equals(l.optString("kind")))
-                    a.ask(
-                        "Texto",
-                        l.optString("text"),
-                        s -> {
-                          try {
-                            l.put("text", s);
-                            store(all);
-                            preview();
-                          } catch (Exception e) {
-                            a.fail(e);
-                          }
-                        });
-                  else
-                    try {
-                      if (n == 2) {
-                        l.put("font", font).put("size", maxFont);
-                      } else l.put("color", hex(ink));
-                      store(all);
-                      preview();
-                    } catch (Exception e) {
-                      a.fail(e);
-                    }
-                });
-          });
+      a.menu("Capas", names, i -> editLayer(all, list, i));
     } catch (Exception e) {
       a.fail(e);
     }
+  }
+
+  void editLayer(JSONObject all, JSONArray list, int i) {
+    JSONObject l = list.optJSONObject(i);
+    String[] opts =
+        "text".equals(l.optString("kind"))
+            ? new String[] {
+              "Quitar", "Editar texto", "Aplicar fuente y tamaño actuales", "Aplicar tinta actual"
+            }
+            : new String[] {"Quitar", "Aplicar tinta actual"};
+    a.menu(
+        (i + 1) + ". " + l.optString("kind"),
+        opts,
+        n -> {
+          if (n == 0) {
+            list.remove(i);
+            store(all);
+            preview();
+          } else if (n == 1 && "text".equals(l.optString("kind")))
+            a.ask(
+                "Texto",
+                l.optString("text"),
+                s -> {
+                  try {
+                    l.put("text", s);
+                    store(all);
+                    preview();
+                  } catch (Exception e) {
+                    a.fail(e);
+                  }
+                });
+          else
+            try {
+              if (n == 2) {
+                l.put("font", font).put("size", maxFont);
+              } else l.put("color", hex(ink));
+              store(all);
+              preview();
+            } catch (Exception e) {
+              a.fail(e);
+            }
+        });
   }
 
   void load(Uri uri) {

@@ -73,6 +73,19 @@ public class MainActivity extends Activity {
 
   @Override
   public boolean onKeyDown(int key, KeyEvent event) {
+    if (event.isCtrlPressed() && key == KeyEvent.KEYCODE_O) {
+      files.pick(Transfers.BOOKS, "*/*", true);
+      return true;
+    }
+    if (current == null && event.isCtrlPressed() && key == KeyEvent.KEYCODE_F) {
+      if (collection.search != null) {
+        collection.search.requestFocus();
+        ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+            .showSoftInput(
+                collection.search, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+      }
+      return true;
+    }
     if (current == null || reader.view.page == null) return super.onKeyDown(key, event);
     switch (key) {
       case KeyEvent.KEYCODE_DPAD_RIGHT:
@@ -109,6 +122,39 @@ public class MainActivity extends Activity {
         reader.full = !reader.full;
         read(current, reader.index);
         return true;
+      case KeyEvent.KEYCODE_PLUS:
+      case KeyEvent.KEYCODE_EQUALS:
+      case KeyEvent.KEYCODE_NUMPAD_ADD:
+        reader.view.setZoom(reader.view.zoom * 1.4f);
+        return true;
+      case KeyEvent.KEYCODE_MINUS:
+      case KeyEvent.KEYCODE_NUMPAD_SUBTRACT:
+        reader.view.setZoom(reader.view.zoom / 1.4f);
+        return true;
+      case KeyEvent.KEYCODE_ESCAPE:
+        if (reader.view.tool != null) {
+          reader.view.tool = null;
+          return true;
+        }
+        if (reader.full) {
+          reader.full = false;
+          read(current, reader.index);
+          return true;
+        }
+        break;
+      case KeyEvent.KEYCODE_F:
+        if (event.isCtrlPressed()) {
+          if (current.equals(reader.pe.active)) ask("Buscar en el PDF", "", reader.pe::search);
+          else reader.scenes(current);
+          return true;
+        }
+        break;
+      case KeyEvent.KEYCODE_Z:
+        if (event.isCtrlPressed()) {
+          if (reader.ht.history(event.isShiftPressed())) reader.ht.preview();
+          return true;
+        }
+        break;
       case KeyEvent.KEYCODE_G:
         if (event.isCtrlPressed()) {
           reader.jump();

@@ -11,6 +11,7 @@ import java.util.*;
 
 final class CollectionScreen {
   final MainActivity a;
+  EditText search;
   String query = "", scope = "Todos", folder = "", format = "";
   final String[] scopes = {
     "Todos", "Favoritos", "Sin empezar", "En lectura", "Terminado", "Historial"
@@ -112,7 +113,7 @@ final class CollectionScreen {
     a.equal(tools, a.button("Añadir", () -> a.files.pick(Transfers.BOOKS, "*/*", true)));
     a.equal(tools, a.button("Colección", this::filters));
     a.equal(tools, a.button("Más", this::actions));
-    EditText search = new EditText(a);
+    search = new EditText(a);
     search.setSingleLine();
     search.setHint("Buscar en mi colección");
     search.setText(query);

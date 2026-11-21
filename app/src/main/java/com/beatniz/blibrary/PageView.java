@@ -17,12 +17,16 @@ final class PageView extends View {
   final GestureDetector gesture;
   Bitmap page;
   float zoom = 1, dx, dy, startX, startY;
-  boolean widthFit;
+  boolean widthFit, toolGestureCancelled;
   Touch tool;
   Runnable forward, back, tap;
   List<float[]> stroke;
   List<JSONObject> edits;
   List<RectF> highlights;
+  String previewMode;
+  int previewColor;
+  float previewThickness;
+  final Paint previewPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
   PageView(Context c) {
     super(c);
@@ -31,9 +35,7 @@ final class PageView extends View {
             c,
             new ScaleGestureDetector.SimpleOnScaleGestureListener() {
               public boolean onScale(ScaleGestureDetector detector) {
-                zoom = Math.max(1, Math.min(8, zoom * detector.getScaleFactor()));
-                clamp();
-                invalidate();
+                setZoom(zoom * detector.getScaleFactor());
                 return true;
               }
             });
@@ -72,7 +74,7 @@ final class PageView extends View {
               }
 
               public boolean onFling(MotionEvent a, MotionEvent b, float x, float y) {
-                if (zoom == 1
+                if (zoom <= 1
                     && Math.abs(x) > 700
                     && Math.abs(x) > Math.abs(y)
                     && forward != null) {
@@ -82,6 +84,12 @@ final class PageView extends View {
                 return false;
               }
             });
+  }
+
+  void setZoom(float value) {
+    zoom = Math.max(.25f, Math.min(12, value));
+    clamp();
+    invalidate();
   }
 
   private float scale() {
@@ -123,6 +131,33 @@ final class PageView extends View {
             marker);
     }
     if (edits != null) drawEdits(c, page.getWidth(), page.getHeight(), edits);
+    if (tool != null && stroke != null && !stroke.isEmpty() && previewMode != null) {
+      previewPaint.setColor(previewColor);
+      previewPaint.setStrokeWidth(Math.max(1, previewThickness * page.getWidth()));
+      previewPaint.setStrokeCap(Paint.Cap.ROUND);
+      float[] first = stroke.get(0), last = stroke.get(stroke.size() - 1);
+      if (previewMode.equals("Pincel")) {
+        for (int n = 0; n < stroke.size(); n++) {
+          float[] p = stroke.get(Math.max(0, n - 1)), q = stroke.get(n);
+          c.drawLine(
+              p[0] * page.getWidth(),
+              p[1] * page.getHeight(),
+              q[0] * page.getWidth(),
+              q[1] * page.getHeight(),
+              previewPaint);
+        }
+      } else if (previewMode.equals("Cubrir área") || previewMode.equals("Rotular")) {
+        previewPaint.setStyle(
+            previewMode.equals("Rotular") ? Paint.Style.STROKE : Paint.Style.FILL);
+        c.drawRect(
+            Math.min(first[0], last[0]) * page.getWidth(),
+            Math.min(first[1], last[1]) * page.getHeight(),
+            Math.max(first[0], last[0]) * page.getWidth(),
+            Math.max(first[1], last[1]) * page.getHeight(),
+            previewPaint);
+        previewPaint.setStyle(Paint.Style.FILL);
+      }
+    }
     c.restore();
   }
 
@@ -135,7 +170,7 @@ final class PageView extends View {
       switch (e.optString("kind")) {
         case "Pincel":
           p.setStrokeCap(Paint.Cap.ROUND);
-          p.setStrokeWidth(Math.max(2, w * (float) e.optDouble("thickness", .012)));
+          p.setStrokeWidth(Math.max(.5f, w * (float) e.optDouble("thickness", .012)));
           c.drawLine(x, y, xx, yy, p);
           break;
         case "Rotular":
@@ -167,6 +202,14 @@ final class PageView extends View {
 
   public boolean onTouchEvent(MotionEvent e) {
     if (page == null) return true;
+    if (e.getActionMasked() == MotionEvent.ACTION_DOWN) toolGestureCancelled = false;
+    pinch.onTouchEvent(e);
+    if (e.getPointerCount() > 1 || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+      toolGestureCancelled = true;
+      stroke = null;
+      invalidate();
+    }
+    if (tool != null && toolGestureCancelled) return true;
     if (tool != null && e.getPointerCount() == 1) {
       float x = Math.max(0, Math.min(.99999f, (e.getX() - left()) / (scale() * page.getWidth())));
       float y = Math.max(0, Math.min(.99999f, (e.getY() - top()) / (scale() * page.getHeight())));
@@ -176,15 +219,17 @@ final class PageView extends View {
         stroke = new java.util.ArrayList<>();
       }
       if (stroke != null && stroke.size() < 20000) stroke.add(new float[] {x, y});
-      if (e.getActionMasked() == MotionEvent.ACTION_UP)
+      if (e.getActionMasked() == MotionEvent.ACTION_UP) {
         tool.point(
             startX,
             startY,
             x,
             y,
             page.getPixel((int) (x * page.getWidth()), (int) (y * page.getHeight())));
+        stroke = null;
+      }
+      invalidate();
     } else {
-      pinch.onTouchEvent(e);
       gesture.onTouchEvent(e);
     }
     return true;

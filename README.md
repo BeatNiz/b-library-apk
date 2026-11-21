@@ -2,7 +2,9 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Ediciones 0.3.0
+## Ediciones 0.4.0
+
+Actualización **0.4.0**: grosor de pincel de 1–512 píxeles, vista previa del trazo y recuadro, edición de texto al tocarlo, zoom numérico (25–1200 %) conservado entre páginas, desactivación de herramientas y atajos de teclado adicionales. Un pellizco con una herramienta activa amplía sin guardar marcas accidentales. La comprobación final se registra en `verification/parity-0.4.0.txt`.
 
 Actualización **0.3.1**: menús, formularios, confirmaciones y progreso con superficies, emblema y tipografía de la edición activa. Los avisos breves aparecen dentro de la app, se pueden cerrar y respetan el tiempo de lectura de accesibilidad. El selector de documentos y la impresión conservan la interfaz del sistema Android.
 
@@ -36,7 +38,7 @@ El taller recuerda fuente, tamaño y tinta y dispone de deshacer y rehacer hasta
 
 ## Revisión de equivalencia
 
-[La matriz de 52 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 23 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/results.txt) recoge el entorno, las comprobaciones y su alcance.
+[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 26 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
 
 La batería Android cubre importación, biblioteca, filtros, carpetas, selección, lectura, escenas, historial, rotulación, edición PDF, conversión, respaldos, impresión PDF y recuperación de movimientos interrumpidos. Se comprueban los documentos reabiertos, el contenido, los píxeles, la orientación, las fuentes, las páginas y los metadatos. `AuditTest` solo admite un emulador desechable y limpia su catálogo de prueba; no debe ejecutarse sobre una colección personal.
 

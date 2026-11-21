@@ -347,6 +347,7 @@ final class PdfTools {
   }
 
   void area(String mode, int pg) {
+    r.view.previewMode = null;
     a.notice(mode.equals("Nota") ? "Toca el lugar de la nota." : "Arrastra sobre el pasaje.");
     r.view.tool =
         (x, y, xx, yy, color) -> {

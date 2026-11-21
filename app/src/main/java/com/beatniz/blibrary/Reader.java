@@ -38,6 +38,7 @@ final class Reader {
   }
 
   void show(String key, int requested, Runnable onReady) {
+    float previousZoom = key.equals(id) && view != null ? view.zoom : 1;
     id = key;
     a.current = key;
     int ticket = ++a.generation;
@@ -53,6 +54,7 @@ final class Reader {
     PageView image = new PageView(a);
     view = image;
     image.widthFit = flag("width");
+    image.zoom = previousZoom;
     image.setOnLongClickListener(
         v -> {
           options();
@@ -209,11 +211,22 @@ final class Reader {
                 "Taller de rotulación",
                 "Ficha bibliográfica"));
     if (id.endsWith(".pdf")) options.add("Editor PDF");
+    options.add("Zoom y ajuste");
+    options.add("Desactivar herramienta");
     options.add("Tutorial del lector");
     a.menu(
         a.title(id),
         options.toArray(new String[0]),
         i -> {
+          if (i == options.size() - 3) {
+            zoomMenu();
+            return;
+          }
+          if (i == options.size() - 2) {
+            view.tool = null;
+            view.stroke = null;
+            return;
+          }
           if (i == options.size() - 1) {
             a.tutorial();
             return;
@@ -262,6 +275,36 @@ final class Reader {
             case 10:
               pe.menu();
               break;
+          }
+        });
+  }
+
+  void zoomMenu() {
+    a.menu(
+        "Zoom · " + Math.round(view.zoom * 100) + "%",
+        new String[] {"Ampliar", "Reducir", "Porcentaje…", "Página completa", "Ajustar al ancho"},
+        n -> {
+          if (n == 0) view.setZoom(view.zoom * 1.4f);
+          if (n == 1) view.setZoom(view.zoom / 1.4f);
+          if (n == 2)
+            a.ask(
+                "Zoom (25–1200 %)",
+                "" + Math.round(view.zoom * 100),
+                value -> {
+                  try {
+                    float percent = Float.parseFloat(value.replace(',', '.'));
+                    if ((Float.isNaN(percent) || Float.isInfinite(percent))
+                        || percent < 25
+                        || percent > 1200) throw new NumberFormatException();
+                    view.setZoom(percent / 100);
+                  } catch (NumberFormatException ex) {
+                    a.notice("Introduce un porcentaje entre 25 y 1200.");
+                  }
+                });
+          if (n >= 3) {
+            view.widthFit = n == 4;
+            a.shelf.edit().putBoolean("width." + id, n == 4).apply();
+            view.setZoom(1);
           }
         });
   }

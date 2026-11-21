@@ -923,4 +923,142 @@ public class AuditTest {
     assertTrue(instr.getUiAutomation().injectInputEvent(event, true));
     event.recycle();
   }
+
+  @Test
+  public void brushWidthAndTouchTextEditingRoundTrip() throws Exception {
+    String id = pdf("Tools.pdf");
+    read(id, 0);
+    main(() -> a.reader.ht.open());
+    click("Grosor del pincel");
+    input("73");
+    click("Aceptar");
+    assertEquals(73, new Workshop(a.reader).brushWidth);
+    main(
+        () -> {
+          a.reader.ht.draw("Pincel");
+          a.reader.view.stroke = Arrays.asList(new float[] {.1f, .1f}, new float[] {.2f, .2f});
+          a.reader.view.tool.point(.1f, .1f, .2f, .2f, Color.WHITE);
+        });
+    assertEquals(73, a.reader.ht.layers().getJSONArray("0").getJSONObject(0).getInt("width"));
+    main(
+        () -> {
+          PageView v = a.reader.view;
+          try {
+            v.edits =
+                Arrays.asList(
+                    new JSONObject()
+                        .put("kind", "Cubrir área")
+                        .put("x", 0)
+                        .put("y", 0)
+                        .put("xx", 1)
+                        .put("yy", 1)
+                        .put("color", Color.WHITE));
+          } catch (Exception ex) {
+            throw new RuntimeException(ex);
+          }
+          v.previewColor = Color.MAGENTA;
+          v.stroke = Arrays.asList(new float[] {.4f, .5f}, new float[] {.6f, .5f});
+          Bitmap canvas = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
+          v.draw(new Canvas(canvas));
+          assertEquals(Color.MAGENTA, canvas.getPixel(v.getWidth() / 2, v.getHeight() / 2));
+          canvas.recycle();
+          v.stroke = null;
+          a.reader.ht.preview();
+        });
+    int[] dim = a.reader.ht.size(0);
+    JSONObject text =
+        new JSONObject()
+            .put("kind", "text")
+            .put("color", "#000000")
+            .put("rect", new JSONArray().put(0).put(0).put(dim[0]).put(dim[1]))
+            .put("font", "Comic Neue")
+            .put("size", 30)
+            .put("text", "Original");
+    JSONObject all = a.reader.ht.layers();
+    all.getJSONArray("0").put(text);
+    main(() -> a.reader.ht.store(all));
+    main(
+        () -> {
+          a.reader.ht.draw("Rotular");
+          a.reader.view.tool.point(.5f, .5f, .5f, .5f, Color.WHITE);
+        });
+    click("Editar texto");
+    input("Corregido");
+    click("Aceptar");
+    assertEquals(
+        "Corregido", a.reader.ht.layers().getJSONArray("0").getJSONObject(1).getString("text"));
+    main(
+        () -> {
+          assertTrue(a.reader.ht.history(false));
+          a.reader.ht.preview();
+        });
+    assertEquals(
+        "Original", a.reader.ht.layers().getJSONArray("0").getJSONObject(1).getString("text"));
+    File project = new File(output, "precise-brush.bht");
+    a.reader.ht.saveProject(project);
+    a.reader.ht.validateProject(new JSONObject(LibraryData.json(a, Uri.fromFile(project))));
+  }
+
+  @Test
+  public void numericZoomAndMangaKeyboardNavigation() throws Exception {
+    String id = pdf("Zoom.pdf");
+    read(id, 0);
+    main(() -> a.reader.zoomMenu());
+    click("Porcentaje…");
+    input("250");
+    click("Aceptar");
+    assertEquals(2.5f, a.reader.view.zoom, .001f);
+    a.shelf.edit().putBoolean("rtl." + id, true).commit();
+    main(
+        () ->
+            a.onKeyDown(
+                android.view.KeyEvent.KEYCODE_PAGE_DOWN,
+                new android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_PAGE_DOWN)));
+    waitFor(() -> a.reader.index == 1 && a.reader.view.page != null);
+    assertEquals(2.5f, a.reader.view.zoom, .001f);
+    main(
+        () ->
+            a.onKeyDown(
+                android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+                new android.view.KeyEvent(0, android.view.KeyEvent.KEYCODE_DPAD_RIGHT)));
+    waitFor(() -> a.reader.index == 0 && a.reader.view.page != null);
+    main(() -> a.reader.zoomMenu());
+    click("Página completa");
+    assertEquals(1, a.reader.view.zoom, .001f);
+    assertFalse(a.reader.view.widthFit);
+    main(() -> a.reader.zoomMenu());
+    click("Porcentaje…");
+    input("50");
+    click("Aceptar");
+    assertEquals(.5f, a.reader.view.zoom, .001f);
+  }
+
+  @Test
+  public void pinchWithActiveToolNeverCreatesAnEdit() throws Exception {
+    String id = pdf("Pinch.pdf");
+    read(id, 0);
+    int[] xy = new int[2], calls = {0};
+    main(
+        () -> {
+          a.reader.view.getLocationOnScreen(xy);
+          xy[0] += a.reader.view.getWidth() / 2;
+          xy[1] += a.reader.view.getHeight() / 2;
+          a.reader.view.tool = (x, y, xx, yy, c) -> calls[0]++;
+        });
+    long start = SystemClock.uptimeMillis();
+    pointer(start, 0, 1, xy[0], xy[1], 30);
+    pointer(start, 5 | (1 << 8), 2, xy[0], xy[1], 30);
+    for (int offset = 40; offset <= 200; offset += 10) {
+      SystemClock.sleep(25);
+      pointer(start, 2, 2, xy[0], xy[1], offset);
+    }
+    pointer(start, 6 | (1 << 8), 2, xy[0], xy[1], 200);
+    pointer(start, 1, 1, xy[0], xy[1], 200);
+    assertEquals(0, calls[0]);
+    assertTrue(a.reader.view.zoom > 1.1f);
+    long single = SystemClock.uptimeMillis();
+    pointer(single, 0, 1, xy[0], xy[1], 0);
+    pointer(single, 1, 1, xy[0], xy[1], 0);
+    assertEquals(1, calls[0]);
+  }
 }

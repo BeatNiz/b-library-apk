@@ -1,0 +1,42 @@
+B-Library Android 0.4.0 (versionCode 6) — revisión del 2026-11-21
+Referencia: escritorio 6882f763873be4f2669d49bb1a61e40ffc747477.
+Se contrastaron README, controles y código de biblioteca, lector, HT, PDF y conversor
+con las implementaciones Android. La matriz pasa de 52 a 57 entradas: se desglosan
+comportamientos que la revisión anterior agrupaba dentro de zoom y rotulación.
+
+Faltantes aplicados:
+- Grosor de pincel ajustable de 1 a 512 píxeles, persistente y guardado en .bht.
+- Trazo/recuadro provisional visible sobre las capas existentes al dibujar.
+- Tocar una rotulación abre la edición de la capa superior, con deshacer/rehacer.
+- Zoom numérico de 25 a 1200 %, ampliar/reducir, página completa y ancho;
+  el porcentaje se conserva al pasar páginas del mismo documento.
+- Atajos de apertura, búsqueda, zoom, deshacer/rehacer y salida de pantalla
+  completa; desactivar herramienta desde el lector y desde el taller.
+- Pellizcar o cancelar un gesto de edición descarta el trazo provisional.
+Re Pág/Av Pág ya avanzaban/retrocedían sin depender de manga: se añadió regresión.
+
+Validación:
+- Compilaciones Astro y Pink Floyd correctas. Lint: 0 errores, 27 advertencias.
+- Suite completa en emulador Android 16: 26 pruebas aprobadas por edición.
+- Después del ajuste final del orden de dibujo de la vista previa y del foco de
+  búsqueda, recompilación y repetición de las 3 pruebas nuevas por edición:
+  grosor/edición/proyecto/píxeles, zoom/navegación y pellizco con herramienta activa.
+  Las 3 pruebas pasan en ambas ediciones.
+- Samsung SM-A165M: ambas actualizadas y abiertas correctamente en 0.4.0.
+  Firmas compatibles. Respaldo previo; archivos y preferencias con SHA-256
+  idénticos inmediatamente antes/después de cada actualización.
+
+Alcance de la equivalencia:
+- Los flujos funcionales revisados tienen implementación y evidencia de prueba.
+  No se afirma identidad total con Windows ni ausencia de cualquier fallo.
+- Papelera de Windows, Explorer y perfil local B-Reader se adaptan al selector
+  Android, permisos por proveedor y respaldos .blibrary. El borrado puede ser
+  definitivo y requiere confirmación.
+- Los dos paquetes Android mantienen colecciones independientes; el intercambio
+  usa documentos y .blibrary. No sincronizan automáticamente como el escritorio.
+- Fuentes adicionales de Windows deben importarse. AVIF depende del sistema.
+- En Android anterior a 15, la búsqueda PDF sigue recorriendo páginas coincidentes,
+  sin las cajas de cada coincidencia. No se probó toda la gama de Android admitida.
+- Impresión a PDF y adaptador comprobados; sigue pendiente imprimir en papel.
+- Caché de renderizado y límites de memoria son decisiones propias de Android;
+  no se ha medido equivalencia de rendimiento con colecciones grandes.
