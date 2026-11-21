@@ -446,54 +446,30 @@ final class PdfTools {
   void print() {
     File input = source(r.id);
     String title = a.title(r.id);
-    int total = r.count;
-    PrintManager pm = (PrintManager) a.getSystemService(Context.PRINT_SERVICE);
-    pm.print(
-        title,
-        new PrintDocumentAdapter() {
-          public void onLayout(
-              PrintAttributes old,
-              PrintAttributes attr,
-              CancellationSignal cancel,
-              LayoutResultCallback cb,
-              Bundle extra) {
-            cb.onLayoutFinished(
-                new PrintDocumentInfo.Builder("B-Library.pdf")
-                    .setPageCount(total)
-                    .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-                    .build(),
-                true);
-          }
-
-          public void onWrite(
-              PageRange[] ranges,
-              ParcelFileDescriptor fd,
-              CancellationSignal cancel,
-              WriteResultCallback cb) {
-            MainActivity.worker.execute(
-                () -> {
-                  try (PDDocument doc = PDDocument.load(input);
-                      PDDocument out = new PDDocument();
-                      OutputStream stream = new ParcelFileDescriptor.AutoCloseOutputStream(fd)) {
-                    for (int n = 0; n < total; n++) {
-                      if (cancel.isCanceled()) {
-                        cb.onWriteCancelled();
-                        return;
-                      }
-                      for (PageRange range : ranges)
-                        if (n >= range.getStart() && n <= range.getEnd()) {
-                          out.importPage(doc.getPage(n));
-                          break;
-                        }
-                    }
-                    out.save(stream);
-                    cb.onWriteFinished(ranges);
-                  } catch (Exception e) {
-                    cb.onWriteFailed(e.getMessage());
-                  }
-                });
+    a.job(
+        () -> {
+          File snapshot = File.createTempFile("print-", ".pdf", a.getCacheDir());
+          try {
+            try (InputStream in = new FileInputStream(input);
+                OutputStream out = new FileOutputStream(snapshot)) {
+              Transfers.copy(in, out);
+            }
+            try (PDDocument doc = PDDocument.load(snapshot)) {
+              return new PdfPrintAdapter(snapshot, doc.getNumberOfPages());
+            }
+          } catch (Exception error) {
+            snapshot.delete();
+            throw error;
           }
         },
-        null);
+        adapter -> {
+          try {
+            PrintManager manager = (PrintManager) a.getSystemService(Context.PRINT_SERVICE);
+            manager.print(title, adapter, null);
+          } catch (RuntimeException error) {
+            adapter.onFinish();
+            a.fail(error);
+          }
+        });
   }
 }

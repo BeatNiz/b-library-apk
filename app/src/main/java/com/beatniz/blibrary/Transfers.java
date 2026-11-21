@@ -509,6 +509,7 @@ final class Transfers {
       new File(a.getCacheDir(), "cover-" + id + ".jpg").delete();
       SharedPreferences.Editor e =
           a.shelf.edit().putString("title." + id, name).putString("uri." + id, uri.toString());
+      if (existing != null) e.remove("move." + id);
       if (!folder.isEmpty()) e.putString("folder." + id, folder);
       e.apply();
     } finally {

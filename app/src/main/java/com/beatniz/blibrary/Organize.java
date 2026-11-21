@@ -314,37 +314,12 @@ final class Organize {
   }
 
   void moveOriginal(String id, Uri parent) throws Exception {
-    String source = a.get("uri", id);
-    if (source.isEmpty()) throw new IOException("Localiza primero el original de " + a.title(id));
-    Uri original = Uri.parse(source);
-    String name = a.get("title", id);
-    Uri target =
-        create(parent, id.endsWith(".pdf") ? "application/pdf" : "application/octet-stream", name);
-    java.security.MessageDigest sha = java.security.MessageDigest.getInstance("SHA-256");
-    byte[] expected;
-    try {
-      try (InputStream in =
-              new java.security.DigestInputStream(
-                  a.getContentResolver().openInputStream(original), sha);
-          OutputStream out = a.files.output(target)) {
-        Transfers.copy(in, out);
-      }
-      expected = sha.digest();
-      try (InputStream in =
-          new java.security.DigestInputStream(
-              a.getContentResolver().openInputStream(target), sha)) {
-        byte[] buffer = new byte[65536];
-        while (in.read(buffer) != -1) {}
-      }
-      if (!java.util.Arrays.equals(expected, sha.digest()))
-        throw new IOException("La copia no coincide con el original.");
-    } catch (Exception e) {
-      DocumentsContract.deleteDocument(a.getContentResolver(), target);
-      throw e;
-    }
-    if (!DocumentsContract.deleteDocument(a.getContentResolver(), original))
-      throw new IOException("Copia verificada. El proveedor conservó el original.");
-    a.shelf.edit().putString("uri." + id, target.toString()).apply();
+    new DocumentMoves(a, a.shelf)
+        .move(
+            id,
+            parent,
+            a.get("title", id),
+            id.endsWith(".pdf") ? "application/pdf" : "application/octet-stream");
   }
 
   int centralize(Uri tree, String dir, boolean move) throws Exception {

@@ -12,7 +12,7 @@ Mantén pulsado un título para editar su ficha, favorito y estado, localizar el
 
 El listado de la colección se exporta en UTF-8 con vista previa y selección de campos. La copia de metadatos `.blibrary` se guarda en el esquema v4 del escritorio y se pueden importar los esquemas v1 a v4. Android permite combinar fichas o reemplazar el catálogo. Los documentos se transfieren por separado. Los títulos sin coincidencia quedan disponibles para vinculación manual.
 
-**Centralizar archivos** exporta copias o mueve los originales vinculados a una carpeta autorizada por el usuario. Al mover, se compara el SHA-256 de cada copia antes de pedir al proveedor la eliminación del original. El acceso concedido por el proveedor de documentos determina si permite mover o borrar. La biblioteca conserva su propia copia de lectura.
+**Centralizar archivos** exporta copias o mueve los originales vinculados a una carpeta autorizada por el usuario. Al mover, se compara el SHA-256 de cada copia antes de pedir al proveedor la eliminación del original. Los movimientos pendientes se registran para poder reintentarlos tras una interrupción sin duplicar la copia verificada. Si el archivo ya está en la carpeta elegida, se conserva allí. El acceso concedido por el proveedor de documentos determina si permite mover o borrar. La biblioteca conserva su propia copia de lectura.
 
 ## Talleres
 
