@@ -99,12 +99,12 @@ final class LibraryData {
   static String json(MainActivity a, Uri uri) throws IOException {
     try (InputStream input = a.getContentResolver().openInputStream(uri);
         ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-      if (input == null) throw new IOException("Archivo inaccesible.");
+      if (input == null) throw new UiException("Archivo inaccesible.");
       byte[] buf = new byte[8192];
       int n;
       while ((n = input.read(buf)) != -1) {
         if (out.size() + n > 32 * 1024 * 1024)
-          throw new IOException("Archivo de metadatos demasiado grande.");
+          throw new UiException("Archivo de metadatos demasiado grande.");
         out.write(buf, 0, n);
       }
       return out.toString("UTF-8");
@@ -124,7 +124,7 @@ final class LibraryData {
     JSONObject backup = new JSONObject(json(a, uri));
     int version = backup.getInt("version");
     if (!"B-Library".equals(backup.getString("format")) || version < 1 || version > 4)
-      throw new IOException("Copia .blibrary incompatible.");
+      throw new UiException("Copia .blibrary incompatible.");
     JSONObject t = backup.getJSONObject("tables");
     for (String k : tables) t.getJSONArray(k);
     Map<String, JSONObject> metadata = new LinkedHashMap<>();
@@ -217,7 +217,7 @@ final class LibraryData {
         int dot = original.lastIndexOf('.');
         if (dot < 0
             || !original.substring(dot).toLowerCase(Locale.ROOT).matches("[.](pdf|cbz|cbr)"))
-          throw new IOException("Formato desconocido en la copia.");
+          throw new UiException("Formato desconocido en la copia.");
         id =
             UUID.nameUUIDFromBytes(path.getBytes(StandardCharsets.UTF_8))
                 + original.substring(dot).toLowerCase(Locale.ROOT);
@@ -233,16 +233,15 @@ final class LibraryData {
     }
     if (last != null) editor.putString("last", last);
     editor.apply();
-    return matched
-        + " ficha(s) vinculada(s) de "
-        + books.length()
-        + ". Los títulos pendientes permiten localizar el original.";
+    return a.t(
+        "Fichas vinculadas: %1$d de %2$d. Los títulos pendientes permiten localizar el original.",
+        matched, books.length());
   }
 
   static void checkIdle(MainActivity a) throws IOException {
     for (String key : a.shelf.getAll().keySet())
       if (key.startsWith("move."))
-        throw new IOException(
+        throw new UiException(
             "Reintenta el movimiento pendiente o localiza el original antes de respaldar o"
                 + " restaurar la colección.");
   }

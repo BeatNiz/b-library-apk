@@ -1,6 +1,5 @@
 package com.beatniz.blibrary;
 
-import android.app.AlertDialog;
 import android.content.*;
 import android.database.Cursor;
 import android.graphics.*;
@@ -72,8 +71,8 @@ final class Transfers {
 
   void imageFolder() {
     a.menu(
-        "Imágenes de carpeta",
-        new String[] {"Incluir subcarpetas", "Solo esta carpeta"},
+        a.t("Imágenes de carpeta"),
+        new String[] {a.t("Incluir subcarpetas"), a.t("Solo esta carpeta")},
         i -> {
           recursive = i == 0;
           a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), IMAGE_TREE);
@@ -91,7 +90,7 @@ final class Transfers {
                 null,
                 null,
                 null)) {
-      if (c == null) throw new IOException("Carpeta inaccesible.");
+      if (c == null) throw new UiException("Carpeta inaccesible.");
       while (c.moveToNext()) {
         String key = c.getString(0);
         if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))) {
@@ -179,7 +178,7 @@ final class Transfers {
           },
           ok -> {
             a.library();
-            a.notice("Copia vinculada a la ficha.");
+            a.notice(a.t("Copia vinculada a la ficha."));
           });
       return;
     }
@@ -190,24 +189,22 @@ final class Transfers {
       for (Iterator<String> it = selection.iterator(); it.hasNext(); )
         if (!Organize.below(a.get("folder", it.next()), dir)) it.remove();
       a.menu(
-          "Centralizar " + (dir.isEmpty() ? "toda la colección" : dir),
-          new String[] {"Exportar copias", "Mover originales vinculados"},
+          a.t("Centralizar %1$s", dir.isEmpty() ? a.t("toda la colección") : dir),
+          new String[] {a.t("Exportar copias"), a.t("Mover originales vinculados")},
           mode ->
               a.confirm(
                   mode == 0
-                      ? "¿Exportar "
-                          + selection.size()
-                          + " copias a esta carpeta?\n\n"
+                      ? a.t("¿Exportar %1$d copias a esta carpeta?\n\n", selection.size())
                           + a.organize.describe(selection)
-                      : "¿Mover estos "
-                          + selection.size()
-                          + " originales? Cada original se elimina después de verificar la"
-                          + " copia.\n\n"
+                      : a.t(
+                              "¿Mover estos %1$d originales? Cada original se elimina después de"
+                                  + " verificar la copia.\n\n",
+                              selection.size())
                           + a.organize.describe(selection),
                   () ->
                       a.cancellable(
                           () -> a.organize.centralize(uri, dir, mode == 1, selection),
-                          n -> a.notice(n + " archivos procesados."))));
+                          n -> a.notice(a.t("Archivos procesados: %1$d", n)))));
       return;
     }
     if (req == TREE)
@@ -216,7 +213,7 @@ final class Transfers {
             List<String> errors = new ArrayList<>();
             int n =
                 walk(uri, DocumentsContract.getTreeDocumentId(uri), "", new HashSet<>(), errors);
-            return summary(n, errors);
+            return summary(a, n, errors);
           },
           msg -> {
             a.library();
@@ -235,19 +232,20 @@ final class Transfers {
           ok -> {
             file.delete();
             staged = null;
-            a.notice("Archivo guardado.");
+            a.notice(a.t("Archivo guardado."));
           });
     }
     if (req == RESTORE)
       a.menu(
-          "Restaurar copia",
-          new String[] {"Combinar con mi colección", "Reemplazar catálogo"},
+          a.t("Restaurar copia"),
+          new String[] {a.t("Combinar con mi colección"), a.t("Reemplazar catálogo")},
           mode ->
               a.confirm(
                   mode == 0
-                      ? "¿Combinar las fichas y preferencias de la copia?"
-                      : "¿Reemplazar las fichas visibles y las carpetas por las de la copia? Los"
-                          + " documentos privados se conservan.",
+                      ? a.t("¿Combinar las fichas y preferencias de la copia?")
+                      : a.t(
+                          "¿Reemplazar las fichas visibles y las carpetas por las de la copia? Los"
+                              + " documentos privados se conservan."),
                   () ->
                       a.job(
                           () -> LibraryData.restore(a, uri, mode == 1),
@@ -261,7 +259,7 @@ final class Transfers {
           name -> {
             a.reader.ht.font = name;
             a.shelf.edit().putString("workshopFont", name).apply();
-            a.notice("Fuente añadida.");
+            a.notice(a.t("Fuente añadida."));
           });
       return;
     }
@@ -270,12 +268,12 @@ final class Transfers {
 
   OutputStream output(Uri uri) throws IOException {
     OutputStream out = a.getContentResolver().openOutputStream(uri, "wt");
-    if (out == null) throw new IOException("Destino inaccesible.");
+    if (out == null) throw new UiException("Destino inaccesible.");
     return out;
   }
 
   static void copy(InputStream in, OutputStream out) throws IOException {
-    if (in == null) throw new IOException("Documento inaccesible.");
+    if (in == null) throw new UiException("Documento inaccesible.");
     byte[] bytes = new byte[65536];
     int n;
     while ((n = in.read(bytes)) != -1) {
@@ -323,13 +321,13 @@ final class Transfers {
   }
 
   void backup() {
-    export("Colección.blibrary", "application/json", f -> LibraryData.backup(a, f));
+    export(a.t("Colección.blibrary"), "application/json", f -> LibraryData.backup(a, f));
   }
 
   void listing() {
-    String[] opts = {"Nombres", "Ficha completa", "Elegir campos"};
+    String[] opts = {a.t("Nombres"), a.t("Ficha completa"), a.t("Elegir campos")};
     a.menu(
-        "Exportar listado",
+        a.t("Exportar listado"),
         opts,
         i -> {
           boolean[] fields = new boolean[CollectionScreen.fields.length + 3];
@@ -338,15 +336,15 @@ final class Transfers {
             previewList(fields);
             return;
           }
-          String[] names = Arrays.copyOf(CollectionScreen.labels, fields.length);
-          names[names.length - 3] = "Estado";
-          names[names.length - 2] = "Página";
-          names[names.length - 1] = "Fecha de finalización";
+          String[] names = Arrays.copyOf(a.ts(CollectionScreen.labels), fields.length);
+          names[names.length - 3] = a.t("Estado");
+          names[names.length - 2] = a.t("Página");
+          names[names.length - 1] = a.t("Fecha de finalización");
           new AppDialogs(a)
-              .setTitle("Campos del listado")
+              .setTitle(a.t("Campos del listado"))
               .setMultiChoiceItems(names, fields, (dlg, n, on) -> fields[n] = on)
-              .setPositiveButton("Vista previa", (d, w) -> previewList(fields))
-              .setNegativeButton("Cancelar", null)
+              .setPositiveButton(a.t("Vista previa"), (d, w) -> previewList(fields))
+              .setNegativeButton(a.t("Cancelar"), null)
               .show();
         });
   }
@@ -375,25 +373,29 @@ final class Transfers {
       for (int n = 0; n < CollectionScreen.fields.length; n++)
         if (fields[n]) {
           String value = a.get(CollectionScreen.fields[n], id);
+          if (n == 1) value = a.collection.workTypeLabel(value);
           text.append(indent)
               .append("    ")
-              .append(CollectionScreen.labels[n])
+              .append(a.t(CollectionScreen.labels[n]))
               .append(": ")
               .append(
                   value.isEmpty()
-                      ? "Sin registrar"
+                      ? a.t("Sin registrar")
                       : value.replace("\n", "\n" + indent + "        "))
               .append('\n');
         }
       int end = CollectionScreen.fields.length;
       if (fields[end])
-        text.append(indent).append("    Estado: ").append(a.collection.state(id)).append('\n');
+        text.append(indent)
+            .append(a.t("    Estado: "))
+            .append(a.t(a.collection.state(id)))
+            .append('\n');
       if (fields[end + 1])
-        text.append(indent).append("    Página: ").append(a.page(id) + 1).append('\n');
+        text.append(indent).append(a.t("    Página: ")).append(a.page(id) + 1).append('\n');
       if (fields.length > end + 2 && fields[end + 2])
         text.append(indent)
-            .append("    Fecha de finalización: ")
-            .append(DetailsView.completion(a.shelf.getLong("completed." + id, 0)))
+            .append(a.t("    Fecha de finalización: "))
+            .append(DetailsView.completion(a, a.shelf.getLong("completed." + id, 0)))
             .append('\n');
     }
     return text.toString();
@@ -414,13 +416,13 @@ final class Transfers {
     view.setPadding(a.dp(16), a.dp(8), a.dp(16), a.dp(8));
     scroll.addView(view);
     new AppDialogs(a)
-        .setTitle("Vista previa del listado")
+        .setTitle(a.t("Vista previa del listado"))
         .setView(scroll)
         .setPositiveButton(
-            "Exportar",
+            a.t("Exportar"),
             (dlg, w) ->
                 export(
-                    "Colección.txt",
+                    a.t("Colección.txt"),
                     "text/plain",
                     f -> {
                       try (Writer out =
@@ -428,13 +430,12 @@ final class Transfers {
                         out.write(text.toString());
                       }
                     }))
-        .setNegativeButton("Cancelar", null)
+        .setNegativeButton(a.t("Cancelar"), null)
         .show();
   }
 
-  static String summary(int n, List<String> errors) {
-    return n
-        + " documento(s) procesado(s)."
+  static String summary(MainActivity a, int n, List<String> errors) {
+    return a.t("Documentos procesados: %1$d.", n)
         + (errors.isEmpty() ? "" : "\n" + android.text.TextUtils.join("\n", errors));
   }
 
@@ -451,10 +452,10 @@ final class Transfers {
             } catch (InvalidPasswordException e) {
               locked.add(u);
             } catch (Exception e) {
-              errors.add(a.name(u) + ": " + e.getMessage());
+              errors.add(a.name(u) + ": " + a.error(e));
             }
           }
-          return summary(n, errors);
+          return summary(a, n, errors);
         },
         msg -> {
           a.library();
@@ -469,10 +470,10 @@ final class Transfers {
     EditText input = new EditText(a);
     input.setInputType(129);
     new AppDialogs(a)
-        .setTitle("Contraseña de " + a.name(u))
+        .setTitle(a.t("Contraseña de %1$s", a.name(u)))
         .setView(input)
         .setPositiveButton(
-            "Abrir",
+            a.t("Abrir"),
             (d, w) ->
                 a.job(
                     () -> {
@@ -483,7 +484,7 @@ final class Transfers {
                       a.library();
                       password(list, i + 1);
                     }))
-        .setNegativeButton("Omitir", (d, w) -> password(list, i + 1))
+        .setNegativeButton(a.t("Omitir"), (d, w) -> password(list, i + 1))
         .show();
   }
 
@@ -494,7 +495,7 @@ final class Transfers {
     Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent);
     String[] cols = {"document_id", "_display_name", "mime_type"};
     try (Cursor c = a.getContentResolver().query(children, cols, null, null, null)) {
-      if (c == null) throw new IOException("Carpeta inaccesible.");
+      if (c == null) throw new UiException("Carpeta inaccesible.");
       while (c.moveToNext()) {
         String key = c.getString(0), name = c.getString(1);
         try {
@@ -505,7 +506,7 @@ final class Transfers {
             n++;
           }
         } catch (Exception e) {
-          errors.add(name + ": " + e.getMessage());
+          errors.add(name + ": " + a.error(e));
         }
       }
     }
@@ -528,11 +529,11 @@ final class Transfers {
                         || "application/pdf".equals(a.getContentResolver().getType(uri))
                     ? ".pdf"
                     : "";
-    if (ext.isEmpty()) throw new IOException("Selecciona un PDF, CBZ o CBR.");
+    if (ext.isEmpty()) throw new UiException("Selecciona un PDF, CBZ o CBR.");
     String id = UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8)) + ext;
     if (existing != null) {
       if (!existing.endsWith(ext))
-        throw new IOException("Selecciona un documento del mismo formato.");
+        throw new UiException("Selecciona un documento del mismo formato.");
       id = existing;
     } else {
       for (String key : a.collection.ids()) {
@@ -586,7 +587,7 @@ final class Transfers {
       try (Pages pages = new Pages(ready, ext.equals(".pdf"))) {
         pages.read(0).recycle();
       }
-      if (!ready.renameTo(a.file(id))) throw new IOException("No se pudo guardar la copia.");
+      if (!ready.renameTo(a.file(id))) throw new UiException("No se pudo guardar la copia.");
       new File(a.getCacheDir(), "cover-" + id + ".jpg").delete();
       SharedPreferences.Editor e =
           a.shelf.edit().putString("title." + id, name).putString("uri." + id, uri.toString());
@@ -609,10 +610,10 @@ final class Transfers {
 
   void converter() {
     String[] choices = {
-      "Añadir imágenes", "Añadir carpeta", "Revisar páginas (" + queue.size() + ")"
+      a.t("Añadir imágenes"), a.t("Añadir carpeta"), a.t("Revisar páginas (%1$d)", queue.size())
     };
     a.menu(
-        "Conversor de imágenes",
+        a.t("Conversor de imágenes"),
         choices,
         i -> {
           if (i == 0) pick(IMAGES, "*/*", true);
@@ -623,19 +624,19 @@ final class Transfers {
 
   void imageOrder(ArrayList<Uri> images) {
     if (images.isEmpty()) {
-      a.notice("Selecciona al menos una imagen.");
+      a.notice(a.t("Selecciona al menos una imagen."));
       return;
     }
     String[] names = new String[images.size()];
     for (int i = 0; i < images.size(); i++) names[i] = (i + 1) + ". " + a.name(images.get(i));
     new AppDialogs(a)
-        .setTitle("Orden de páginas")
+        .setTitle(a.t("Orden de páginas"))
         .setItems(
             names,
             (d, n) ->
                 a.menu(
                     names[n],
-                    new String[] {"Subir", "Bajar", "Quitar"},
+                    new String[] {a.t("Subir"), a.t("Bajar"), a.t("Quitar")},
                     i -> {
                       if (i == 0 && n > 0) Collections.swap(images, n, n - 1);
                       if (i == 1 && n + 1 < images.size()) Collections.swap(images, n, n + 1);
@@ -643,19 +644,22 @@ final class Transfers {
                       imageOrder(images);
                     }))
         .setPositiveButton(
-            "Crear archivo",
+            a.t("Crear archivo"),
             (d, w) -> {
               String[] formats = {"CBZ", "CBR", "PDF"};
-              a.menu("Formato", formats, i -> convert(images, formats[i].toLowerCase(Locale.ROOT)));
+              a.menu(
+                  a.t("Formato"),
+                  formats,
+                  i -> convert(images, formats[i].toLowerCase(Locale.ROOT)));
             })
-        .setNeutralButton("Añadir más", (d, w) -> converter())
-        .setNegativeButton("Cerrar", null)
+        .setNeutralButton(a.t("Añadir más"), (d, w) -> converter())
+        .setNegativeButton(a.t("Cerrar"), null)
         .show();
   }
 
   void convert(List<Uri> images, String ext) {
     export(
-        "Imágenes." + ext,
+        a.t("Imágenes.") + ext,
         ext.equals("pdf") ? "application/pdf" : "application/octet-stream",
         file -> writeImages(images, ext, file));
   }
@@ -679,7 +683,7 @@ final class Transfers {
               copy(in, temp);
             }
             if (original.length() > 128L * 1024 * 1024)
-              throw new IOException("Imagen demasiado grande.");
+              throw new UiException("Imagen demasiado grande.");
             if (!ext.equals("pdf")
                 && ComicArchive.image(sourceName)
                 && !sourceName.toLowerCase(Locale.ROOT).endsWith(".avif")) {

@@ -50,8 +50,8 @@ final class Reader {
     if (!full) {
       LinearLayout top = new LinearLayout(a);
       a.root.addView(top);
-      a.equal(top, a.button("‹ Biblioteca", a::library));
-      a.equal(top, a.button("Opciones", this::options));
+      a.equal(top, a.button(a.t("‹ Biblioteca"), a::library));
+      a.equal(top, a.button(a.t("Opciones"), this::options));
     }
     PageView image = new PageView(a);
     view = image;
@@ -63,12 +63,12 @@ final class Reader {
           return true;
         });
     a.root.addView(image, new LinearLayout.LayoutParams(-1, 0, 1));
-    TextView status = a.label("Abriendo…", 15, MainActivity.AMBER);
+    TextView status = a.label(a.t("Abriendo…"), 15, MainActivity.AMBER);
     status.setMaxLines(2);
     status.setEllipsize(android.text.TextUtils.TruncateAt.END);
     status.setMinHeight(a.dp(48));
     status.setGravity(Gravity.CENTER_VERTICAL);
-    status.setContentDescription("Página actual. Toca para ir a otra página.");
+    status.setContentDescription(a.t("Página actual. Toca para ir a otra página."));
     a.root.addView(status);
     if (full)
       status.setOnClickListener(
@@ -116,7 +116,7 @@ final class Reader {
                   if (!spread && pe.active == null && a.shelf.contains("layers." + key))
                     ht.preview();
                   image.invalidate();
-                  image.setContentDescription("Página " + (start + 1));
+                  image.setContentDescription(a.t("Página %1$d", start + 1));
                   status.setText(
                       a.title(key)
                           + "  ·  "
@@ -124,7 +124,7 @@ final class Reader {
                           + (pair ? "–" + (start + 2) : "")
                           + " / "
                           + total
-                          + (full ? "  ·  Salir" : ""));
+                          + (full ? a.t("  ·  Salir") : ""));
                   if (full) status.setVisibility(View.GONE);
                   if (!full) status.setOnClickListener(v -> jump());
                   SharedPreferences.Editor e =
@@ -143,20 +143,20 @@ final class Reader {
                     HorizontalScrollView shortcuts = new HorizontalScrollView(a);
                     shortcuts.setHorizontalScrollBarEnabled(false);
                     LinearLayout quick = new LinearLayout(a);
-                    quick.addView(a.button("Miniaturas", this::thumbs));
-                    quick.addView(a.button("Zoom", this::zoomMenu));
+                    quick.addView(a.button(a.t("Miniaturas"), this::thumbs));
+                    quick.addView(a.button(a.t("Zoom"), this::zoomMenu));
                     quick.addView(
                         a.button(
-                            "Marcar",
+                            a.t("Marcar"),
                             () -> {
                               if (step == 2)
                                 a.menu(
-                                    "Marcar página",
+                                    a.t("Marcar página"),
                                     new String[] {"" + (index + 1), "" + (index + 2)},
                                     n -> mark(id, index + n));
                               else mark(id, index);
                             }));
-                    quick.addView(a.button("Herramientas", this::tools));
+                    quick.addView(a.button(a.t("Herramientas"), this::tools));
                     shortcuts.addView(quick);
                     a.root.addView(shortcuts);
                   }
@@ -172,17 +172,17 @@ final class Reader {
                           show(key, index);
                         }
                       };
-                  Button prev = a.button("Anterior", () -> move(false)),
+                  Button prev = a.button(a.t("Anterior"), () -> move(false)),
                       next =
                           a.button(
                               start + step == total && a.collection.next(key) != null
-                                  ? "Siguiente tomo"
-                                  : "Siguiente",
+                                  ? a.t("Siguiente tomo")
+                                  : a.t("Siguiente"),
                               () -> move(true));
                   prev.setEnabled(start > 0);
                   next.setEnabled(start + step < total || a.collection.next(key) != null);
                   a.equal(nav, rtl ? next : prev);
-                  a.equal(nav, a.button("Escenas", () -> scenes(key)));
+                  a.equal(nav, a.button(a.t("Escenas"), () -> scenes(key)));
                   a.equal(nav, rtl ? prev : next);
                   if (onReady != null) onReady.run();
                 });
@@ -190,7 +190,7 @@ final class Reader {
             a.runOnUiThread(
                 () -> {
                   if (ticket == a.generation && !a.isDestroyed())
-                    status.setText("No se pudo abrir: " + ex.getMessage());
+                    status.setText(a.t("No se pudo abrir: %1$s", a.error(ex)));
                 });
           }
         });
@@ -207,7 +207,7 @@ final class Reader {
 
   void jump() {
     a.ask(
-        "Ir a página (1–" + count + ")",
+        a.t("Ir a página (1–%1$d)", count),
         "" + (index + 1),
         s -> {
           try {
@@ -215,7 +215,7 @@ final class Reader {
             if (n < 1 || n > count) throw new NumberFormatException();
             show(id, n - 1);
           } catch (NumberFormatException e) {
-            a.notice("Número de página fuera de rango.");
+            a.notice(a.t("Número de página fuera de rango."));
           }
         });
   }
@@ -232,7 +232,7 @@ final class Reader {
     bar.addView(a.label(label, 14, MainActivity.AMBER), new LinearLayout.LayoutParams(0, -2, 1));
     bar.addView(
         a.button(
-            "Listo",
+            a.t("Listo"),
             () -> {
               view.tool = null;
               view.stroke = null;
@@ -247,10 +247,13 @@ final class Reader {
     List<String> choices =
         new ArrayList<>(
             Arrays.asList(
-                "Rotular", "Deshacer rotulación", "Rehacer rotulación", "Desactivar herramienta"));
-    if (id.endsWith(".pdf")) choices.add("Editor PDF");
+                a.t("Rotular"),
+                a.t("Deshacer rotulación"),
+                a.t("Rehacer rotulación"),
+                a.t("Desactivar herramienta")));
+    if (id.endsWith(".pdf")) choices.add(a.t("Editor PDF"));
     a.menu(
-        "Herramientas del documento",
+        a.t("Herramientas del documento"),
         choices.toArray(new String[0]),
         n -> {
           if (n == 0) {
@@ -259,14 +262,14 @@ final class Reader {
           }
           if (n == 1 || n == 2) {
             if (ht.history(n == 2)) ht.preview();
-            else a.notice("No hay cambios disponibles.");
+            else a.notice(a.t("No hay cambios disponibles."));
           }
           if (n == 3) {
             view.tool = null;
             view.stroke = null;
             toolHint(null);
             view.invalidate();
-            a.notice("Puedes deslizar para leer.");
+            a.notice(a.t("Puedes deslizar para leer."));
           }
           if (n == 4) pe.menu();
         });
@@ -274,26 +277,26 @@ final class Reader {
 
   void options() {
     if (view.page == null) {
-      a.notice("Espera a que se abra la página.");
+      a.notice(a.t("Espera a que se abra la página."));
       return;
     }
     List<String> options =
         new ArrayList<>(
             Arrays.asList(
-                "Ir a página",
-                "Miniaturas",
-                "Marcar escena",
-                "Escenas y etiquetas",
-                "Manga " + (flag("rtl") ? "✓" : ""),
-                "Doble página " + (flag("spread") ? "✓" : ""),
-                "Ajustar al ancho " + (flag("width") ? "✓" : ""),
-                "Pantalla completa",
-                "Taller de rotulación",
-                "Ficha bibliográfica"));
-    if (id.endsWith(".pdf")) options.add("Editor PDF");
-    options.add("Zoom y ajuste");
-    options.add("Desactivar herramienta");
-    options.add("Tutorial del lector");
+                a.t("Ir a página"),
+                a.t("Miniaturas"),
+                a.t("Marcar escena"),
+                a.t("Escenas y etiquetas"),
+                a.t("Manga ") + (flag("rtl") ? "✓" : ""),
+                a.t("Doble página ") + (flag("spread") ? "✓" : ""),
+                a.t("Ajustar al ancho ") + (flag("width") ? "✓" : ""),
+                a.t("Pantalla completa"),
+                a.t("Taller de rotulación"),
+                a.t("Ficha bibliográfica")));
+    if (id.endsWith(".pdf")) options.add(a.t("Editor PDF"));
+    options.add(a.t("Zoom y ajuste"));
+    options.add(a.t("Desactivar herramienta"));
+    options.add(a.t("Tutorial del lector"));
     a.menu(
         a.title(id),
         options.toArray(new String[0]),
@@ -322,7 +325,7 @@ final class Reader {
             case 2:
               if (step == 2)
                 a.menu(
-                    "Marcar página",
+                    a.t("Marcar página"),
                     new String[] {"" + (index + 1), "" + (index + 2)},
                     n -> mark(id, index + n));
               else mark(id, index);
@@ -347,7 +350,7 @@ final class Reader {
               if (pe.active != null) {
                 pe.active = null;
                 show(id, index);
-                a.notice("Abre el taller sobre el original.");
+                a.notice(a.t("Abre el taller sobre el original."));
               } else ht.open();
               break;
             case 9:
@@ -362,14 +365,20 @@ final class Reader {
 
   void zoomMenu() {
     a.menu(
-        "Zoom · " + Math.round(view.zoom * 100) + "%",
-        new String[] {"Ampliar", "Reducir", "Porcentaje…", "Página completa", "Ajustar al ancho"},
+        a.t("Zoom · %1$d%%", Math.round(view.zoom * 100)),
+        new String[] {
+          a.t("Ampliar"),
+          a.t("Reducir"),
+          a.t("Porcentaje…"),
+          a.t("Página completa"),
+          a.t("Ajustar al ancho")
+        },
         n -> {
           if (n == 0) view.setZoom(view.zoom * 1.4f);
           if (n == 1) view.setZoom(view.zoom / 1.4f);
           if (n == 2)
             a.ask(
-                "Zoom (25–1200 %)",
+                a.t("Zoom (25–1200 %)"),
                 "" + Math.round(view.zoom * 100),
                 value -> {
                   try {
@@ -379,7 +388,7 @@ final class Reader {
                         || percent > 1200) throw new NumberFormatException();
                     view.setZoom(percent / 100);
                   } catch (NumberFormatException ex) {
-                    a.notice("Introduce un porcentaje entre 25 y 1200.");
+                    a.notice(a.t("Introduce un porcentaje entre 25 y 1200."));
                   }
                 });
           if (n >= 3) {
@@ -444,9 +453,9 @@ final class Reader {
         });
     AlertDialog dlg =
         new AppDialogs(a)
-            .setTitle("Miniaturas")
+            .setTitle(a.t("Miniaturas"))
             .setView(grid)
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton(a.t("Cerrar"), null)
             .show();
     grid.setSelection(index);
     grid.setOnItemClickListener(
@@ -467,17 +476,17 @@ final class Reader {
     LinearLayout form = new LinearLayout(a);
     form.setOrientation(LinearLayout.VERTICAL);
     EditText name = new EditText(a), tags = new EditText(a);
-    name.setHint("Nombre de escena");
+    name.setHint(a.t("Nombre de escena"));
     name.setText(old.optString("name"));
-    tags.setHint("Etiquetas separadas por coma");
+    tags.setHint(a.t("Etiquetas separadas por coma"));
     tags.setText(old.optString("tags"));
     form.addView(name);
     form.addView(tags);
     new AppDialogs(a)
-        .setTitle("Escena · Página " + (pg + 1))
+        .setTitle(a.t("Escena · Página %1$d", pg + 1))
         .setView(form)
         .setPositiveButton(
-            "Guardar",
+            a.t("Guardar"),
             (d, w) -> {
               try {
                 a.shelf
@@ -493,8 +502,8 @@ final class Reader {
                 a.fail(e);
               }
             })
-        .setNeutralButton("Quitar", (d, w) -> a.shelf.edit().remove(k).apply())
-        .setNegativeButton("Cancelar", null)
+        .setNeutralButton(a.t("Quitar"), (d, w) -> a.shelf.edit().remove(k).apply())
+        .setNegativeButton(a.t("Cancelar"), null)
         .show();
   }
 

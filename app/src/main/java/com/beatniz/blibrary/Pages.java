@@ -35,7 +35,7 @@ final class Pages implements Closeable {
         }
         Collections.sort(images, (a, b) -> naturalCompare(a.getName(), b.getName()));
       }
-      if (size() == 0) throw new IOException("El documento no contiene páginas compatibles.");
+      if (size() == 0) throw new UiException("El documento no contiene páginas compatibles.");
     } catch (Exception e) {
       close();
       throw e;
@@ -82,7 +82,7 @@ final class Pages implements Closeable {
       w = dims[0];
       h = dims[1];
     }
-    if (w < 1 || h < 1) throw new IOException("Imagen incompatible.");
+    if (w < 1 || h < 1) throw new UiException("Imagen incompatible.");
     double scale =
         Math.min(
             pdf != null ? 2 : 1, Math.min(Math.sqrt(12000000d / w / h), 16000d / Math.max(w, h)));
@@ -102,7 +102,7 @@ final class Pages implements Closeable {
 
   void original(int n, OutputStream out) throws IOException {
     if (images.get(n).getSize() > 128L * 1024 * 1024)
-      throw new IOException("Imagen demasiado grande.");
+      throw new UiException("Imagen demasiado grande.");
     try (InputStream in = zip.getInputStream(images.get(n))) {
       Transfers.copy(in, out);
     }

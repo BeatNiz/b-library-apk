@@ -42,15 +42,15 @@ final class Organize {
 
   void chooseFolder() {
     List<String> names = new ArrayList<>();
-    names.add("Crear carpeta…");
+    names.add(a.t("Crear carpeta…"));
     names.addAll(folders());
     a.menu(
-        "Gestionar carpetas",
+        a.t("Gestionar carpetas"),
         names.toArray(new String[0]),
         n -> {
           if (n == 0) {
             a.ask(
-                "Ruta de la carpeta virtual",
+                a.t("Ruta de la carpeta virtual"),
                 "",
                 s -> {
                   String dir = clean(s);
@@ -67,14 +67,14 @@ final class Organize {
 
   void folder(String dir) {
     String[] options = {
-      "Ver títulos",
-      "Renombrar o mover carpeta",
-      "Marcar o quitar favorito",
-      "Estado de lectura",
-      "Tratar como serie " + (a.shelf.getBoolean("seriesDir." + dir, false) ? "✓" : ""),
-      "Ordenar tomos",
-      "Exportar archivos de esta carpeta",
-      "Eliminar carpeta vacía"
+      a.t("Ver títulos"),
+      a.t("Renombrar o mover carpeta"),
+      a.t("Marcar o quitar favorito"),
+      a.t("Estado de lectura"),
+      a.t("Tratar como serie ") + (a.shelf.getBoolean("seriesDir." + dir, false) ? "✓" : ""),
+      a.t("Ordenar tomos"),
+      a.t("Exportar archivos de esta carpeta"),
+      a.t("Eliminar carpeta vacía")
     };
     a.menu(
         dir,
@@ -87,14 +87,14 @@ final class Organize {
           }
           if (i == 1)
             a.ask(
-                "Nueva ruta completa",
+                a.t("Nueva ruta completa"),
                 dir,
                 s -> {
                   String dest = clean(s);
                   if (dest.isEmpty() || dest.equals(dir) || dest.startsWith(dir + "/")) return;
                   Set<String> all = folders();
                   if (all.contains(dest)) {
-                    a.notice("Ya existe esa carpeta.");
+                    a.notice(a.t("Ya existe esa carpeta."));
                     return;
                   }
                   SharedPreferences.Editor e = a.shelf.edit();
@@ -131,13 +131,13 @@ final class Organize {
             String key = fav ? "dirFav." : "dirRead.";
             boolean set = !a.shelf.getBoolean(key + dir, false);
             a.menu(
-                set ? "Marcar" : "Desmarcar",
+                set ? a.t("Marcar") : a.t("Desmarcar"),
                 new String[] {
-                  "Solo esta carpeta"
+                  a.t("Solo esta carpeta")
                       + (!a.shelf.getBoolean(fav ? "recursiveFavorites" : "recursiveRead", !fav)
                           ? " ✓"
                           : ""),
-                  "Incluir subcarpetas y libros"
+                  a.t("Incluir subcarpetas y libros")
                       + (a.shelf.getBoolean(fav ? "recursiveFavorites" : "recursiveRead", !fav)
                           ? " ✓"
                           : "")
@@ -167,16 +167,16 @@ final class Organize {
           if (i == 7) {
             for (String id : a.collection.ids())
               if (below(a.get("folder", id), dir)) {
-                a.notice("La carpeta contiene títulos.");
+                a.notice(a.t("La carpeta contiene títulos."));
                 return;
               }
             for (String sub : folders())
               if (!sub.equals(dir) && below(sub, dir)) {
-                a.notice("La carpeta contiene subcarpetas.");
+                a.notice(a.t("La carpeta contiene subcarpetas."));
                 return;
               }
             a.confirm(
-                "¿Eliminar la carpeta virtual vacía " + dir + "?",
+                a.t("¿Eliminar la carpeta virtual vacía %1$s?", dir),
                 () -> {
                   SharedPreferences.Editor e = a.shelf.edit();
                   for (String prefix :
@@ -195,20 +195,20 @@ final class Organize {
       a.shelf.getBoolean("recursiveFavorites", false), a.shelf.getBoolean("recursiveRead", true)
     };
     new AppDialogs(a)
-        .setTitle("Marcas de carpetas")
+        .setTitle(a.t("Marcas de carpetas"))
         .setMultiChoiceItems(
-            new String[] {"Favoritos incluye toda la rama", "Leído incluye toda la rama"},
+            new String[] {a.t("Favoritos incluye toda la rama"), a.t("Leído incluye toda la rama")},
             chosen,
             (d, n, on) -> chosen[n] = on)
         .setPositiveButton(
-            "Guardar",
+            a.t("Guardar"),
             (d, w) ->
                 a.shelf
                     .edit()
                     .putBoolean("recursiveFavorites", chosen[0])
                     .putBoolean("recursiveRead", chosen[1])
                     .apply())
-        .setNegativeButton("Cancelar", null)
+        .setNegativeButton(a.t("Cancelar"), null)
         .show();
   }
 
@@ -236,10 +236,10 @@ final class Organize {
 
   void deleteOriginals(List<String> ids) {
     a.confirm(
-        "¿Borrar los originales de estos "
-            + ids.size()
-            + " títulos? El proveedor puede eliminarlos definitivamente. Las copias privadas se"
-            + " conservan.\n\n"
+        a.t(
+                "¿Borrar los originales de estos %1$d títulos? El proveedor puede eliminarlos"
+                    + " definitivamente. Las copias privadas se conservan.\n\n",
+                ids.size())
             + describe(ids),
         () ->
             a.job(
@@ -249,15 +249,15 @@ final class Organize {
                   for (String id : ids)
                     try {
                       String uri = a.get("uri", id);
-                      if (uri.isEmpty()) throw new IOException("Sin original vinculado");
+                      if (uri.isEmpty()) throw new UiException("Sin original vinculado");
                       if (!DocumentsContract.deleteDocument(a.getContentResolver(), Uri.parse(uri)))
-                        throw new IOException("No se pudo borrar");
+                        throw new UiException("No se pudo borrar");
                       a.shelf.edit().remove("uri." + id).remove("move." + id).commit();
                       count++;
                     } catch (Exception ex) {
-                      errors.add(a.title(id) + ": " + ex.getMessage());
+                      errors.add(a.title(id) + ": " + a.error(ex));
                     }
-                  return Transfers.summary(count, errors);
+                  return Transfers.summary(a, count, errors);
                 },
                 a::notice));
   }
@@ -293,34 +293,34 @@ final class Organize {
     String[] names = new String[ids.size()];
     for (int i = 0; i < names.length; i++) names[i] = (i + 1) + ". " + a.title(ids.get(i));
     new AppDialogs(a)
-        .setTitle("Ordenar tomos")
+        .setTitle(a.t("Ordenar tomos"))
         .setItems(
             names,
             (d, i) ->
                 a.menu(
                     names[i],
-                    new String[] {"Subir", "Bajar"},
+                    new String[] {a.t("Subir"), a.t("Bajar")},
                     m -> {
                       int other = i + (m == 0 ? -1 : 1);
                       if (other >= 0 && other < ids.size()) Collections.swap(ids, i, other);
                       order(dir, ids);
                     }))
         .setPositiveButton(
-            "Guardar",
+            a.t("Guardar"),
             (d, w) -> {
               SharedPreferences.Editor e = a.shelf.edit().putBoolean("seriesDir." + dir, true);
               for (int i = 0; i < ids.size(); i++) e.putInt("order." + ids.get(i), i);
               e.apply();
               a.collection.populate();
             })
-        .setNegativeButton("Cancelar", null)
+        .setNegativeButton(a.t("Cancelar"), null)
         .show();
   }
 
   void batch() {
     List<String> ids = new ArrayList<>(a.collection.visible);
     if (ids.isEmpty()) {
-      a.notice("No hay títulos en esta vista.");
+      a.notice(a.t("No hay títulos en esta vista."));
       return;
     }
     String[] names = new String[ids.size()];
@@ -328,34 +328,34 @@ final class Organize {
     for (int i = 0; i < names.length; i++) names[i] = a.title(ids.get(i));
     AlertDialog d =
         new AppDialogs(a)
-            .setTitle("Seleccionar títulos")
+            .setTitle(a.t("Seleccionar títulos"))
             .setMultiChoiceItems(names, checked, (dialog, i, b) -> checked[i] = b)
-            .setNeutralButton("Todos", null)
+            .setNeutralButton(a.t("Todos"), null)
             .setPositiveButton(
-                "Gestionar",
+                a.t("Gestionar"),
                 (dialog, w) -> {
                   ArrayList<String> chosen = new ArrayList<>();
                   for (int i = 0; i < ids.size(); i++) if (checked[i]) chosen.add(ids.get(i));
                   if (chosen.isEmpty()) return;
                   String[] ops = {
-                    "Agrupar en carpeta",
-                    "Añadir a favoritos",
-                    "Quitar de favoritos",
+                    a.t("Agrupar en carpeta"),
+                    a.t("Añadir a favoritos"),
+                    a.t("Quitar de favoritos"),
                     "Sin empezar",
                     "En lectura",
                     "Terminado",
-                    "Retirar copias privadas",
-                    "Mover originales",
-                    "Borrar originales"
+                    a.t("Retirar copias privadas"),
+                    a.t("Mover originales"),
+                    a.t("Borrar originales")
                   };
                   a.menu(
-                      chosen.size() + " títulos",
-                      ops,
+                      a.t("Títulos: %1$d", chosen.size()),
+                      a.ts(ops),
                       n -> {
                         SharedPreferences.Editor e = a.shelf.edit();
                         if (n == 0) {
                           a.ask(
-                              "Carpeta de destino",
+                              a.t("Carpeta de destino"),
                               "",
                               s -> {
                                 for (String id : chosen) e.putString("folder." + id, clean(s));
@@ -376,9 +376,9 @@ final class Organize {
                         }
                         if (n == 6) {
                           a.confirm(
-                              "¿Retirar "
-                                  + chosen.size()
-                                  + " copias privadas de esta colección?\n\n"
+                              a.t(
+                                      "¿Retirar %1$d copias privadas de esta colección?\n\n",
+                                      chosen.size())
                                   + describe(chosen),
                               () -> {
                                 for (String id : chosen)
@@ -397,7 +397,7 @@ final class Organize {
                         a.collection.populate();
                       });
                 })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(a.t("Cancelar"), null)
             .show();
     d.getButton(AlertDialog.BUTTON_NEUTRAL)
         .setOnClickListener(
@@ -435,7 +435,7 @@ final class Organize {
 
   Uri create(Uri parent, String type, String name) throws IOException {
     Uri u = DocumentsContract.createDocument(a.getContentResolver(), parent, type, name);
-    if (u == null) throw new IOException("No se pudo crear " + name);
+    if (u == null) throw new UiException("No se pudo crear %1$s", name);
     return u;
   }
 

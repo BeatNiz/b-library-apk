@@ -2,7 +2,9 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Ediciones 0.5.0
+## Ediciones 0.6.0
+
+Actualización **0.6.0**: enlace a BeatNiz discreto, sin fondo sólido, con área táctil de 48 dp. **Más → Ajustes → Idioma** permite elegir Español (México), English (UK), Português (Brasil), 日本語, 简体中文 y Русский. El cambio es inmediato y se guarda por edición; no modifica nombres, notas, etiquetas ni los valores internos del catálogo. Los 390 mensajes de biblioteca, lector, talleres, diálogos y errores propios usan recursos Android. Los selectores, proveedores externos y la impresión del sistema siguen el idioma de Android. La fecha de finalización se presenta según el idioma elegido. Validación y firma: `verification/release-0.6.0.txt`.
 
 Actualización **0.5.0**: biblioteca con accesos a Todos, Favoritos, En lectura e Historial; tarjeta de continuación; búsqueda con borrado; menús agrupados en Más; Talleres con elección de documento; botón visible de gestión por título y estados vacíos con acciones. El lector incorpora accesos rápidos y una barra de herramienta activa con Listo. La cabecera se compacta en horizontal y los controles táctiles miden al menos 48 dp. Validación: `verification/ui-0.5.0.txt`.
 
@@ -20,7 +22,7 @@ Pulsa **Añadir** para elegir uno o varios PDF, CBZ o CBR con el selector de And
 
 Toca una portada o una fila para leer. Desliza para pasar de página, pellizca para ampliar y arrastra la página ampliada para desplazarte. El contador permite ir a una página. **Opciones** incluye miniaturas, ajuste al ancho, pantalla completa, páginas dobles, sentido manga y escenas con nombre y etiquetas. Toca la página para salir de pantalla completa. Las preferencias de sentido, pliego y progreso se guardan por libro.
 
-Mantén pulsado un título para editar su ficha, favorito y estado, localizar el original o retirar su copia privada. **Filtros** combina filtros de formato, carpeta y estado con la búsqueda. **Más** agrupa organización, respaldos, vista y apariencia. **Talleres** abre la rotulación, el editor PDF y el conversor. En una serie, la última página permite continuar con el siguiente tomo.
+Mantén pulsado un título para editar su ficha, favorito y estado, localizar el original o retirar su copia privada. **Filtros** combina filtros de formato, carpeta y estado con la búsqueda. **Más** agrupa organización, respaldos y ajustes. **Talleres** abre la rotulación, el editor PDF y el conversor. En una serie, la última página permite continuar con el siguiente tomo.
 
 **Vista de biblioteca → Detalles** muestra la ficha, formato, página, fecha de finalización y ubicación en columnas desplazables. **Columnas…** guarda los campos visibles. La ficha permite cambiar también la página de reanudación y el estado. **Marcas de carpetas** recuerda el alcance de favoritos y leído. Renombrar una carpeta conserva su jerarquía, marcas y fechas. Solo se pueden eliminar carpetas virtuales vacías.
 
@@ -40,7 +42,7 @@ El taller recuerda fuente, tamaño y tinta y dispone de deshacer y rehacer hasta
 
 ## Revisión de equivalencia
 
-[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 27 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
+[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 28 pruebas instrumentadas por edición (incluido el recorrido de los seis idiomas), recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
 
 La batería Android cubre importación, biblioteca, filtros, carpetas, selección, lectura, escenas, historial, rotulación, edición PDF, conversión, respaldos, impresión PDF y recuperación de movimientos interrumpidos. Se comprueban los documentos reabiertos, el contenido, los píxeles, la orientación, las fuentes, las páginas y los metadatos. `AuditTest` solo admite un emulador desechable y limpia su catálogo de prueba; no debe ejecutarse sobre una colección personal.
 
@@ -56,6 +58,16 @@ Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicació
 .\gradlew.bat connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest
 ```
 
-Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración firmadas con la clave de desarrollo existente; no son una publicación de Google Play.
+Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración para el emulador; la distribución al teléfono se genera con el procedimiento de release siguiente.
 
 El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarchive-android), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) y [TiffDecoder](https://github.com/T8RIN/TiffDecoder). Las licencias OFL de las fuentes se incluyen con los archivos en `app/src/main/assets/fonts`.
+
+## Firmar las versiones de distribución
+
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.6.0.apk` y `B-Library-Pink-Floyd-0.6.0.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+
+La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
+
+La [rotación de firma de Android](https://developer.android.com/tools/apksigner) permite actualizar las instalaciones existentes con `adb install -r`, conservando el paquete, UID y datos. Android 9 o posterior usa el certificado de producción; Android 6–8 conserva el firmante anterior por compatibilidad con sus esquemas de firma. Una release no permite `run-as`. No se debe desinstalar la app para sustituir una compilación debug ni intentar instalar después un debug firmado solo con la clave antigua sobre la release.
+
+Para mantener las traducciones, edita `app/src/main/res/values*/strings.xml`. Usa `python tools/check_i18n.py --generate` al añadir mensajes y `python tools/check_i18n.py` para comprobar cobertura y argumentos. Los identificadores y valores persistidos en español se traducen únicamente al mostrarlos. Las excepciones propias conservan el mensaje y los argumentos por separado para no traducir accidentalmente nombres de archivos.

@@ -81,35 +81,35 @@ final class Workshop {
         || data.getInt("pages") != r.count
         || data.getInt("page") < 0
         || data.getInt("page") >= r.count)
-      throw new IOException("El proyecto no coincide con las páginas del libro.");
+      throw new UiException("El proyecto no coincide con las páginas del libro.");
     JSONObject all = data.getJSONObject("layers");
     for (Iterator<String> it = all.keys(); it.hasNext(); ) {
       String key = it.next();
       int n = Integer.parseInt(key);
-      if (n < 0 || n >= r.count) throw new IOException("Página inválida.");
+      if (n < 0 || n >= r.count) throw new UiException("Página inválida.");
       JSONArray list = all.getJSONArray(key);
       for (int i = 0; i < list.length(); i++) {
         JSONObject l = list.getJSONObject(i);
         String kind = l.getString("kind");
         if (!l.getString("color").matches("#[0-9a-fA-F]{6}"))
-          throw new IOException("Color inválido.");
+          throw new UiException("Color inválido.");
         if (kind.equals("brush")) {
           int width = l.getInt("width");
-          if (width < 1 || width > 512) throw new IOException("Pincel inválido.");
+          if (width < 1 || width > 512) throw new UiException("Pincel inválido.");
           JSONArray pts = l.getJSONArray("points");
-          if (pts.length() == 0) throw new IOException("Trazo vacío.");
+          if (pts.length() == 0) throw new UiException("Trazo vacío.");
           for (int p = 0; p < pts.length(); p++) coordinates(pts.getJSONArray(p), 2);
         } else {
           if (!kind.equals("mask") && !kind.equals("text"))
-            throw new IOException("Capa desconocida.");
+            throw new UiException("Capa desconocida.");
           JSONArray rect = l.getJSONArray("rect");
           coordinates(rect, 4);
           if (rect.getDouble(2) <= 0 || rect.getDouble(3) <= 0)
-            throw new IOException("Área inválida.");
+            throw new UiException("Área inválida.");
           if (kind.equals("text")) {
             l.getString("text");
             if (l.getString("font").isEmpty() || l.getInt("size") < 1 || l.getInt("size") > 512)
-              throw new IOException("Fuente inválida.");
+              throw new UiException("Fuente inválida.");
           }
         }
       }
@@ -118,11 +118,11 @@ final class Workshop {
   }
 
   static void coordinates(JSONArray values, int count) throws Exception {
-    if (values.length() != count) throw new IOException("Coordenadas inválidas.");
+    if (values.length() != count) throw new UiException("Coordenadas inválidas.");
     for (int n = 0; n < count; n++) {
       double x = values.getDouble(n);
       if (Double.isNaN(x) || Double.isInfinite(x) || x < 0 || x > 16000)
-        throw new IOException("Coordenadas inválidas.");
+        throw new UiException("Coordenadas inválidas.");
     }
   }
 
@@ -133,7 +133,7 @@ final class Workshop {
   void openMenu(int[] selection) {
     if (r.flag("spread")) {
       r.toggle("spread");
-      a.notice("Taller en página individual. Vuelve a abrirlo para editar.");
+      a.notice(a.t("Taller en página individual. Vuelve a abrirlo para editar."));
       return;
     }
     preview();
@@ -142,26 +142,26 @@ final class Workshop {
       "Pincel",
       "Rotular",
       "Tomar color",
-      "Elegir tinta",
-      "Fuente y tamaño",
-      "Editar o quitar capa",
-      "Deshacer",
-      "Guardar proyecto .bht",
-      "Abrir proyecto .bht",
-      "Exportar cómic CBZ",
-      "Rehacer",
-      "Grosor del pincel",
-      "Zoom y ajuste",
-      "Desactivar herramienta",
-      "Ajustes del taller",
-      "Capas y cambios",
-      "Proyecto y exportación"
+      a.t("Elegir tinta"),
+      a.t("Fuente y tamaño"),
+      a.t("Editar o quitar capa"),
+      a.t("Deshacer"),
+      a.t("Guardar proyecto .bht"),
+      a.t("Abrir proyecto .bht"),
+      a.t("Exportar cómic CBZ"),
+      a.t("Rehacer"),
+      a.t("Grosor del pincel"),
+      a.t("Zoom y ajuste"),
+      a.t("Desactivar herramienta"),
+      a.t("Ajustes del taller"),
+      a.t("Capas y cambios"),
+      a.t("Proyecto y exportación")
     };
     String[] choices = new String[selection.length];
     for (int n = 0; n < choices.length; n++) choices[n] = ops[selection[n]];
     a.menu(
-        "HT · Taller de rotulación",
-        choices,
+        a.t("HT · Taller de rotulación"),
+        a.ts(choices),
         selected -> {
           int i = selection[selected];
           if (i < 4) {
@@ -180,24 +180,25 @@ final class Workshop {
               break;
             case 4:
               a.ask(
-                  "Color hexadecimal",
+                  a.t("Color hexadecimal"),
                   hex(ink),
                   v -> {
                     try {
                       ink = Color.parseColor(v);
                       a.shelf.edit().putInt("workshopInk", ink).apply();
                     } catch (Exception e) {
-                      a.notice("Color inválido.");
+                      a.notice(a.t("Color inválido."));
                     }
                   });
               break;
             case 5:
               List<String> families = new ArrayList<>(WorkshopFonts.faces.keySet());
               Collections.sort(families);
-              families.addAll(Arrays.asList("sans-serif", "serif", "monospace", "Añadir fuente…"));
+              families.addAll(
+                  Arrays.asList("sans-serif", "serif", "monospace", a.t("Añadir fuente…")));
               String[] fonts = families.toArray(new String[0]);
               a.menu(
-                  "Fuente",
+                  a.t("Fuente"),
                   fonts,
                   n -> {
                     if (n == fonts.length - 1) {
@@ -207,14 +208,14 @@ final class Workshop {
                     font = fonts[n];
                     a.shelf.edit().putString("workshopFont", font).apply();
                     a.ask(
-                        "Tamaño máximo (1–512)",
+                        a.t("Tamaño máximo (1–512)"),
                         "" + maxFont,
                         v -> {
                           try {
                             maxFont = Math.max(1, Math.min(512, Integer.parseInt(v)));
                             a.shelf.edit().putInt("workshopSize", maxFont).apply();
                           } catch (Exception e) {
-                            a.notice("Tamaño inválido.");
+                            a.notice(a.t("Tamaño inválido."));
                           }
                         });
                   });
@@ -224,20 +225,20 @@ final class Workshop {
               break;
             case 7:
               if (history(false)) preview();
-              else a.notice("No hay cambios para deshacer.");
+              else a.notice(a.t("No hay cambios para deshacer."));
               break;
             case 8:
-              a.files.export("Proyecto.bht", "application/json", this::saveProject);
+              a.files.export(a.t("Proyecto.bht"), "application/json", this::saveProject);
               break;
             case 9:
               a.files.pick(Transfers.PROJECT, "*/*", false);
               break;
             case 10:
-              a.files.export("Rotulación.cbz", "application/octet-stream", this::export);
+              a.files.export(a.t("Rotulación.cbz"), "application/octet-stream", this::export);
               break;
             case 12:
               a.ask(
-                  "Grosor del pincel (1–512 px)",
+                  a.t("Grosor del pincel (1–512 px)"),
                   "" + brushWidth,
                   value -> {
                     try {
@@ -246,7 +247,7 @@ final class Workshop {
                       brushWidth = width;
                       a.shelf.edit().putInt("workshopBrush", width).apply();
                     } catch (NumberFormatException ex) {
-                      a.notice("Introduce un grosor entre 1 y 512.");
+                      a.notice(a.t("Introduce un grosor entre 1 y 512."));
                     }
                   });
               break;
@@ -260,7 +261,7 @@ final class Workshop {
               break;
             case 11:
               if (history(true)) preview();
-              else a.notice("No hay cambios para rehacer.");
+              else a.notice(a.t("No hay cambios para rehacer."));
               break;
           }
         });
@@ -278,11 +279,11 @@ final class Workshop {
 
   void draw(String mode) {
     r.toolHint(
-        (mode.equals("Pincel") ? "Pincel · " + brushWidth + " px" : mode)
+        (mode.equals("Pincel") ? a.t("Pincel · %1$d px", brushWidth) : a.t(mode))
             + "\n"
             + (mode.equals("Tomar color")
-                ? "Toca el color de la página"
-                : "Arrastra sobre la página"));
+                ? a.t("Toca el color de la página")
+                : a.t("Arrastra sobre la página")));
     r.view.previewMode = mode;
     r.view.previewColor = ink;
     try {
@@ -346,7 +347,7 @@ final class Workshop {
                   a.fail(e);
                 }
               };
-          if (mode.equals("Rotular")) a.ask("Texto de la rotulación", "", apply);
+          if (mode.equals("Rotular")) a.ask(a.t("Texto de la rotulación"), "", apply);
           else apply.accept("");
         };
   }
@@ -425,20 +426,27 @@ final class Workshop {
     return false;
   }
 
+  String kindName(String kind) {
+    if (kind.equals("text")) return a.t("Rotular");
+    if (kind.equals("brush")) return a.t("Pincel");
+    if (kind.equals("mask")) return a.t("Cubrir área");
+    return kind;
+  }
+
   void editLayer() {
     try {
       JSONObject all = layers();
       JSONArray list = all.optJSONArray("" + r.index);
       if (list == null || list.length() == 0) {
-        a.notice("Todavía no hay capas.");
+        a.notice(a.t("Todavía no hay capas."));
         return;
       }
       String[] names = new String[list.length()];
       for (int i = 0; i < names.length; i++) {
         JSONObject l = list.getJSONObject(i);
-        names[i] = (i + 1) + ". " + l.optString("kind") + " " + l.optString("text");
+        names[i] = (i + 1) + ". " + kindName(l.optString("kind")) + " " + l.optString("text");
       }
-      a.menu("Capas", names, i -> editLayer(all, list, i));
+      a.menu(a.t("Capas"), names, i -> editLayer(all, list, i));
     } catch (Exception e) {
       a.fail(e);
     }
@@ -449,11 +457,14 @@ final class Workshop {
     String[] opts =
         "text".equals(l.optString("kind"))
             ? new String[] {
-              "Quitar", "Editar texto", "Aplicar fuente y tamaño actuales", "Aplicar tinta actual"
+              a.t("Quitar"),
+              a.t("Editar texto"),
+              a.t("Aplicar fuente y tamaño actuales"),
+              a.t("Aplicar tinta actual")
             }
-            : new String[] {"Quitar", "Aplicar tinta actual"};
+            : new String[] {a.t("Quitar"), a.t("Aplicar tinta actual")};
     a.menu(
-        (i + 1) + ". " + l.optString("kind"),
+        (i + 1) + ". " + kindName(l.optString("kind")),
         opts,
         n -> {
           if (n == 0) {
@@ -462,7 +473,7 @@ final class Workshop {
             preview();
           } else if (n == 1 && "text".equals(l.optString("kind")))
             a.ask(
-                "Texto",
+                a.t("Texto"),
                 l.optString("text"),
                 s -> {
                   try {
@@ -495,7 +506,7 @@ final class Workshop {
         },
         data ->
             a.confirm(
-                "¿Aplicar el proyecto de " + data.optString("source") + " al libro abierto?",
+                a.t("¿Aplicar el proyecto de %1$s al libro abierto?", data.optString("source")),
                 () -> {
                   store(data.optJSONObject("layers"));
                   r.show(r.id, data.optInt("page"));
@@ -526,7 +537,7 @@ final class Workshop {
                 bmp.getHeight(),
                 display(list, pages.editingSize(i)));
             if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, zip))
-              throw new IOException("No se pudo guardar la página.");
+              throw new UiException("No se pudo guardar la página.");
           } finally {
             bmp.recycle();
           }

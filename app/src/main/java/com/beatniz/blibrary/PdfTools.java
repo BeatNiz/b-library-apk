@@ -48,7 +48,7 @@ final class PdfTools {
               action.edit(doc);
               doc.save(f);
             }
-            if (!f.renameTo(draft(id))) throw new IOException("No se pudo guardar el borrador.");
+            if (!f.renameTo(draft(id))) throw new UiException("No se pudo guardar el borrador.");
           } finally {
             f.delete();
           }
@@ -66,24 +66,24 @@ final class PdfTools {
       return;
     }
     String[] items = {
-      "Ver borrador",
-      "Buscar texto",
-      "Copiar texto de página",
-      "Seleccionar texto",
-      "Índice",
-      "Resaltar área",
-      "Añadir nota",
-      "Anotaciones",
-      "Girar 90°",
-      "Mover página",
-      "Eliminar página",
-      "Guardar copia PDF",
-      "Imprimir",
-      "Descartar borrador",
-      "Volver al original"
+      a.t("Ver borrador"),
+      a.t("Buscar texto"),
+      a.t("Copiar texto de página"),
+      a.t("Seleccionar texto"),
+      a.t("Índice"),
+      a.t("Resaltar área"),
+      a.t("Añadir nota"),
+      a.t("Anotaciones"),
+      a.t("Girar 90°"),
+      a.t("Mover página"),
+      a.t("Eliminar página"),
+      a.t("Guardar copia PDF"),
+      a.t("Imprimir"),
+      a.t("Descartar borrador"),
+      a.t("Volver al original")
     };
     a.menu(
-        "Editor PDF · Pág. " + (r.index + 1),
+        a.t("Editor PDF · Pág. %1$d", r.index + 1),
         items,
         i -> {
           int pg = r.index;
@@ -92,7 +92,7 @@ final class PdfTools {
               r.show(r.id, pg);
               break;
             case 1:
-              a.ask("Buscar en el PDF", "", this::search);
+              a.ask(a.t("Buscar en el PDF"), "", this::search);
               break;
             case 2:
               a.job(
@@ -128,7 +128,7 @@ final class PdfTools {
               break;
             case 9:
               a.ask(
-                  "Mover a página",
+                  a.t("Mover a página"),
                   "" + (pg + 1),
                   s -> {
                     try {
@@ -144,21 +144,21 @@ final class PdfTools {
                             },
                             to);
                     } catch (NumberFormatException e) {
-                      a.notice("Página fuera de rango.");
+                      a.notice(a.t("Página fuera de rango."));
                     }
                   });
               break;
             case 10:
               if (r.count < 2) {
-                a.notice("El documento debe conservar una página.");
+                a.notice(a.t("El documento debe conservar una página."));
                 break;
               }
               a.confirm(
-                  "¿Retirar esta página del borrador?", () -> edit(d -> d.removePage(pg), pg));
+                  a.t("¿Retirar esta página del borrador?"), () -> edit(d -> d.removePage(pg), pg));
               break;
             case 11:
               a.files.export(
-                  "Edición.pdf",
+                  a.t("Edición.pdf"),
                   "application/pdf",
                   f -> {
                     try (InputStream in = new FileInputStream(source(r.id));
@@ -172,11 +172,11 @@ final class PdfTools {
               break;
             case 13:
               a.confirm(
-                  "¿Descartar las ediciones de este PDF?",
+                  a.t("¿Descartar las ediciones de este PDF?"),
                   () -> {
                     File file = draft(r.id);
                     if (file.exists() && !file.delete()) {
-                      a.notice("No se pudo descartar.");
+                      a.notice(a.t("No se pudo descartar."));
                       return;
                     }
                     r.show(r.id, pg);
@@ -192,13 +192,13 @@ final class PdfTools {
 
   void clipboard(String value) {
     if (value.trim().isEmpty()) {
-      a.notice("La selección no contiene texto.");
+      a.notice(a.t("La selección no contiene texto."));
       return;
     }
     android.content.ClipboardManager cm =
         (android.content.ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
     cm.setPrimaryClip(ClipData.newPlainText("B-Library", value));
-    a.notice("Texto copiado.");
+    a.notice(a.t("Texto copiado."));
   }
 
   String text(PDDocument doc, int pg) throws IOException {
@@ -259,7 +259,7 @@ final class PdfTools {
           matches = hits;
           matchBook = book;
           if (hits.isEmpty()) {
-            a.notice("Sin coincidencias.");
+            a.notice(a.t("Sin coincidencias."));
             return;
           }
           selectHit(0);
@@ -281,11 +281,11 @@ final class PdfTools {
     a.root.addView(bar);
     a.equal(
         bar, a.button("‹ " + (selected + 1) + "/" + matches.size(), () -> selectHit(selected - 1)));
-    a.equal(bar, a.button("Siguiente ›", () -> selectHit(selected + 1)));
+    a.equal(bar, a.button(a.t("Siguiente ›"), () -> selectHit(selected + 1)));
     a.equal(
         bar,
         a.button(
-            "Cerrar",
+            a.t("Cerrar"),
             () -> {
               matches.clear();
               r.show(book, page);
@@ -304,11 +304,11 @@ final class PdfTools {
         },
         m -> {
           if (m.isEmpty()) {
-            a.notice("Este PDF no tiene índice.");
+            a.notice(a.t("Este PDF no tiene índice."));
             return;
           }
           String[] names = m.keySet().toArray(new String[0]);
-          a.menu("Índice", names, i -> r.show(r.id, m.get(names[i])));
+          a.menu(a.t("Índice"), names, i -> r.show(r.id, m.get(names[i])));
         });
   }
 
@@ -348,9 +348,11 @@ final class PdfTools {
 
   void area(String mode, int pg) {
     r.toolHint(
-        mode
+        a.t(mode)
             + "\n"
-            + (mode.equals("Nota") ? "Toca el lugar de la nota" : "Arrastra sobre el pasaje"));
+            + (mode.equals("Nota")
+                ? a.t("Toca el lugar de la nota")
+                : a.t("Arrastra sobre el pasaje")));
     r.view.previewMode = null;
 
     r.view.tool =
@@ -418,9 +420,15 @@ final class PdfTools {
                         ann.constructAppearances(d);
                       },
                       pg);
-          if (mode.equals("Nota")) a.ask("Texto de la nota", "", apply);
+          if (mode.equals("Nota")) a.ask(a.t("Texto de la nota"), "", apply);
           else apply.accept("");
         };
+  }
+
+  String annotationName(String kind) {
+    if (kind.equals("Text")) return a.t("Nota");
+    if (kind.equals("Highlight")) return a.t("Resaltar");
+    return kind;
   }
 
   void annotations(int pg) {
@@ -430,21 +438,23 @@ final class PdfTools {
           try (PDDocument d = PDDocument.load(source(r.id))) {
             for (PDAnnotation ann : d.getPage(pg).getAnnotations())
               list.add(
-                  ann.getSubtype() + "  " + (ann.getContents() == null ? "" : ann.getContents()));
+                  annotationName(ann.getSubtype())
+                      + "  "
+                      + (ann.getContents() == null ? "" : ann.getContents()));
           }
           return list;
         },
         list -> {
           if (list.isEmpty()) {
-            a.notice("Sin anotaciones en esta página.");
+            a.notice(a.t("Sin anotaciones en esta página."));
             return;
           }
           a.menu(
-              "Anotaciones",
+              a.t("Anotaciones"),
               list.toArray(new String[0]),
               i ->
                   a.confirm(
-                      "¿Quitar esta anotación del borrador?",
+                      a.t("¿Quitar esta anotación del borrador?"),
                       () -> edit(d -> d.getPage(pg).getAnnotations().remove(i), pg)));
         });
   }
@@ -461,7 +471,7 @@ final class PdfTools {
               Transfers.copy(in, out);
             }
             try (PDDocument doc = PDDocument.load(snapshot)) {
-              return new PdfPrintAdapter(snapshot, doc.getNumberOfPages());
+              return new PdfPrintAdapter(a, snapshot, doc.getNumberOfPages());
             }
           } catch (Exception error) {
             snapshot.delete();

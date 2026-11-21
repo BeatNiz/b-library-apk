@@ -18,7 +18,7 @@ final class DetailsView {
   DetailsView(MainActivity a, LinearLayout parent) {
     this.a = a;
     chosen = selection(a);
-    parent.addView(a.button("Columnas…", () -> columns(a)));
+    parent.addView(a.button(a.t("Columnas…"), () -> columns(a)));
     HorizontalScrollView scroll = new HorizontalScrollView(a);
     table = new LinearLayout(a);
     table.setOrientation(LinearLayout.VERTICAL);
@@ -26,7 +26,7 @@ final class DetailsView {
     parent.addView(scroll);
     LinearLayout header = new LinearLayout(a);
     String[] labels = labels();
-    for (int n = 0; n < labels.length; n++) if (chosen[n]) cell(header, labels[n], true);
+    for (int n = 0; n < labels.length; n++) if (chosen[n]) cell(header, a.t(labels[n]), true);
     table.addView(header);
   }
 
@@ -49,11 +49,11 @@ final class DetailsView {
     boolean[] chosen = selection(a);
     AlertDialog dialog =
         new AppDialogs(a)
-            .setTitle("Columnas visibles")
-            .setMultiChoiceItems(labels(), chosen, (d, n, on) -> chosen[n] = on)
-            .setNeutralButton("Mostrar todo", null)
+            .setTitle(a.t("Columnas visibles"))
+            .setMultiChoiceItems(a.ts(labels()), chosen, (d, n, on) -> chosen[n] = on)
+            .setNeutralButton(a.t("Mostrar todo"), null)
             .setPositiveButton(
-                "Aplicar",
+                a.t("Aplicar"),
                 (d, w) -> {
                   StringBuilder value = new StringBuilder();
                   boolean any = false;
@@ -66,7 +66,7 @@ final class DetailsView {
                   a.shelf.edit().putString("detailColumns", value.toString()).apply();
                   a.collection.populate();
                 })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(a.t("Cancelar"), null)
             .show();
     dialog
         .getButton(AlertDialog.BUTTON_NEUTRAL)
@@ -79,25 +79,26 @@ final class DetailsView {
 
   static String value(MainActivity a, String id, int n) {
     if (n == 0) return a.title(id);
+    if (n == 1) return a.collection.workTypeLabel(a.get("type", id));
     if (n < CollectionScreen.fields.length) return a.get(CollectionScreen.fields[n], id);
     switch (n - CollectionScreen.fields.length) {
       case 0:
         return id.substring(id.lastIndexOf('.') + 1).toUpperCase(Locale.ROOT);
       case 1:
-        return a.collection.state(id);
+        return a.t(a.collection.state(id));
       case 2:
         return Integer.toString(a.page(id) + 1);
       case 3:
-        return completion(a.shelf.getLong("completed." + id, 0));
+        return completion(a, a.shelf.getLong("completed." + id, 0));
       default:
         return a.get("uri", id);
     }
   }
 
-  static String completion(long epoch) {
+  static String completion(MainActivity a, long epoch) {
     return epoch == 0
-        ? "Sin registrar"
-        : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        ? a.t("Sin registrar")
+        : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, I18n.locale(a))
             .format(new Date(epoch * 1000));
   }
 
@@ -113,7 +114,7 @@ final class DetailsView {
     row.setGravity(Gravity.CENTER_VERTICAL);
     for (int n = 0; n < chosen.length; n++) if (chosen[n]) cell(row, value(a, id, n), false);
     row.setBackgroundColor(a.prism() ? 0xff101010 : 0xff191f28);
-    row.setContentDescription("Ficha de " + a.title(id));
+    row.setContentDescription(a.t("Ficha de %1$s", a.title(id)));
     row.setOnClickListener(v -> a.read(id, a.page(id)));
     row.setOnLongClickListener(
         v -> {

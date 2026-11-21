@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_0000" formatted="false">"    Estado: "</string>
+    <string name="msg_0001" formatted="false">"    Data de conclusão: "</string>
+    <string name="msg_0002" formatted="false">"    Página: "</string>
+    <string name="msg_0003" formatted="false">"  ·  Sair"</string>
+    <string name="msg_0004" formatted="false">" · Pág. "</string>
+    <string name="msg_0005" formatted="false">"%1$s\n%2$s · Pág. %3$d"</string>
+    <string name="msg_0006" formatted="false">", selecionado"</string>
+    <string name="msg_0007" formatted="false">"Abra a oficina no original."</string>
+    <string name="msg_0008" formatted="false">"Abrindo…"</string>
+    <string name="msg_0009" formatted="false">"Abrir"</string>
+    <string name="msg_0010" formatted="false">"Abrir projeto .bht"</string>
+    <string name="msg_0011" formatted="false">"OK"</string>
+    <string name="msg_0012" formatted="false">"Agrupar em pasta"</string>
+    <string name="msg_0013" formatted="false">"Ajustar à largura"</string>
+    <string name="msg_0014" formatted="false">"Ajustar à largura "</string>
+    <string name="msg_0015" formatted="false">"Configurações"</string>
+    <string name="msg_0016" formatted="false">"Configurações da oficina"</string>
+    <string name="msg_0017" formatted="false">"Ampliar"</string>
+    <string name="msg_0018" formatted="false">"Anotações"</string>
+    <string name="msg_0019" formatted="false">"Anterior"</string>
+    <string name="msg_0020" formatted="false">"Aparência"</string>
+    <string name="msg_0021" formatted="false">"Aplicar"</string>
+    <string name="msg_0022" formatted="false">"Aplicar fonte e tamanho atuais"</string>
+    <string name="msg_0023" formatted="false">"Aplicar tinta atual"</string>
+    <string name="msg_0024" formatted="false">"O arquivo de metadados é muito grande."</string>
+    <string name="msg_0025" formatted="false">"Arquivo salvo."</string>
+    <string name="msg_0026" formatted="false">"Arquivo inacessível."</string>
+    <string name="msg_0027" formatted="false">"Arquivos processados: %1$d"</string>
+    <string name="msg_0028" formatted="false">"Arraste sobre o trecho"</string>
+    <string name="msg_0029" formatted="false">"Arraste sobre a página"</string>
+    <string name="msg_0030" formatted="false">"Autoria / roteiro"</string>
+    <string name="msg_0031" formatted="false">"Ajuda"</string>
+    <string name="msg_0032" formatted="false">"Adicione um PDF à biblioteca para editá-lo."</string>
+    <string name="msg_0033" formatted="false">"Adicione um PDF, CBZ ou CBR. Sua página será salva para você continuar quando quiser."</string>
+    <string name="msg_0034" formatted="false">"Adicione um documento à biblioteca para inserir letreiramento."</string>
+    <string name="msg_0035" formatted="false">"Adicione um ou mais arquivos PDF, CBZ ou CBR pelo seletor do Android."</string>
+    <string name="msg_0036" formatted="false">"Adicionar"</string>
+    <string name="msg_0037" formatted="false">"Adicionar aos favoritos"</string>
+    <string name="msg_0038" formatted="false">"Adicionar pasta"</string>
+    <string name="msg_0039" formatted="false">"Adicionar fonte…"</string>
+    <string name="msg_0040" formatted="false">"Adicionar imagens"</string>
+    <string name="msg_0041" formatted="false">"Adicionar mais"</string>
+    <string name="msg_0042" formatted="false">"Adicionar nota"</string>
+    <string name="msg_0043" formatted="false">"Mover para baixo"</string>
+    <string name="msg_0044" formatted="false">"Biblioteca"</string>
+    <string name="msg_0045" formatted="false">"Limpar busca"</string>
+    <string name="msg_0046" formatted="false">"Excluir original do dispositivo…"</string>
+    <string name="msg_0047" formatted="false">"Excluir originais"</string>
+    <string name="msg_0048" formatted="false">"Buscar no PDF"</string>
+    <string name="msg_0049" formatted="false">"Buscar na minha coleção"</string>
+    <string name="msg_0050" formatted="false">"Buscar por nome"</string>
+    <string name="msg_0051" formatted="false">"Buscar texto"</string>
+    <string name="msg_0052" formatted="false">"Campos da lista"</string>
+    <string name="msg_0053" formatted="false">"Cancelar"</string>
+    <string name="msg_0054" formatted="false">"Camada desconhecida."</string>
+    <string name="msg_0055" formatted="false">"Camadas"</string>
+    <string name="msg_0056" formatted="false">"Camadas e alterações"</string>
+    <string name="msg_0057" formatted="false">"Pasta"</string>
+    <string name="msg_0058" formatted="false">"Pasta de destino"</string>
+    <string name="msg_0059" formatted="false">"Pasta inacessível."</string>
+    <string name="msg_0060" formatted="false">"Pasta concluída · %1$s"</string>
+    <string name="msg_0061" formatted="false">"Pasta virtual"</string>
+    <string name="msg_0062" formatted="false">"Pastas"</string>
+    <string name="msg_0063" formatted="false">"Centralizar %1$s"</string>
+    <string name="msg_0064" formatted="false">"Centralizar arquivos…"</string>
+    <string name="msg_0065" formatted="false">"Fechar"</string>
+    <string name="msg_0066" formatted="false">"Fechar aviso"</string>
+    <string name="msg_0067" formatted="false">"Coleção.blibrary"</string>
+    <string name="msg_0068" formatted="false">"Coleção.txt"</string>
+    <string name="msg_0069" formatted="false">"Cor hexadecimal"</string>
+    <string name="msg_0070" formatted="false">"Cor inválida."</string>
+    <string name="msg_0071" formatted="false">"Colunas visíveis"</string>
+    <string name="msg_0072" formatted="false">"Colunas…"</string>
+    <string name="msg_0073" formatted="false">"Combine pasta, formato, favoritos e estado de leitura."</string>
+    <string name="msg_0074" formatted="false">"Mesclar com minha coleção"</string>
+    <string name="msg_0075" formatted="false">"Confirmar"</string>
+    <string name="msg_0076" formatted="false">"Continuar"</string>
+    <string name="msg_0077" formatted="false">"Continuar lendo"</string>
+    <string name="msg_0078" formatted="false">"Continuar lendo\n%1$s · Pág. %2$d"</string>
+    <string name="msg_0079" formatted="false">"Senha de %1$s"</string>
+    <string name="msg_0080" formatted="false">"Conversor de imagens"</string>
+    <string name="msg_0081" formatted="false">"Coordenadas inválidas."</string>
+    <string name="msg_0082" formatted="false">"Backup .blibrary incompatível."</string>
+    <string name="msg_0083" formatted="false">"Cópia verificada. O provedor manteve o original. Você pode tentar novamente."</string>
+    <string name="msg_0084" formatted="false">"Cópia verificada. Não foi possível registrar a movimentação. O original foi preservado."</string>
+    <string name="msg_0085" formatted="false">"Cópia vinculada à ficha."</string>
+    <string name="msg_0086" formatted="false">"Copiar texto da página"</string>
+    <string name="msg_0087" formatted="false">"Criar arquivo"</string>
+    <string name="msg_0088" formatted="false">"Criar pasta…"</string>
+    <string name="msg_0089" formatted="false">"Cobrir área"</string>
+    <string name="msg_0090" formatted="false">"Quadrinho"</string>
+    <string name="msg_0091" formatted="false">"Desativar ferramenta"</string>
+    <string name="msg_0092" formatted="false">"Descartar rascunho"</string>
+    <string name="msg_0093" formatted="false">"Desfazer"</string>
+    <string name="msg_0094" formatted="false">"Desfazer letreiramento"</string>
+    <string name="msg_0095" formatted="false">"Deslize para virar a página, faça um gesto de pinça para ampliar e arraste para mover. Em tela cheia, toque na página para sair."</string>
+    <string name="msg_0096" formatted="false">"Desmarcar"</string>
+    <string name="msg_0097" formatted="false">"Destino inacessível."</string>
+    <string name="msg_0098" formatted="false">"Detalhes"</string>
+    <string name="msg_0099" formatted="false">"Dimensões inválidas."</string>
+    <string name="msg_0100" formatted="false">"Página dupla "</string>
+    <string name="msg_0101" formatted="false">"Documento inacessível."</string>
+    <string name="msg_0102" formatted="false">"Documentos processados: %1$d."</string>
+    <string name="msg_0103" formatted="false">"Edição"</string>
+    <string name="msg_0104" formatted="false">"Edição.pdf"</string>
+    <string name="msg_0105" formatted="false">"Editar ou remover"</string>
+    <string name="msg_0106" formatted="false">"Editar ou remover camada"</string>
+    <string name="msg_0107" formatted="false">"Editar texto"</string>
+    <string name="msg_0108" formatted="false">"Editar um PDF"</string>
+    <string name="msg_0109" formatted="false">"Editor de PDF"</string>
+    <string name="msg_0110" formatted="false">"Editor de PDF · Pág. %1$d"</string>
+    <string name="msg_0111" formatted="false">"Editora"</string>
+    <string name="msg_0112" formatted="false">"O quadrinho está criptografado."</string>
+    <string name="msg_0113" formatted="false">"O quadrinho excede o limite de importação."</string>
+    <string name="msg_0114" formatted="false">"O destino foi verificado. Tente novamente para concluir o registro."</string>
+    <string name="msg_0115" formatted="false">"O destino mudou. O original foi preservado."</string>
+    <string name="msg_0116" formatted="false">"O documento deve manter pelo menos uma página."</string>
+    <string name="msg_0117" formatted="false">"O documento não contém páginas compatíveis."</string>
+    <string name="msg_0118" formatted="false">"O intervalo não contém páginas deste documento."</string>
+    <string name="msg_0119" formatted="false">"O original mudou. Localize a versão que deseja manter."</string>
+    <string name="msg_0120" formatted="false">"O provedor retornou o arquivo original."</string>
+    <string name="msg_0121" formatted="false">"O projeto não corresponde às páginas do livro."</string>
+    <string name="msg_0122" formatted="false">"Escolher campos"</string>
+    <string name="msg_0123" formatted="false">"Escolher etiqueta"</string>
+    <string name="msg_0124" formatted="false">"Escolher meu primeiro documento"</string>
+    <string name="msg_0125" formatted="false">"Escolher tinta"</string>
+    <string name="msg_0126" formatted="false">"Escolha um documento"</string>
+    <string name="msg_0127" formatted="false">"Excluir pasta vazia"</string>
+    <string name="msg_0128" formatted="false">"Excluir página"</string>
+    <string name="msg_0129" formatted="false">"Em leitura"</string>
+    <string name="msg_0130" formatted="false">"Entendi"</string>
+    <string name="msg_0131" formatted="false">"Cena · Página %1$d"</string>
+    <string name="msg_0132" formatted="false">"Cenas"</string>
+    <string name="msg_0133" formatted="false">"Cenas e etiquetas"</string>
+    <string name="msg_0134" formatted="false">"Aguarde a página abrir."</string>
+    <string name="msg_0135" formatted="false">"Estado"</string>
+    <string name="msg_0136" formatted="false">"Estado de leitura"</string>
+    <string name="msg_0137" formatted="false">"Este PDF não tem sumário."</string>
+    <string name="msg_0138" formatted="false">"Etiquetas"</string>
+    <string name="msg_0139" formatted="false">"Etiquetas separadas por vírgula"</string>
+    <string name="msg_0140" formatted="false">"Exportar"</string>
+    <string name="msg_0141" formatted="false">"Exportar arquivos desta pasta"</string>
+    <string name="msg_0142" formatted="false">"Exportar cópias"</string>
+    <string name="msg_0143" formatted="false">"Exportar quadrinho CBZ"</string>
+    <string name="msg_0144" formatted="false">"Exportar lista"</string>
+    <string name="msg_0145" formatted="false">"Favoritos"</string>
+    <string name="msg_0146" formatted="false">"Favoritos incluem todas as subpastas e livros"</string>
+    <string name="msg_0147" formatted="false">"Data de conclusão"</string>
+    <string name="msg_0148" formatted="false">"Data de publicação"</string>
+    <string name="msg_0149" formatted="false">"Ficha bibliográfica"</string>
+    <string name="msg_0150" formatted="false">"Ficha completa"</string>
+    <string name="msg_0151" formatted="false">"Ficha de %1$s"</string>
+    <string name="msg_0152" formatted="false">"Fichas vinculadas: %1$d de %2$d. Você pode localizar os originais dos títulos pendentes."</string>
+    <string name="msg_0153" formatted="false">"Filtrar coleção"</string>
+    <string name="msg_0154" formatted="false">"Filtrar e gerenciar"</string>
+    <string name="msg_0155" formatted="false">"Filtros"</string>
+    <string name="msg_0156" formatted="false">"Concluindo o cancelamento…"</string>
+    <string name="msg_0157" formatted="false">"Formato"</string>
+    <string name="msg_0158" formatted="false">"Formato desconhecido no backup."</string>
+    <string name="msg_0159" formatted="false">"Fonte"</string>
+    <string name="msg_0160" formatted="false">"Fonte adicionada."</string>
+    <string name="msg_0161" formatted="false">"Fonte inválida."</string>
+    <string name="msg_0162" formatted="false">"Fonte e tamanho"</string>
+    <string name="msg_0163" formatted="false">"Gerenciar"</string>
+    <string name="msg_0164" formatted="false">"Gerenciar %1$s"</string>
+    <string name="msg_0165" formatted="false">"Gerenciar pastas"</string>
+    <string name="msg_0166" formatted="false">"Gerenciar histórico"</string>
+    <string name="msg_0167" formatted="false">"Gerenciar seleção"</string>
+    <string name="msg_0168" formatted="false">"Girar 90°"</string>
+    <string name="msg_0169" formatted="false">"Espessura do pincel"</string>
+    <string name="msg_0170" formatted="false">"Espessura do pincel (1–512 px)"</string>
+    <string name="msg_0171" formatted="false">"Salvar"</string>
+    <string name="msg_0172" formatted="false">"Salvar cópia PDF"</string>
+    <string name="msg_0173" formatted="false">"Salvar projeto .bht"</string>
+    <string name="msg_0174" formatted="false">"HT · Oficina de letreiramento"</string>
+    <string name="msg_0175" formatted="false">"Ferramentas"</string>
+    <string name="msg_0176" formatted="false">"Ferramentas do documento"</string>
+    <string name="msg_0177" formatted="false">"Histórico"</string>
+    <string name="msg_0178" formatted="false">"ISBN"</string>
+    <string name="msg_0179" formatted="false">"Idioma"</string>
+    <string name="msg_0180" formatted="false">"Idioma do app"</string>
+    <string name="msg_0181" formatted="false">"Ilustração"</string>
+    <string name="msg_0182" formatted="false">"A imagem é muito grande."</string>
+    <string name="msg_0183" formatted="false">"Imagem incompatível."</string>
+    <string name="msg_0184" formatted="false">"Imagem incompatível: %1$s"</string>
+    <string name="msg_0185" formatted="false">"Importar pasta"</string>
+    <string name="msg_0186" formatted="false">"Importar e fazer backup"</string>
+    <string name="msg_0187" formatted="false">"Imprimir"</string>
+    <string name="msg_0188" formatted="false">"Imagens da pasta"</string>
+    <string name="msg_0189" formatted="false">"Imagens."</string>
+    <string name="msg_0190" formatted="false">"Incluir subpastas"</string>
+    <string name="msg_0191" formatted="false">"Incluir subpastas e livros"</string>
+    <string name="msg_0192" formatted="false">"Digite uma espessura entre 1 e 512."</string>
+    <string name="msg_0193" formatted="false">"Digite uma porcentagem entre 25 e 1200."</string>
+    <string name="msg_0194" formatted="false">"Ir para página"</string>
+    <string name="msg_0195" formatted="false">"Ir para página (1–%1$d)"</string>
+    <string name="msg_0196" formatted="false">"A autoria do B-Library foi alterada."</string>
+    <string name="msg_0197" formatted="false">"A pasta contém subpastas."</string>
+    <string name="msg_0198" formatted="false">"A pasta contém títulos."</string>
+    <string name="msg_0199" formatted="false">"A cópia não corresponde ao original."</string>
+    <string name="msg_0200" formatted="false">"A seleção não contém texto."</string>
+    <string name="msg_0201" formatted="false">"Ler"</string>
+    <string name="msg_0202" formatted="false">"Marcar como lido inclui todas as subpastas e livros"</string>
+    <string name="msg_0203" formatted="false">"Livro"</string>
+    <string name="msg_0204" formatted="false">"Lista"</string>
+    <string name="msg_0205" formatted="false">"Concluído"</string>
+    <string name="msg_0206" formatted="false">"Localize primeiro o original de %1$s"</string>
+    <string name="msg_0207" formatted="false">"Localizar arquivo…"</string>
+    <string name="msg_0208" formatted="false">"Mangá"</string>
+    <string name="msg_0209" formatted="false">"Mangá "</string>
+    <string name="msg_0210" formatted="false">"Marcar"</string>
+    <string name="msg_0211" formatted="false">"Marcar cena"</string>
+    <string name="msg_0212" formatted="false">"Marcar ou remover favorito"</string>
+    <string name="msg_0213" formatted="false">"Marcar página"</string>
+    <string name="msg_0214" formatted="false">"Marcações de pastas"</string>
+    <string name="msg_0215" formatted="false">"Minha coleção"</string>
+    <string name="msg_0216" formatted="false">"Miniaturas"</string>
+    <string name="msg_0217" formatted="false">"Mostrar toda a coleção"</string>
+    <string name="msg_0218" formatted="false">"Mostrar tudo"</string>
+    <string name="msg_0219" formatted="false">"Mover para página"</string>
+    <string name="msg_0220" formatted="false">"Mover originais"</string>
+    <string name="msg_0221" formatted="false">"Mover originais vinculados"</string>
+    <string name="msg_0222" formatted="false">"Mover página"</string>
+    <string name="msg_0223" formatted="false">"Mais"</string>
+    <string name="msg_0224" formatted="false">"Nenhum título encontrado"</string>
+    <string name="msg_0225" formatted="false">"Nenhuma alteração disponível."</string>
+    <string name="msg_0226" formatted="false">"Nada para desfazer."</string>
+    <string name="msg_0227" formatted="false">"Nada para refazer."</string>
+    <string name="msg_0228" formatted="false">"Não há títulos nesta visualização."</string>
+    <string name="msg_0229" formatted="false">"Não foi possível abrir: %1$s"</string>
+    <string name="msg_0230" formatted="false">"Não foi possível excluir"</string>
+    <string name="msg_0231" formatted="false">"Não foi possível consultar o destino."</string>
+    <string name="msg_0232" formatted="false">"Não foi possível criar %1$s"</string>
+    <string name="msg_0233" formatted="false">"Não foi possível criar a pasta."</string>
+    <string name="msg_0234" formatted="false">"Não foi possível descartar."</string>
+    <string name="msg_0235" formatted="false">"Não foi possível salvar o rascunho."</string>
+    <string name="msg_0236" formatted="false">"Não foi possível salvar a cópia."</string>
+    <string name="msg_0237" formatted="false">"Não foi possível salvar a fonte."</string>
+    <string name="msg_0238" formatted="false">"Não foi possível salvar a página."</string>
+    <string name="msg_0239" formatted="false">"Não foi possível registrar a movimentação."</string>
+    <string name="msg_0240" formatted="false">"Não foi possível reiniciar a movimentação."</string>
+    <string name="msg_0241" formatted="false">"Não foi possível remover a cópia incompleta."</string>
+    <string name="msg_0242" formatted="false">"Não foi possível remover a cópia."</string>
+    <string name="msg_0243" formatted="false">"Nome da cena"</string>
+    <string name="msg_0244" formatted="false">"Nomes"</string>
+    <string name="msg_0245" formatted="false">"Nota"</string>
+    <string name="msg_0246" formatted="false">"Notas"</string>
+    <string name="msg_0247" formatted="false">"Novo caminho completo"</string>
+    <string name="msg_0248" formatted="false">"Número de página fora do intervalo."</string>
+    <string name="msg_0249" formatted="false">"Pular"</string>
+    <string name="msg_0250" formatted="false">"Opções"</string>
+    <string name="msg_0251" formatted="false">"Opções reúne modo mangá, página dupla, miniaturas, cenas, letreiramento e o editor de PDF."</string>
+    <string name="msg_0252" formatted="false">"Operação cancelada. As etapas concluídas foram mantidas."</string>
+    <string name="msg_0253" formatted="false">"Operação incompleta"</string>
+    <string name="msg_0254" formatted="false">"Ordem das páginas"</string>
+    <string name="msg_0255" formatted="false">"Ordenar volumes"</string>
+    <string name="msg_0256" formatted="false">"Organizar livros"</string>
+    <string name="msg_0257" formatted="false">"Outro"</string>
+    <string name="msg_0258" formatted="false">"Tela cheia"</string>
+    <string name="msg_0259" formatted="false">"Perfil do BeatNiz"</string>
+    <string name="msg_0260" formatted="false">"Pincel"</string>
+    <string name="msg_0261" formatted="false">"Pincel inválido."</string>
+    <string name="msg_0262" formatted="false">"Pincel · %1$d px"</string>
+    <string name="msg_0263" formatted="false">"Porcentagem…"</string>
+    <string name="msg_0264" formatted="false">"Capas grandes"</string>
+    <string name="msg_0265" formatted="false">"Capas médias"</string>
+    <string name="msg_0266" formatted="false">"Capas pequenas"</string>
+    <string name="msg_0267" formatted="false">"Prisma · Pink Floyd"</string>
+    <string name="msg_0268" formatted="false">"Processando…"</string>
+    <string name="msg_0269" formatted="false">"Projeto e exportação"</string>
+    <string name="msg_0270" formatted="false">"Projeto.bht"</string>
+    <string name="msg_0271" formatted="false">"Tente outra busca ou remova os filtros para ver sua coleção."</string>
+    <string name="msg_0272" formatted="false">"Você pode deslizar para ler."</string>
+    <string name="msg_0273" formatted="false">"Página"</string>
+    <string name="msg_0274" formatted="false">"Página %1$d"</string>
+    <string name="msg_0275" formatted="false">"Página atual. Toque para ir a outra página."</string>
+    <string name="msg_0276" formatted="false">"Página inteira"</string>
+    <string name="msg_0277" formatted="false">"Página de retomada"</string>
+    <string name="msg_0278" formatted="false">"Página fora do intervalo."</string>
+    <string name="msg_0279" formatted="false">"Página inválida"</string>
+    <string name="msg_0280" formatted="false">"Página inválida."</string>
+    <string name="msg_0281" formatted="false">"Remover"</string>
+    <string name="msg_0282" formatted="false">"Remover dos favoritos"</string>
+    <string name="msg_0283" formatted="false">"Limpar filtros"</string>
+    <string name="msg_0284" formatted="false">"Reduzir"</string>
+    <string name="msg_0285" formatted="false">"Substituir catálogo"</string>
+    <string name="msg_0286" formatted="false">"Volte à sua coleção. Sua página e preferências são mantidas."</string>
+    <string name="msg_0287" formatted="false">"Refazer"</string>
+    <string name="msg_0288" formatted="false">"Refazer letreiramento"</string>
+    <string name="msg_0289" formatted="false">"Tente novamente a movimentação pendente ou localize o original antes de fazer backup ou restaurar a coleção."</string>
+    <string name="msg_0290" formatted="false">"Renomear ou mover pasta"</string>
+    <string name="msg_0291" formatted="false">"Destacar"</string>
+    <string name="msg_0292" formatted="false">"Destacar área"</string>
+    <string name="msg_0293" formatted="false">"Fazer backup da coleção"</string>
+    <string name="msg_0294" formatted="false">"Restaurar coleção"</string>
+    <string name="msg_0295" formatted="false">"Restaurar backup"</string>
+    <string name="msg_0296" formatted="false">"Remover cópias privadas"</string>
+    <string name="msg_0297" formatted="false">"Remover da minha coleção"</string>
+    <string name="msg_0298" formatted="false">"Revisar páginas (%1$d)"</string>
+    <string name="msg_0299" formatted="false">"Letreiramento.cbz"</string>
+    <string name="msg_0300" formatted="false">"Letreiramento"</string>
+    <string name="msg_0301" formatted="false">"Aplicar letreiramento"</string>
+    <string name="msg_0302" formatted="false">"Caminho da pasta virtual"</string>
+    <string name="msg_0303" formatted="false">"Selecione pelo menos uma imagem."</string>
+    <string name="msg_0304" formatted="false">"Selecione um PDF, CBZ ou CBR."</string>
+    <string name="msg_0305" formatted="false">"Selecione um documento do mesmo formato."</string>
+    <string name="msg_0306" formatted="false">"Selecione uma fonte TTF ou OTF."</string>
+    <string name="msg_0307" formatted="false">"Selecionar"</string>
+    <string name="msg_0308" formatted="false">"Selecionar cenas"</string>
+    <string name="msg_0309" formatted="false">"Selecionar texto"</string>
+    <string name="msg_0310" formatted="false">"Selecionar tudo"</string>
+    <string name="msg_0311" formatted="false">"Selecionar títulos"</string>
+    <string name="msg_0312" formatted="false">"Selecionar vários"</string>
+    <string name="msg_0313" formatted="false">"Selecionar vários permite marcar, agrupar, mover ou remover os títulos escolhidos. As oficinas ficam em Oficinas; backups e configurações, em Mais."</string>
+    <string name="msg_0314" formatted="false">"Série"</string>
+    <string name="msg_0315" formatted="false">"Próxima"</string>
+    <string name="msg_0316" formatted="false">"Próximo volume"</string>
+    <string name="msg_0317" formatted="false">"Próxima ›"</string>
+    <string name="msg_0318" formatted="false">"Não há anotações nesta página."</string>
+    <string name="msg_0319" formatted="false">"Nenhum resultado."</string>
+    <string name="msg_0320" formatted="false">"Não iniciado"</string>
+    <string name="msg_0321" formatted="false">"Nenhum original vinculado"</string>
+    <string name="msg_0322" formatted="false">"Não registrado"</string>
+    <string name="msg_0323" formatted="false">"Somente esta pasta"</string>
+    <string name="msg_0324" formatted="false">"Mover para cima"</string>
+    <string name="msg_0325" formatted="false">"Oficina de letreiramento"</string>
+    <string name="msg_0326" formatted="false">"A oficina usa página individual. Abra novamente para editar."</string>
+    <string name="msg_0327" formatted="false">"Oficinas"</string>
+    <string name="msg_0328" formatted="false">"Tamanho inválido."</string>
+    <string name="msg_0329" formatted="false">"Tamanho máximo (1–512)"</string>
+    <string name="msg_0330" formatted="false">"Concluído"</string>
+    <string name="msg_0331" formatted="false">"Texto"</string>
+    <string name="msg_0332" formatted="false">"Texto copiado."</string>
+    <string name="msg_0333" formatted="false">"Texto da nota"</string>
+    <string name="msg_0334" formatted="false">"Texto do letreiramento"</string>
+    <string name="msg_0335" formatted="false">"Tipo de obra"</string>
+    <string name="msg_0336" formatted="false">"Tipo de obra: Quadrinho, Mangá, Livro ou Outro."</string>
+    <string name="msg_0337" formatted="false">"Toque na cor da página"</string>
+    <string name="msg_0338" formatted="false">"Toque no local da nota"</string>
+    <string name="msg_0339" formatted="false">"Todas"</string>
+    <string name="msg_0340" formatted="false">"Todas as etiquetas"</string>
+    <string name="msg_0341" formatted="false">"Ainda não há camadas."</string>
+    <string name="msg_0342" formatted="false">"Ainda não há leituras."</string>
+    <string name="msg_0343" formatted="false">"Todos"</string>
+    <string name="msg_0344" formatted="false">"Capturar cor"</string>
+    <string name="msg_0345" formatted="false">"Volume"</string>
+    <string name="msg_0346" formatted="false">"Tratar como série "</string>
+    <string name="msg_0347" formatted="false">"Traço vazio."</string>
+    <string name="msg_0348" formatted="false">"Sua próxima leitura começa aqui"</string>
+    <string name="msg_0349" formatted="false">"Tutorial"</string>
+    <string name="msg_0350" formatted="false">"Tutorial do leitor"</string>
+    <string name="msg_0351" formatted="false">"Tutorial · "</string>
+    <string name="msg_0352" formatted="false">"Título"</string>
+    <string name="msg_0353" formatted="false">"Títulos: %1$d"</string>
+    <string name="msg_0354" formatted="false">"Localização"</string>
+    <string name="msg_0355" formatted="false">"Use uma data válida: AAAA, AAAA-MM ou AAAA-MM-DD."</string>
+    <string name="msg_0356" formatted="false">"Ver rascunho"</string>
+    <string name="msg_0357" formatted="false">"Ver títulos"</string>
+    <string name="msg_0358" formatted="false">"Visualização"</string>
+    <string name="msg_0359" formatted="false">"Visualização da biblioteca"</string>
+    <string name="msg_0360" formatted="false">"Visualização ou estado"</string>
+    <string name="msg_0361" formatted="false">"Prévia"</string>
+    <string name="msg_0362" formatted="false">"Prévia da lista"</string>
+    <string name="msg_0363" formatted="false">"Voltar ao original"</string>
+    <string name="msg_0364" formatted="false">"Essa pasta já existe."</string>
+    <string name="msg_0365" formatted="false">"Zoom"</string>
+    <string name="msg_0366" formatted="false">"Zoom (25–1200 %)"</string>
+    <string name="msg_0367" formatted="false">"Zoom e ajuste"</string>
+    <string name="msg_0368" formatted="false">"Zoom · %1$d%%"</string>
+    <string name="msg_0369" formatted="false">"toda a coleção"</string>
+    <string name="msg_0370" formatted="false">"Aplicar o projeto de %1$s ao livro aberto?"</string>
+    <string name="msg_0371" formatted="false">"Excluir os originais destes %1$d títulos? O provedor pode excluí-los permanentemente. As cópias privadas serão mantidas.\n\n"</string>
+    <string name="msg_0372" formatted="false">"Mesclar as fichas e preferências do backup?"</string>
+    <string name="msg_0373" formatted="false">"Descartar as edições deste PDF?"</string>
+    <string name="msg_0374" formatted="false">"Excluir a pasta virtual vazia %1$s?"</string>
+    <string name="msg_0375" formatted="false">"Exportar %1$d cópias para esta pasta?\n\n"</string>
+    <string name="msg_0376" formatted="false">"Localizar o documento de %1$s?"</string>
+    <string name="msg_0377" formatted="false">"Mover estes %1$d originais? Cada original é excluído após a verificação da cópia.\n\n"</string>
+    <string name="msg_0378" formatted="false">"Remover %1$d cenas?"</string>
+    <string name="msg_0379" formatted="false">"Remover %1$d leituras do histórico? As páginas serão mantidas."</string>
+    <string name="msg_0380" formatted="false">"Remover esta anotação do rascunho?"</string>
+    <string name="msg_0381" formatted="false">"Substituir as fichas visíveis e pastas pelas do backup? Os documentos privados serão mantidos."</string>
+    <string name="msg_0382" formatted="false">"Remover %1$d cópias privadas desta coleção?\n\n"</string>
+    <string name="msg_0383" formatted="false">"Remover esta página do rascunho?"</string>
+    <string name="msg_0384" formatted="false">"Remover a cópia privada da coleção? O arquivo escolhido na importação será mantido."</string>
+    <string name="msg_0385" formatted="false">"Área inválida."</string>
+    <string name="msg_0386" formatted="false">"Sumário"</string>
+    <string name="msg_0387" formatted="false">"‹ Biblioteca"</string>
+    <string name="msg_0388" formatted="false">"A visualização da biblioteca oferece capas e detalhes em colunas. Gerenciar pastas permite ordenar uma série e marcar todas as subpastas e livros."</string>
+    <string name="msg_0389" formatted="false">"Salve cenas com nomes e etiquetas. Você pode buscar, editar ou gerenciar várias de uma vez."</string>
+</resources>

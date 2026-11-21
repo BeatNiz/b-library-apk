@@ -1,0 +1,59 @@
+B-Library Android 0.6.0 — release e idiomas
+Fecha de validación: 2026-11-21 (America/Mexico_City)
+Escritorio de referencia: 6882f763873be4f2669d49bb1a61e40ffc747477
+
+Cambios
+- Acceso BeatNiz sin fondo sólido, texto de 12 sp y área táctil de 48 dp.
+- Más > Ajustes > Idioma: es-MX, en-GB, pt-BR, ja-JP, zh-CN y ru-RU.
+- 390 mensajes completos en los seis catálogos Android; sin traducción por sustitución de contenido del usuario.
+- El idioma se guarda en preferencias ui, separado del catálogo .blibrary.
+- Tipos y estados se traducen solo al mostrarlos; valores persistidos compatibles con escritorio.
+- Los tipos personalizados importados se conservan al editar la ficha.
+- La configuración de idioma solo sobrescribe locale, para conservar rotación, densidad y escala de fuente.
+
+Construcción
+JDK 17.0.17, AGP 8.13.2, Gradle 8.14.4, compile/target SDK 35, min SDK 23.
+Ambas variantes release: versionCode 8, versionName 0.6.0, sin application-debuggable.
+Herramientas: tools/build_release.ps1 y tools/check_i18n.py.
+Lint de ambas variantes release: 0 errores, 27 advertencias preexistentes/de dependencias.
+390 mensajes x 6 catálogos: claves y argumentos verificados.
+Firma APK v1/v2/v3 verificada, alineación zipalign -P 16 -c 4 correcta.
+Certificado de producción RSA 4096, CN=BeatNiz, OU=B-Library, O=BeatNiz.
+SHA-256 del certificado: 23b958a8f0639a7e122f5eca3a23657f5eb1996ecdfae66b1b0e1bc0bc344e60
+Linaje desde el certificado existente: c1a98ce3c6b3fc49a8762960085e9a34b6ec69a9d3b2d778e5468bd03255f08d
+Rotación desde API 28; API 23–27 mantiene el firmante heredado.
+Material de firma privado fuera del repositorio: %USERPROFILE%\.android\b-library-release.
+No se guardan claves ni contraseñas en Git.
+
+Pruebas finales
+Astro Skull: OK (28 tests), 184.630 s.
+Pink Floyd: OK (28 tests), 147.363 s.
+Android 16 / API 36, emulador desechable, 720x1280, densidad 280.
+El nuevo recorrido cambia los seis idiomas desde los menús, conserva el catálogo y el PDF,
+comprueba texto en títulos/estados, notas multilingües, tipos personalizados, lectura,
+pincel, editor PDF, giro japonés/ruso y recreación de la actividad.
+Capturas de biblioteca vertical y horizontal revisadas, con textos CJK y cirílicos legibles.
+La batería previa sigue cubriendo PDF/CBZ/CBR, filtros, carpetas, escenas, conversión,
+respaldos, impresión a PDF, anotaciones, rotulación, cancelación y recuperación de movimientos.
+
+Migración de firma en el emulador
+Ambos paquetes actualizados con install -r, sin desinstalar.
+UID Astro: 10227; UID Pink Floyd: 10229; sin cambio en UID ni firstInstallTime.
+Antes: DEBUGGABLE. Después: sin DEBUGGABLE, certificado de producción verificado.
+Después de actualizar Astro, la app exportó un .blibrary verificable con título, carpeta,
+favorito, estado, página 2, notas ES/EN/PT/日本語/中文/Русский y escena conservados.
+El lector abrió la página 2/3 y exportó de nuevo el PDF: bytes idénticos al original.
+SHA-256 del PDF de prueba: ca306a5825a585000a3fe03696f3cda7eeaa1139d91eec367f0bd1242400d9e8
+Pink Floyd abrió la biblioteca y el selector de sus seis idiomas en la versión release.
+
+Distribución
+Salidas: B-Library-0.6.0.apk y B-Library-Pink-Floyd-0.6.0.apk.
+El script de compilación calcula SHA-256 para cada APK después de firmar y verificar.
+Destino solicitado: F:\Beat Docs\Proyectos-EXE-APK\APK's\B-Library.
+Las claves y respaldos privados de instalación se conservan fuera de la carpeta de entrega.
+
+Alcance
+El selector de documentos, el servicio de impresión y los mensajes del proveedor externo usan el idioma del sistema o del proveedor.
+Las pruebas instrumentadas destructivas se realizan solo en el emulador desechable, nunca en Samsung.
+La impresión física continúa pendiente; las pruebas de impresión comprueban PDF, intervalos, recursos y cancelación.
+No se afirma validación en todas las versiones Android ni en todos los proveedores.

@@ -78,12 +78,12 @@ final class ImagePages {
         }
       }
     }
-    if (bmp == null) throw new IOException("Imagen incompatible: " + name);
+    if (bmp == null) throw new UiException("Imagen incompatible: %1$s", name);
     return bmp;
   }
 
   static int sample(int[] size) throws IOException {
-    if (size[0] < 1 || size[1] < 1) throw new IOException("Dimensiones inválidas.");
+    if (size[0] < 1 || size[1] < 1) throw new UiException("Dimensiones inválidas.");
     int n = 1;
     while (Math.max(size[0], size[1]) / n > 3500) n *= 2;
     return n;

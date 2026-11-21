@@ -47,6 +47,7 @@ public class AuditTest {
   public void setup() throws Exception {
     Assume.assumeTrue("Solo emulador desechable", Build.FINGERPRINT.contains("sdk_gphone"));
     Context c = instr.getTargetContext();
+    c.getSharedPreferences("ui", 0).edit().clear().commit();
     MainActivity.worker.submit(() -> {}).get(20, TimeUnit.SECONDS);
     File[] previous = c.getFilesDir().listFiles();
     if (previous != null) for (File file : previous) if (file.isFile()) assertTrue(file.delete());
@@ -334,7 +335,7 @@ public class AuditTest {
     main(() -> a.reader.ht.open());
     click("Capas y cambios");
     click("Editar o quitar capa");
-    click("2. text BeatNiz");
+    click("2. Rotular BeatNiz");
     click("Editar texto");
     input("Astro Skull");
     click("ACEPTAR");
@@ -707,7 +708,7 @@ public class AuditTest {
     waitFor(() -> a.reader.pe.draft(id).exists() && a.reader.view.page != null);
     menuPdf();
     click("Anotaciones");
-    click("Text  Eliminar esta nota");
+    click("Nota  Eliminar esta nota");
     click("CONTINUAR");
     waitFor(
         () -> {
@@ -1087,7 +1088,7 @@ public class AuditTest {
     }
     shot.recycle();
     click("Más");
-    click("Vista y apariencia");
+    click("Ajustes");
     click("Vista de biblioteca");
     click("Lista");
     assertEquals(0, a.shelf.getInt("columns", -1));
@@ -1138,5 +1139,111 @@ public class AuditTest {
         () ->
             a.getResources().getConfiguration().orientation
                 == android.content.res.Configuration.ORIENTATION_PORTRAIT);
+  }
+
+  @Test
+  public void languagesPreserveDataAndLocaliseReaderAndTools() throws Exception {
+    String id = pdf("Todos.pdf");
+    a.shelf
+        .edit()
+        .putString("display." + id, "Todos")
+        .putString("notes." + id, "Guardar 日本語 Русский")
+        .putString("type." + id, "Cómic")
+        .putBoolean("fav." + id, true)
+        .commit();
+    String[] expected = {"Biblioteca", "Library", "Biblioteca", "ライブラリ", "书库", "Библиотека"};
+    int[] order = {1, 2, 3, 4, 5, 0};
+    for (int n : order) {
+      Map<String, ?> before = new HashMap<>(a.shelf.getAll());
+      byte[] bytes = java.nio.file.Files.readAllBytes(a.file(id).toPath());
+      main(a::library);
+      click(a.t("Más"));
+      click(a.t("Ajustes"));
+      click(a.t("Idioma"));
+      Instrumentation.ActivityMonitor monitor =
+          instr.addMonitor(MainActivity.class.getName(), null, false);
+      try {
+        click(I18n.NAMES[n]);
+        Activity recreated = instr.waitForMonitorWithTimeout(monitor, 10000);
+        assertTrue("Language must recreate the activity", recreated instanceof MainActivity);
+        a = (MainActivity) recreated;
+      } finally {
+        instr.removeMonitor(monitor);
+      }
+      instr.waitForIdleSync();
+      assertEquals(I18n.TAGS[n], I18n.language(a));
+      assertEquals(I18n.TAGS[n], I18n.locale(a).toLanguageTag());
+      assertEquals(expected[n], a.t("Biblioteca"));
+      assertNotNull(find(instr.getUiAutomation().getRootInActiveWindow(), expected[n], false));
+      assertEquals(before, a.shelf.getAll());
+      assertArrayEquals(bytes, java.nio.file.Files.readAllBytes(a.file(id).toPath()));
+      assertEquals("Todos", a.title(id));
+      assertEquals("Guardar 日本語 Русский", a.get("notes", id));
+      assertEquals("Cómic", a.get("type", id));
+      if (n == 1) {
+        a.shelf.edit().putString("type." + id, "Todos").commit();
+        main(() -> a.collection.record(id));
+        click(a.t("Guardar"));
+        assertEquals("Todos", a.get("type", id));
+        assertEquals("Todos", DetailsView.value(a, id, 1));
+        a.shelf.edit().putString("type." + id, "Cómic").commit();
+      }
+      assertTrue(a.error(new UiException("No se pudo crear %1$s", "Todos")).contains("Todos"));
+      screenshot("locale-" + I18n.TAGS[n]);
+      if (n == 3 || n == 5) {
+        main(
+            () ->
+                a.setRequestedOrientation(
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+        waitFor(
+            () ->
+                a.getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+        assertEquals(expected[n], a.t("Biblioteca"));
+        screenshot("locale-landscape-" + I18n.TAGS[n]);
+        main(
+            () ->
+                a.setRequestedOrientation(
+                    android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+        waitFor(
+            () ->
+                a.getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_PORTRAIT);
+      }
+      read(id, 1);
+      click(a.t("Herramientas"));
+      click(a.t("Rotular"));
+      click(a.t("Pincel"));
+      assertEquals("Pincel", a.reader.view.previewMode);
+      click(a.t("Listo"));
+      assertNull(a.reader.view.tool);
+      main(() -> a.reader.pe.menu());
+      click(a.t("Añadir nota"));
+      assertNotNull(a.reader.view.tool);
+      click(a.t("Listo"));
+      assertNull(a.reader.view.tool);
+      main(a::library);
+      // UI language is stored independently from the portable catalogue.
+      File backup = new File(a.getCacheDir(), "locale-backup.blibrary");
+      LibraryData.backup(a, backup);
+      String json =
+          new String(
+              java.nio.file.Files.readAllBytes(backup.toPath()),
+              java.nio.charset.StandardCharsets.UTF_8);
+      assertTrue(json.contains("Guardar 日本語 Русский"));
+      assertFalse(json.contains("\"ui\""));
+    }
+    // The selected locale survives another recreation (as it does on process restart).
+    Instrumentation.ActivityMonitor monitor =
+        instr.addMonitor(MainActivity.class.getName(), null, false);
+    try {
+      main(a::recreate);
+      a = (MainActivity) instr.waitForMonitorWithTimeout(monitor, 10000);
+      assertNotNull(a);
+      assertEquals("es-MX", I18n.language(a));
+      assertEquals("Biblioteca", a.t("Biblioteca"));
+    } finally {
+      instr.removeMonitor(monitor);
+    }
   }
 }

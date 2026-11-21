@@ -64,7 +64,7 @@ final class AppDialogs extends AlertDialog.Builder {
         new PopupWindow(
             card, a.getResources().getDisplayMetrics().widthPixels - a.dp(32), -2, false);
     Button close = a.button("×", popup::dismiss);
-    close.setContentDescription("Cerrar aviso");
+    close.setContentDescription(a.t("Cerrar aviso"));
     card.addView(close, new LinearLayout.LayoutParams(a.dp(48), a.dp(48)));
     popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
     popup.setOutsideTouchable(true);

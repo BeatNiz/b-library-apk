@@ -29,18 +29,18 @@ final class DocumentMoves {
       } else {
         Uri unfinished = Uri.parse(record.getString("target"));
         if (exists(unfinished) && !DocumentsContract.deleteDocument(resolver, unfinished))
-          throw new IOException("No se pudo retirar la copia incompleta.");
+          throw new UiException("No se pudo retirar la copia incompleta.");
         if (!preferences.edit().remove("move." + id).commit())
-          throw new IOException("No se pudo reiniciar el movimiento.");
+          throw new UiException("No se pudo reiniciar el movimiento.");
       }
     }
     String source = preferences.getString("uri." + id, "");
-    if (source.isEmpty()) throw new IOException("Localiza primero el original de " + name);
+    if (source.isEmpty()) throw new UiException("Localiza primero el original de %1$s", name);
     Uri original = Uri.parse(source);
     if (contains(parent, original)) return;
     Uri target = DocumentsContract.createDocument(resolver, parent, mime, name);
-    if (target == null) throw new IOException("No se pudo crear " + name);
-    if (same(original, target)) throw new IOException("El proveedor devolvió el archivo original.");
+    if (target == null) throw new UiException("No se pudo crear %1$s", name);
+    if (same(original, target)) throw new UiException("El proveedor devolvió el archivo original.");
     JSONObject record =
         new JSONObject()
             .put("source", original.toString())
@@ -48,7 +48,7 @@ final class DocumentMoves {
             .put("parent", parent.toString());
     if (!preferences.edit().putString("move." + id, record.toString()).commit()) {
       DocumentsContract.deleteDocument(resolver, target);
-      throw new IOException("No se pudo registrar el movimiento.");
+      throw new UiException("No se pudo registrar el movimiento.");
     }
     byte[] digest;
     try {
@@ -59,7 +59,7 @@ final class DocumentMoves {
       }
       digest = sha.digest();
       if (!Arrays.equals(digest, hash(target)))
-        throw new IOException("La copia no coincide con el original.");
+        throw new UiException("La copia no coincide con el original.");
     } catch (Exception error) {
       try {
         if (DocumentsContract.deleteDocument(resolver, target))
@@ -71,7 +71,7 @@ final class DocumentMoves {
     }
     record.put("digest", android.util.Base64.encodeToString(digest, android.util.Base64.NO_WRAP));
     if (!preferences.edit().putString("move." + id, record.toString()).commit()) {
-      throw new IOException(
+      throw new UiException(
           "Copia verificada. No se pudo registrar el movimiento. El original se conserva.");
     }
     finish(id, record);
@@ -83,16 +83,16 @@ final class DocumentMoves {
     byte[] expected =
         android.util.Base64.decode(record.getString("digest"), android.util.Base64.NO_WRAP);
     if (!Arrays.equals(expected, hash(target)))
-      throw new IOException("El destino ha cambiado. Se conserva el original.");
+      throw new UiException("El destino ha cambiado. Se conserva el original.");
     if (exists(original)) {
       if (!Arrays.equals(expected, hash(original)))
-        throw new IOException("El original ha cambiado. Localiza la versión que deseas conservar.");
+        throw new UiException("El original ha cambiado. Localiza la versión que deseas conservar.");
       if (!DocumentsContract.deleteDocument(resolver, original))
-        throw new IOException(
+        throw new UiException(
             "Copia verificada. El proveedor conservó el original. Puedes reintentar.");
     }
     if (!preferences.edit().putString("uri." + id, target.toString()).remove("move." + id).commit())
-      throw new IOException("El destino está verificado. Reintenta para completar su registro.");
+      throw new UiException("El destino está verificado. Reintenta para completar su registro.");
   }
 
   private boolean contains(Uri parent, Uri original) throws IOException {
@@ -110,7 +110,7 @@ final class DocumentMoves {
             null,
             null,
             null)) {
-      if (cursor == null) throw new IOException("No se pudo consultar el destino.");
+      if (cursor == null) throw new UiException("No se pudo consultar el destino.");
       while (cursor.moveToNext())
         if (DocumentsContract.getDocumentId(original).equals(cursor.getString(0))) return true;
     }
@@ -138,13 +138,13 @@ final class DocumentMoves {
 
   private InputStream input(Uri uri) throws IOException {
     InputStream stream = resolver.openInputStream(uri);
-    if (stream == null) throw new IOException("Documento inaccesible.");
+    if (stream == null) throw new UiException("Documento inaccesible.");
     return stream;
   }
 
   private OutputStream output(Uri uri) throws IOException {
     OutputStream stream = resolver.openOutputStream(uri, "wt");
-    if (stream == null) throw new IOException("Destino inaccesible.");
+    if (stream == null) throw new UiException("Destino inaccesible.");
     return stream;
   }
 

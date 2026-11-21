@@ -4,3 +4,9 @@
 /local.properties
 *.iml
 /work/
+
+# Signing material stays outside this repository.
+*.keystore
+*.jks
+*.p12
+*.pass

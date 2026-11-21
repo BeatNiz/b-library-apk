@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_0000" formatted="false">"    Статус: "</string>
+    <string name="msg_0001" formatted="false">"    Дата завершения: "</string>
+    <string name="msg_0002" formatted="false">"    Страница: "</string>
+    <string name="msg_0003" formatted="false">"  ·  Выйти"</string>
+    <string name="msg_0004" formatted="false">" · Стр. "</string>
+    <string name="msg_0005" formatted="false">"%1$s\n%2$s · Стр. %3$d"</string>
+    <string name="msg_0006" formatted="false">", выбрано"</string>
+    <string name="msg_0007" formatted="false">"Откройте мастерскую для оригинала."</string>
+    <string name="msg_0008" formatted="false">"Открытие…"</string>
+    <string name="msg_0009" formatted="false">"Открыть"</string>
+    <string name="msg_0010" formatted="false">"Открыть проект .bht"</string>
+    <string name="msg_0011" formatted="false">"ОК"</string>
+    <string name="msg_0012" formatted="false">"Объединить в папку"</string>
+    <string name="msg_0013" formatted="false">"По ширине"</string>
+    <string name="msg_0014" formatted="false">"По ширине "</string>
+    <string name="msg_0015" formatted="false">"Настройки"</string>
+    <string name="msg_0016" formatted="false">"Настройки мастерской"</string>
+    <string name="msg_0017" formatted="false">"Увеличить"</string>
+    <string name="msg_0018" formatted="false">"Аннотации"</string>
+    <string name="msg_0019" formatted="false">"Назад"</string>
+    <string name="msg_0020" formatted="false">"Оформление"</string>
+    <string name="msg_0021" formatted="false">"Применить"</string>
+    <string name="msg_0022" formatted="false">"Применить текущие шрифт и размер"</string>
+    <string name="msg_0023" formatted="false">"Применить текущий цвет"</string>
+    <string name="msg_0024" formatted="false">"Файл метаданных слишком велик."</string>
+    <string name="msg_0025" formatted="false">"Файл сохранён."</string>
+    <string name="msg_0026" formatted="false">"Нет доступа к файлу."</string>
+    <string name="msg_0027" formatted="false">"Обработано файлов: %1$d"</string>
+    <string name="msg_0028" formatted="false">"Проведите по фрагменту текста"</string>
+    <string name="msg_0029" formatted="false">"Проведите по странице"</string>
+    <string name="msg_0030" formatted="false">"Автор / сценарист"</string>
+    <string name="msg_0031" formatted="false">"Помощь"</string>
+    <string name="msg_0032" formatted="false">"Добавьте PDF в библиотеку, чтобы редактировать его."</string>
+    <string name="msg_0033" formatted="false">"Добавьте PDF, CBZ или CBR. Страница сохранится, и вы сможете продолжить в любой момент."</string>
+    <string name="msg_0034" formatted="false">"Добавьте документ в библиотеку для леттеринга."</string>
+    <string name="msg_0035" formatted="false">"Добавьте один или несколько файлов PDF, CBZ или CBR через системный выбор файлов Android."</string>
+    <string name="msg_0036" formatted="false">"Добавить"</string>
+    <string name="msg_0037" formatted="false">"В избранное"</string>
+    <string name="msg_0038" formatted="false">"Добавить папку"</string>
+    <string name="msg_0039" formatted="false">"Добавить шрифт…"</string>
+    <string name="msg_0040" formatted="false">"Добавить изображения"</string>
+    <string name="msg_0041" formatted="false">"Добавить ещё"</string>
+    <string name="msg_0042" formatted="false">"Добавить заметку"</string>
+    <string name="msg_0043" formatted="false">"Вниз"</string>
+    <string name="msg_0044" formatted="false">"Библиотека"</string>
+    <string name="msg_0045" formatted="false">"Очистить поиск"</string>
+    <string name="msg_0046" formatted="false">"Удалить оригинал с устройства…"</string>
+    <string name="msg_0047" formatted="false">"Удалить оригиналы"</string>
+    <string name="msg_0048" formatted="false">"Поиск в PDF"</string>
+    <string name="msg_0049" formatted="false">"Поиск в коллекции"</string>
+    <string name="msg_0050" formatted="false">"Поиск по названию"</string>
+    <string name="msg_0051" formatted="false">"Найти текст"</string>
+    <string name="msg_0052" formatted="false">"Поля списка"</string>
+    <string name="msg_0053" formatted="false">"Отмена"</string>
+    <string name="msg_0054" formatted="false">"Неизвестный слой."</string>
+    <string name="msg_0055" formatted="false">"Слои"</string>
+    <string name="msg_0056" formatted="false">"Слои и изменения"</string>
+    <string name="msg_0057" formatted="false">"Папка"</string>
+    <string name="msg_0058" formatted="false">"Папка назначения"</string>
+    <string name="msg_0059" formatted="false">"Нет доступа к папке."</string>
+    <string name="msg_0060" formatted="false">"Папка прочитана · %1$s"</string>
+    <string name="msg_0061" formatted="false">"Виртуальная папка"</string>
+    <string name="msg_0062" formatted="false">"Папки"</string>
+    <string name="msg_0063" formatted="false">"Собрать в одном месте: %1$s"</string>
+    <string name="msg_0064" formatted="false">"Собрать файлы в одном месте…"</string>
+    <string name="msg_0065" formatted="false">"Закрыть"</string>
+    <string name="msg_0066" formatted="false">"Закрыть уведомление"</string>
+    <string name="msg_0067" formatted="false">"Коллекция.blibrary"</string>
+    <string name="msg_0068" formatted="false">"Коллекция.txt"</string>
+    <string name="msg_0069" formatted="false">"Цвет в HEX"</string>
+    <string name="msg_0070" formatted="false">"Недопустимый цвет."</string>
+    <string name="msg_0071" formatted="false">"Видимые столбцы"</string>
+    <string name="msg_0072" formatted="false">"Столбцы…"</string>
+    <string name="msg_0073" formatted="false">"Сочетайте фильтры по папке, формату, избранному и статусу чтения."</string>
+    <string name="msg_0074" formatted="false">"Объединить с моей коллекцией"</string>
+    <string name="msg_0075" formatted="false">"Подтверждение"</string>
+    <string name="msg_0076" formatted="false">"Продолжить"</string>
+    <string name="msg_0077" formatted="false">"Продолжить чтение"</string>
+    <string name="msg_0078" formatted="false">"Продолжить чтение\n%1$s · Стр. %2$d"</string>
+    <string name="msg_0079" formatted="false">"Пароль для %1$s"</string>
+    <string name="msg_0080" formatted="false">"Конвертер изображений"</string>
+    <string name="msg_0081" formatted="false">"Недопустимые координаты."</string>
+    <string name="msg_0082" formatted="false">"Несовместимая копия .blibrary."</string>
+    <string name="msg_0083" formatted="false">"Копия проверена. Провайдер сохранил оригинал. Можно повторить попытку."</string>
+    <string name="msg_0084" formatted="false">"Копия проверена. Не удалось записать перемещение. Оригинал сохранён."</string>
+    <string name="msg_0085" formatted="false">"Копия привязана к карточке."</string>
+    <string name="msg_0086" formatted="false">"Копировать текст страницы"</string>
+    <string name="msg_0087" formatted="false">"Создать файл"</string>
+    <string name="msg_0088" formatted="false">"Создать папку…"</string>
+    <string name="msg_0089" formatted="false">"Закрасить область"</string>
+    <string name="msg_0090" formatted="false">"Комикс"</string>
+    <string name="msg_0091" formatted="false">"Отключить инструмент"</string>
+    <string name="msg_0092" formatted="false">"Удалить черновик"</string>
+    <string name="msg_0093" formatted="false">"Отменить"</string>
+    <string name="msg_0094" formatted="false">"Отменить леттеринг"</string>
+    <string name="msg_0095" formatted="false">"Листайте свайпами, меняйте масштаб щипком и перемещайте страницу перетаскиванием. Коснитесь страницы, чтобы выйти из полноэкранного режима."</string>
+    <string name="msg_0096" formatted="false">"Снять отметку"</string>
+    <string name="msg_0097" formatted="false">"Нет доступа к месту назначения."</string>
+    <string name="msg_0098" formatted="false">"Подробности"</string>
+    <string name="msg_0099" formatted="false">"Недопустимые размеры."</string>
+    <string name="msg_0100" formatted="false">"Разворот "</string>
+    <string name="msg_0101" formatted="false">"Нет доступа к документу."</string>
+    <string name="msg_0102" formatted="false">"Обработано документов: %1$d."</string>
+    <string name="msg_0103" formatted="false">"Издание"</string>
+    <string name="msg_0104" formatted="false">"Редакция.pdf"</string>
+    <string name="msg_0105" formatted="false">"Изменить или удалить"</string>
+    <string name="msg_0106" formatted="false">"Изменить или удалить слой"</string>
+    <string name="msg_0107" formatted="false">"Изменить текст"</string>
+    <string name="msg_0108" formatted="false">"Редактировать PDF"</string>
+    <string name="msg_0109" formatted="false">"Редактор PDF"</string>
+    <string name="msg_0110" formatted="false">"Редактор PDF · Стр. %1$d"</string>
+    <string name="msg_0111" formatted="false">"Издательство"</string>
+    <string name="msg_0112" formatted="false">"Комикс зашифрован."</string>
+    <string name="msg_0113" formatted="false">"Комикс превышает лимит импорта."</string>
+    <string name="msg_0114" formatted="false">"Место назначения проверено. Повторите попытку, чтобы завершить запись."</string>
+    <string name="msg_0115" formatted="false">"Файл назначения изменился. Оригинал сохранён."</string>
+    <string name="msg_0116" formatted="false">"В документе должна остаться хотя бы одна страница."</string>
+    <string name="msg_0117" formatted="false">"В документе нет поддерживаемых страниц."</string>
+    <string name="msg_0118" formatted="false">"В указанном диапазоне нет страниц документа."</string>
+    <string name="msg_0119" formatted="false">"Оригинал изменился. Укажите версию, которую хотите сохранить."</string>
+    <string name="msg_0120" formatted="false">"Провайдер вернул исходный файл."</string>
+    <string name="msg_0121" formatted="false">"Проект не соответствует страницам книги."</string>
+    <string name="msg_0122" formatted="false">"Выбрать поля"</string>
+    <string name="msg_0123" formatted="false">"Выбрать метку"</string>
+    <string name="msg_0124" formatted="false">"Выбрать первый документ"</string>
+    <string name="msg_0125" formatted="false">"Выбрать цвет"</string>
+    <string name="msg_0126" formatted="false">"Выберите документ"</string>
+    <string name="msg_0127" formatted="false">"Удалить пустую папку"</string>
+    <string name="msg_0128" formatted="false">"Удалить страницу"</string>
+    <string name="msg_0129" formatted="false">"Читаю"</string>
+    <string name="msg_0130" formatted="false">"Понятно"</string>
+    <string name="msg_0131" formatted="false">"Сцена · Страница %1$d"</string>
+    <string name="msg_0132" formatted="false">"Сцены"</string>
+    <string name="msg_0133" formatted="false">"Сцены и метки"</string>
+    <string name="msg_0134" formatted="false">"Дождитесь открытия страницы."</string>
+    <string name="msg_0135" formatted="false">"Статус"</string>
+    <string name="msg_0136" formatted="false">"Статус чтения"</string>
+    <string name="msg_0137" formatted="false">"В этом PDF нет оглавления."</string>
+    <string name="msg_0138" formatted="false">"Метки"</string>
+    <string name="msg_0139" formatted="false">"Метки через запятую"</string>
+    <string name="msg_0140" formatted="false">"Экспорт"</string>
+    <string name="msg_0141" formatted="false">"Экспорт файлов этой папки"</string>
+    <string name="msg_0142" formatted="false">"Экспорт копий"</string>
+    <string name="msg_0143" formatted="false">"Экспорт комикса CBZ"</string>
+    <string name="msg_0144" formatted="false">"Экспорт списка"</string>
+    <string name="msg_0145" formatted="false">"Избранное"</string>
+    <string name="msg_0146" formatted="false">"Избранное включает все подпапки и книги"</string>
+    <string name="msg_0147" formatted="false">"Дата завершения"</string>
+    <string name="msg_0148" formatted="false">"Дата публикации"</string>
+    <string name="msg_0149" formatted="false">"Карточка книги"</string>
+    <string name="msg_0150" formatted="false">"Полная карточка"</string>
+    <string name="msg_0151" formatted="false">"Карточка: %1$s"</string>
+    <string name="msg_0152" formatted="false">"Привязано карточек: %1$d из %2$d. Для оставшихся книг можно указать оригиналы."</string>
+    <string name="msg_0153" formatted="false">"Фильтр коллекции"</string>
+    <string name="msg_0154" formatted="false">"Фильтр и управление"</string>
+    <string name="msg_0155" formatted="false">"Фильтры"</string>
+    <string name="msg_0156" formatted="false">"Завершение отмены…"</string>
+    <string name="msg_0157" formatted="false">"Формат"</string>
+    <string name="msg_0158" formatted="false">"Неизвестный формат в резервной копии."</string>
+    <string name="msg_0159" formatted="false">"Шрифт"</string>
+    <string name="msg_0160" formatted="false">"Шрифт добавлен."</string>
+    <string name="msg_0161" formatted="false">"Недопустимый шрифт."</string>
+    <string name="msg_0162" formatted="false">"Шрифт и размер"</string>
+    <string name="msg_0163" formatted="false">"Управление"</string>
+    <string name="msg_0164" formatted="false">"Управление: %1$s"</string>
+    <string name="msg_0165" formatted="false">"Управление папками"</string>
+    <string name="msg_0166" formatted="false">"Управление историей"</string>
+    <string name="msg_0167" formatted="false">"Управление выбранным"</string>
+    <string name="msg_0168" formatted="false">"Повернуть на 90°"</string>
+    <string name="msg_0169" formatted="false">"Толщина кисти"</string>
+    <string name="msg_0170" formatted="false">"Толщина кисти (1–512 px)"</string>
+    <string name="msg_0171" formatted="false">"Сохранить"</string>
+    <string name="msg_0172" formatted="false">"Сохранить копию PDF"</string>
+    <string name="msg_0173" formatted="false">"Сохранить проект .bht"</string>
+    <string name="msg_0174" formatted="false">"HT · Мастерская леттеринга"</string>
+    <string name="msg_0175" formatted="false">"Инструменты"</string>
+    <string name="msg_0176" formatted="false">"Инструменты документа"</string>
+    <string name="msg_0177" formatted="false">"История"</string>
+    <string name="msg_0178" formatted="false">"ISBN"</string>
+    <string name="msg_0179" formatted="false">"Язык"</string>
+    <string name="msg_0180" formatted="false">"Язык приложения"</string>
+    <string name="msg_0181" formatted="false">"Иллюстрации"</string>
+    <string name="msg_0182" formatted="false">"Изображение слишком большое."</string>
+    <string name="msg_0183" formatted="false">"Неподдерживаемое изображение."</string>
+    <string name="msg_0184" formatted="false">"Неподдерживаемое изображение: %1$s"</string>
+    <string name="msg_0185" formatted="false">"Импорт папки"</string>
+    <string name="msg_0186" formatted="false">"Импорт и резервные копии"</string>
+    <string name="msg_0187" formatted="false">"Печать"</string>
+    <string name="msg_0188" formatted="false">"Изображения из папки"</string>
+    <string name="msg_0189" formatted="false">"Изображения."</string>
+    <string name="msg_0190" formatted="false">"Включить подпапки"</string>
+    <string name="msg_0191" formatted="false">"Включить подпапки и книги"</string>
+    <string name="msg_0192" formatted="false">"Введите толщину от 1 до 512."</string>
+    <string name="msg_0193" formatted="false">"Введите процент от 25 до 1200."</string>
+    <string name="msg_0194" formatted="false">"Перейти к странице"</string>
+    <string name="msg_0195" formatted="false">"Перейти к странице (1–%1$d)"</string>
+    <string name="msg_0196" formatted="false">"Сведения об авторстве B-Library изменены."</string>
+    <string name="msg_0197" formatted="false">"Папка содержит подпапки."</string>
+    <string name="msg_0198" formatted="false">"Папка содержит книги."</string>
+    <string name="msg_0199" formatted="false">"Копия не совпадает с оригиналом."</string>
+    <string name="msg_0200" formatted="false">"В выделенной области нет текста."</string>
+    <string name="msg_0201" formatted="false">"Читать"</string>
+    <string name="msg_0202" formatted="false">"Статус чтения включает все подпапки и книги"</string>
+    <string name="msg_0203" formatted="false">"Книга"</string>
+    <string name="msg_0204" formatted="false">"Список"</string>
+    <string name="msg_0205" formatted="false">"Готово"</string>
+    <string name="msg_0206" formatted="false">"Сначала укажите оригинал %1$s"</string>
+    <string name="msg_0207" formatted="false">"Указать файл…"</string>
+    <string name="msg_0208" formatted="false">"Манга"</string>
+    <string name="msg_0209" formatted="false">"Манга "</string>
+    <string name="msg_0210" formatted="false">"Отметить"</string>
+    <string name="msg_0211" formatted="false">"Отметить сцену"</string>
+    <string name="msg_0212" formatted="false">"Добавить или убрать из избранного"</string>
+    <string name="msg_0213" formatted="false">"Отметить страницу"</string>
+    <string name="msg_0214" formatted="false">"Отметки папок"</string>
+    <string name="msg_0215" formatted="false">"Моя коллекция"</string>
+    <string name="msg_0216" formatted="false">"Миниатюры"</string>
+    <string name="msg_0217" formatted="false">"Показать всю коллекцию"</string>
+    <string name="msg_0218" formatted="false">"Показать всё"</string>
+    <string name="msg_0219" formatted="false">"Переместить к странице"</string>
+    <string name="msg_0220" formatted="false">"Переместить оригиналы"</string>
+    <string name="msg_0221" formatted="false">"Переместить связанные оригиналы"</string>
+    <string name="msg_0222" formatted="false">"Переместить страницу"</string>
+    <string name="msg_0223" formatted="false">"Ещё"</string>
+    <string name="msg_0224" formatted="false">"Книги не найдены"</string>
+    <string name="msg_0225" formatted="false">"Нет доступных изменений."</string>
+    <string name="msg_0226" formatted="false">"Нечего отменять."</string>
+    <string name="msg_0227" formatted="false">"Нечего повторять."</string>
+    <string name="msg_0228" formatted="false">"В этом представлении нет книг."</string>
+    <string name="msg_0229" formatted="false">"Не удалось открыть: %1$s"</string>
+    <string name="msg_0230" formatted="false">"Не удалось удалить"</string>
+    <string name="msg_0231" formatted="false">"Не удалось проверить место назначения."</string>
+    <string name="msg_0232" formatted="false">"Не удалось создать %1$s"</string>
+    <string name="msg_0233" formatted="false">"Не удалось создать папку."</string>
+    <string name="msg_0234" formatted="false">"Не удалось удалить черновик."</string>
+    <string name="msg_0235" formatted="false">"Не удалось сохранить черновик."</string>
+    <string name="msg_0236" formatted="false">"Не удалось сохранить копию."</string>
+    <string name="msg_0237" formatted="false">"Не удалось сохранить шрифт."</string>
+    <string name="msg_0238" formatted="false">"Не удалось сохранить страницу."</string>
+    <string name="msg_0239" formatted="false">"Не удалось записать перемещение."</string>
+    <string name="msg_0240" formatted="false">"Не удалось повторить перемещение."</string>
+    <string name="msg_0241" formatted="false">"Не удалось удалить неполную копию."</string>
+    <string name="msg_0242" formatted="false">"Не удалось удалить копию."</string>
+    <string name="msg_0243" formatted="false">"Название сцены"</string>
+    <string name="msg_0244" formatted="false">"Названия"</string>
+    <string name="msg_0245" formatted="false">"Заметка"</string>
+    <string name="msg_0246" formatted="false">"Заметки"</string>
+    <string name="msg_0247" formatted="false">"Новый полный путь"</string>
+    <string name="msg_0248" formatted="false">"Номер страницы вне диапазона."</string>
+    <string name="msg_0249" formatted="false">"Пропустить"</string>
+    <string name="msg_0250" formatted="false">"Параметры"</string>
+    <string name="msg_0251" formatted="false">"В параметрах доступны режим манги, развороты, миниатюры, сцены, леттеринг и редактор PDF."</string>
+    <string name="msg_0252" formatted="false">"Операция отменена. Выполненные шаги сохранены."</string>
+    <string name="msg_0253" formatted="false">"Операция не завершена"</string>
+    <string name="msg_0254" formatted="false">"Порядок страниц"</string>
+    <string name="msg_0255" formatted="false">"Порядок томов"</string>
+    <string name="msg_0256" formatted="false">"Упорядочить книги"</string>
+    <string name="msg_0257" formatted="false">"Другое"</string>
+    <string name="msg_0258" formatted="false">"На весь экран"</string>
+    <string name="msg_0259" formatted="false">"Профиль BeatNiz"</string>
+    <string name="msg_0260" formatted="false">"Кисть"</string>
+    <string name="msg_0261" formatted="false">"Недопустимая кисть."</string>
+    <string name="msg_0262" formatted="false">"Кисть · %1$d px"</string>
+    <string name="msg_0263" formatted="false">"Процент…"</string>
+    <string name="msg_0264" formatted="false">"Крупные обложки"</string>
+    <string name="msg_0265" formatted="false">"Средние обложки"</string>
+    <string name="msg_0266" formatted="false">"Мелкие обложки"</string>
+    <string name="msg_0267" formatted="false">"Призма · Pink Floyd"</string>
+    <string name="msg_0268" formatted="false">"Обработка…"</string>
+    <string name="msg_0269" formatted="false">"Проект и экспорт"</string>
+    <string name="msg_0270" formatted="false">"Проект.bht"</string>
+    <string name="msg_0271" formatted="false">"Измените запрос или сбросьте фильтры, чтобы увидеть коллекцию."</string>
+    <string name="msg_0272" formatted="false">"Можно листать страницы свайпами."</string>
+    <string name="msg_0273" formatted="false">"Страница"</string>
+    <string name="msg_0274" formatted="false">"Страница %1$d"</string>
+    <string name="msg_0275" formatted="false">"Текущая страница. Нажмите, чтобы перейти к другой."</string>
+    <string name="msg_0276" formatted="false">"Страница целиком"</string>
+    <string name="msg_0277" formatted="false">"Страница продолжения"</string>
+    <string name="msg_0278" formatted="false">"Страница вне диапазона."</string>
+    <string name="msg_0279" formatted="false">"Недопустимая страница"</string>
+    <string name="msg_0280" formatted="false">"Недопустимая страница."</string>
+    <string name="msg_0281" formatted="false">"Удалить"</string>
+    <string name="msg_0282" formatted="false">"Убрать из избранного"</string>
+    <string name="msg_0283" formatted="false">"Сбросить фильтры"</string>
+    <string name="msg_0284" formatted="false">"Уменьшить"</string>
+    <string name="msg_0285" formatted="false">"Заменить каталог"</string>
+    <string name="msg_0286" formatted="false">"Вернитесь в коллекцию. Страница и настройки сохранятся."</string>
+    <string name="msg_0287" formatted="false">"Повторить"</string>
+    <string name="msg_0288" formatted="false">"Повторить леттеринг"</string>
+    <string name="msg_0289" formatted="false">"Прежде чем создавать или восстанавливать копию, повторите незавершённое перемещение или укажите оригинал."</string>
+    <string name="msg_0290" formatted="false">"Переименовать или переместить папку"</string>
+    <string name="msg_0291" formatted="false">"Выделить"</string>
+    <string name="msg_0292" formatted="false">"Выделить область"</string>
+    <string name="msg_0293" formatted="false">"Создать резервную копию"</string>
+    <string name="msg_0294" formatted="false">"Восстановить коллекцию"</string>
+    <string name="msg_0295" formatted="false">"Восстановить копию"</string>
+    <string name="msg_0296" formatted="false">"Удалить внутренние копии"</string>
+    <string name="msg_0297" formatted="false">"Убрать из моей коллекции"</string>
+    <string name="msg_0298" formatted="false">"Просмотреть страницы (%1$d)"</string>
+    <string name="msg_0299" formatted="false">"Леттеринг.cbz"</string>
+    <string name="msg_0300" formatted="false">"Леттеринг"</string>
+    <string name="msg_0301" formatted="false">"Леттеринг документа"</string>
+    <string name="msg_0302" formatted="false">"Путь виртуальной папки"</string>
+    <string name="msg_0303" formatted="false">"Выберите хотя бы одно изображение."</string>
+    <string name="msg_0304" formatted="false">"Выберите PDF, CBZ или CBR."</string>
+    <string name="msg_0305" formatted="false">"Выберите документ того же формата."</string>
+    <string name="msg_0306" formatted="false">"Выберите шрифт TTF или OTF."</string>
+    <string name="msg_0307" formatted="false">"Выбрать"</string>
+    <string name="msg_0308" formatted="false">"Выбрать сцены"</string>
+    <string name="msg_0309" formatted="false">"Выделить текст"</string>
+    <string name="msg_0310" formatted="false">"Выбрать всё"</string>
+    <string name="msg_0311" formatted="false">"Выбрать книги"</string>
+    <string name="msg_0312" formatted="false">"Выбрать несколько"</string>
+    <string name="msg_0313" formatted="false">"Множественный выбор позволяет отмечать, группировать, перемещать и удалять книги. Инструменты находятся в «Мастерских», резервные копии и настройки — в «Ещё»."</string>
+    <string name="msg_0314" formatted="false">"Серия"</string>
+    <string name="msg_0315" formatted="false">"Далее"</string>
+    <string name="msg_0316" formatted="false">"Следующий том"</string>
+    <string name="msg_0317" formatted="false">"Далее ›"</string>
+    <string name="msg_0318" formatted="false">"На этой странице нет аннотаций."</string>
+    <string name="msg_0319" formatted="false">"Совпадений нет."</string>
+    <string name="msg_0320" formatted="false">"Не начато"</string>
+    <string name="msg_0321" formatted="false">"Оригинал не привязан"</string>
+    <string name="msg_0322" formatted="false">"Не указано"</string>
+    <string name="msg_0323" formatted="false">"Только эта папка"</string>
+    <string name="msg_0324" formatted="false">"Вверх"</string>
+    <string name="msg_0325" formatted="false">"Мастерская леттеринга"</string>
+    <string name="msg_0326" formatted="false">"Мастерская работает с отдельными страницами. Откройте её снова для редактирования."</string>
+    <string name="msg_0327" formatted="false">"Мастерские"</string>
+    <string name="msg_0328" formatted="false">"Недопустимый размер."</string>
+    <string name="msg_0329" formatted="false">"Максимальный размер (1–512)"</string>
+    <string name="msg_0330" formatted="false">"Прочитано"</string>
+    <string name="msg_0331" formatted="false">"Текст"</string>
+    <string name="msg_0332" formatted="false">"Текст скопирован."</string>
+    <string name="msg_0333" formatted="false">"Текст заметки"</string>
+    <string name="msg_0334" formatted="false">"Текст леттеринга"</string>
+    <string name="msg_0335" formatted="false">"Тип произведения"</string>
+    <string name="msg_0336" formatted="false">"Тип произведения: комикс, манга, книга или другое."</string>
+    <string name="msg_0337" formatted="false">"Коснитесь цвета на странице"</string>
+    <string name="msg_0338" formatted="false">"Коснитесь места для заметки"</string>
+    <string name="msg_0339" formatted="false">"Все"</string>
+    <string name="msg_0340" formatted="false">"Все метки"</string>
+    <string name="msg_0341" formatted="false">"Слоёв пока нет."</string>
+    <string name="msg_0342" formatted="false">"Истории чтения пока нет."</string>
+    <string name="msg_0343" formatted="false">"Все"</string>
+    <string name="msg_0344" formatted="false">"Пипетка"</string>
+    <string name="msg_0345" formatted="false">"Том"</string>
+    <string name="msg_0346" formatted="false">"Считать серией "</string>
+    <string name="msg_0347" formatted="false">"Пустой штрих."</string>
+    <string name="msg_0348" formatted="false">"Ваша следующая книга — здесь"</string>
+    <string name="msg_0349" formatted="false">"Обучение"</string>
+    <string name="msg_0350" formatted="false">"Обучение чтению"</string>
+    <string name="msg_0351" formatted="false">"Обучение · "</string>
+    <string name="msg_0352" formatted="false">"Название"</string>
+    <string name="msg_0353" formatted="false">"Книг: %1$d"</string>
+    <string name="msg_0354" formatted="false">"Расположение"</string>
+    <string name="msg_0355" formatted="false">"Введите дату в формате ГГГГ, ГГГГ-ММ или ГГГГ-ММ-ДД."</string>
+    <string name="msg_0356" formatted="false">"Просмотреть черновик"</string>
+    <string name="msg_0357" formatted="false">"Просмотреть книги"</string>
+    <string name="msg_0358" formatted="false">"Вид"</string>
+    <string name="msg_0359" formatted="false">"Вид библиотеки"</string>
+    <string name="msg_0360" formatted="false">"Вид или статус"</string>
+    <string name="msg_0361" formatted="false">"Предпросмотр"</string>
+    <string name="msg_0362" formatted="false">"Предпросмотр списка"</string>
+    <string name="msg_0363" formatted="false">"Вернуться к оригиналу"</string>
+    <string name="msg_0364" formatted="false">"Такая папка уже существует."</string>
+    <string name="msg_0365" formatted="false">"Масштаб"</string>
+    <string name="msg_0366" formatted="false">"Масштаб (25–1200 %)"</string>
+    <string name="msg_0367" formatted="false">"Масштаб и подгонка"</string>
+    <string name="msg_0368" formatted="false">"Масштаб · %1$d%%"</string>
+    <string name="msg_0369" formatted="false">"всю коллекцию"</string>
+    <string name="msg_0370" formatted="false">"Применить проект из %1$s к открытой книге?"</string>
+    <string name="msg_0371" formatted="false">"Удалить оригиналы этих книг (%1$d)? Провайдер может удалить их безвозвратно. Внутренние копии сохранятся.\n\n"</string>
+    <string name="msg_0372" formatted="false">"Объединить карточки и настройки из резервной копии?"</string>
+    <string name="msg_0373" formatted="false">"Удалить изменения этого PDF?"</string>
+    <string name="msg_0374" formatted="false">"Удалить пустую виртуальную папку %1$s?"</string>
+    <string name="msg_0375" formatted="false">"Экспортировать копии (%1$d) в эту папку?\n\n"</string>
+    <string name="msg_0376" formatted="false">"Указать документ для %1$s?"</string>
+    <string name="msg_0377" formatted="false">"Переместить оригиналы (%1$d)? Каждый оригинал удаляется после проверки его копии.\n\n"</string>
+    <string name="msg_0378" formatted="false">"Удалить сцены (%1$d)?"</string>
+    <string name="msg_0379" formatted="false">"Удалить записи из истории (%1$d)? Позиции чтения сохранятся."</string>
+    <string name="msg_0380" formatted="false">"Удалить эту аннотацию из черновика?"</string>
+    <string name="msg_0381" formatted="false">"Заменить видимые карточки и папки данными из копии? Внутренние документы сохранятся."</string>
+    <string name="msg_0382" formatted="false">"Удалить внутренние копии (%1$d) из этой коллекции?\n\n"</string>
+    <string name="msg_0383" formatted="false">"Удалить эту страницу из черновика?"</string>
+    <string name="msg_0384" formatted="false">"Удалить внутреннюю копию из коллекции? Файл, выбранный при импорте, сохранится."</string>
+    <string name="msg_0385" formatted="false">"Недопустимая область."</string>
+    <string name="msg_0386" formatted="false">"Оглавление"</string>
+    <string name="msg_0387" formatted="false">"‹ Библиотека"</string>
+    <string name="msg_0388" formatted="false">"Библиотека показывает обложки и таблицу сведений. Управление папками позволяет упорядочить серию и отметить все её подпапки и книги."</string>
+    <string name="msg_0389" formatted="false">"Сохраняйте сцены с названиями и метками. Их можно искать, редактировать и обрабатывать группами."</string>
+</resources>

@@ -11,10 +11,16 @@ import java.util.*;
 
 /** Owns an immutable snapshot until Android finishes the print session. */
 final class PdfPrintAdapter extends PrintDocumentAdapter {
+  private final android.content.Context context;
   private final File snapshot;
   private final int count;
 
   PdfPrintAdapter(File snapshot, int count) {
+    this(null, snapshot, count);
+  }
+
+  PdfPrintAdapter(android.content.Context context, File snapshot, int count) {
+    this.context = context;
     this.snapshot = snapshot;
     this.count = count;
   }
@@ -57,7 +63,7 @@ final class PdfPrintAdapter extends PrintDocumentAdapter {
             callback.onWriteCancelled();
           } catch (Exception error) {
             if (cancellation.isCanceled()) callback.onWriteCancelled();
-            else callback.onWriteFailed(error.getLocalizedMessage());
+            else callback.onWriteFailed(UiException.message(context, error));
           }
         });
   }
@@ -95,7 +101,7 @@ final class PdfPrintAdapter extends PrintDocumentAdapter {
         }
         last = index;
       }
-      if (start < 0) throw new IOException("El intervalo no contiene páginas del documento.");
+      if (start < 0) throw new UiException("El intervalo no contiene páginas del documento.");
       written.add(new PageRange(start, last));
       cancellation.throwIfCanceled();
       output.save(stream);

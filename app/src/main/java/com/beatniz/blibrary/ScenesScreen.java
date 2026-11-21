@@ -46,7 +46,7 @@ final class ScenesScreen {
     try {
       JSONObject m = new JSONObject(a.shelf.getString(key, "{}"));
       return a.title(id)
-          + " · Pág. "
+          + a.t(" · Pág. ")
           + (page + 1)
           + "  "
           + m.optString("name")
@@ -62,7 +62,7 @@ final class ScenesScreen {
     String[] names = new String[keys.size()];
     for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
     new AppDialogs(a)
-        .setTitle("Escenas" + (tag.isEmpty() ? "" : " · " + tag))
+        .setTitle(a.t("Escenas") + (tag.isEmpty() ? "" : " · " + tag))
         .setItems(
             names,
             (d, n) -> {
@@ -70,27 +70,30 @@ final class ScenesScreen {
               int page = Integer.parseInt(key.substring(key.lastIndexOf('.') + 1));
               a.menu(
                   names[n],
-                  new String[] {"Leer", "Editar o quitar"},
+                  new String[] {a.t("Leer"), a.t("Editar o quitar")},
                   i -> {
                     if (i == 0) a.read(id, page);
                     else a.reader.mark(id, page);
                   });
             })
-        .setNeutralButton("Filtrar y gestionar", (d, w) -> options())
-        .setNegativeButton("Cerrar", null)
+        .setNeutralButton(a.t("Filtrar y gestionar"), (d, w) -> options())
+        .setNegativeButton(a.t("Cerrar"), null)
         .show();
   }
 
   void options() {
     a.menu(
-        "Escenas y etiquetas",
+        a.t("Escenas y etiquetas"),
         new String[] {
-          "Buscar por nombre", "Elegir etiqueta", "Quitar filtros", "Gestionar selección"
+          a.t("Buscar por nombre"),
+          a.t("Elegir etiqueta"),
+          a.t("Quitar filtros"),
+          a.t("Gestionar selección")
         },
         n -> {
           if (n == 0)
             a.ask(
-                "Nombre de escena",
+                a.t("Nombre de escena"),
                 query,
                 s -> {
                   query = s;
@@ -106,10 +109,10 @@ final class ScenesScreen {
                   } catch (JSONException ignored) {
                   }
             List<String> choices = new ArrayList<>();
-            choices.add("Todas las etiquetas");
+            choices.add(a.t("Todas las etiquetas"));
             choices.addAll(tags);
             a.menu(
-                "Etiquetas",
+                a.t("Etiquetas"),
                 choices.toArray(new String[0]),
                 i -> {
                   tag = i == 0 ? "" : choices.get(i);
@@ -132,17 +135,17 @@ final class ScenesScreen {
     for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
     AlertDialog dialog =
         new AppDialogs(a)
-            .setTitle("Seleccionar escenas")
+            .setTitle(a.t("Seleccionar escenas"))
             .setMultiChoiceItems(names, checked, (d, n, b) -> checked[n] = b)
-            .setNeutralButton("Todas", null)
+            .setNeutralButton(a.t("Todas"), null)
             .setPositiveButton(
-                "Quitar",
+                a.t("Quitar"),
                 (d, w) -> {
                   List<String> selected = new ArrayList<>();
                   for (int i = 0; i < keys.size(); i++) if (checked[i]) selected.add(keys.get(i));
                   if (selected.isEmpty()) return;
                   a.confirm(
-                      "¿Quitar " + selected.size() + " escenas?",
+                      a.t("¿Quitar %1$d escenas?", selected.size()),
                       () -> {
                         SharedPreferences.Editor e = a.shelf.edit();
                         for (String k : selected) e.remove(k);
@@ -150,7 +153,7 @@ final class ScenesScreen {
                         show();
                       });
                 })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(a.t("Cancelar"), null)
             .show();
     dialog
         .getButton(AlertDialog.BUTTON_NEUTRAL)

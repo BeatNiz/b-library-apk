@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_0000" formatted="false">"    状態: "</string>
+    <string name="msg_0001" formatted="false">"    読了日時: "</string>
+    <string name="msg_0002" formatted="false">"    ページ: "</string>
+    <string name="msg_0003" formatted="false">"  ·  終了"</string>
+    <string name="msg_0004" formatted="false">" · ページ "</string>
+    <string name="msg_0005" formatted="false">"%1$s\n%2$s · ページ %3$d"</string>
+    <string name="msg_0006" formatted="false">"、選択中"</string>
+    <string name="msg_0007" formatted="false">"元の文書で工房を開いてください。"</string>
+    <string name="msg_0008" formatted="false">"開いています…"</string>
+    <string name="msg_0009" formatted="false">"開く"</string>
+    <string name="msg_0010" formatted="false">".bht プロジェクトを開く"</string>
+    <string name="msg_0011" formatted="false">"OK"</string>
+    <string name="msg_0012" formatted="false">"フォルダにまとめる"</string>
+    <string name="msg_0013" formatted="false">"幅に合わせる"</string>
+    <string name="msg_0014" formatted="false">"幅に合わせる "</string>
+    <string name="msg_0015" formatted="false">"設定"</string>
+    <string name="msg_0016" formatted="false">"工房の設定"</string>
+    <string name="msg_0017" formatted="false">"拡大"</string>
+    <string name="msg_0018" formatted="false">"注釈"</string>
+    <string name="msg_0019" formatted="false">"前へ"</string>
+    <string name="msg_0020" formatted="false">"外観"</string>
+    <string name="msg_0021" formatted="false">"適用"</string>
+    <string name="msg_0022" formatted="false">"現在のフォントとサイズを適用"</string>
+    <string name="msg_0023" formatted="false">"現在の色を適用"</string>
+    <string name="msg_0024" formatted="false">"メタデータファイルが大きすぎます。"</string>
+    <string name="msg_0025" formatted="false">"ファイルを保存しました。"</string>
+    <string name="msg_0026" formatted="false">"ファイルにアクセスできません。"</string>
+    <string name="msg_0027" formatted="false">"処理したファイル: %1$d"</string>
+    <string name="msg_0028" formatted="false">"文章の上をドラッグ"</string>
+    <string name="msg_0029" formatted="false">"ページ上をドラッグ"</string>
+    <string name="msg_0030" formatted="false">"著者／脚本"</string>
+    <string name="msg_0031" formatted="false">"ヘルプ"</string>
+    <string name="msg_0032" formatted="false">"編集する PDF をライブラリに追加してください。"</string>
+    <string name="msg_0033" formatted="false">"PDF、CBZ、CBR を追加しましょう。読んでいたページを保存するので、いつでも続きから読めます。"</string>
+    <string name="msg_0034" formatted="false">"文字を入れる文書をライブラリに追加してください。"</string>
+    <string name="msg_0035" formatted="false">"Android のファイル選択画面から PDF、CBZ、CBR を一つ以上追加できます。"</string>
+    <string name="msg_0036" formatted="false">"追加"</string>
+    <string name="msg_0037" formatted="false">"お気に入りに追加"</string>
+    <string name="msg_0038" formatted="false">"フォルダを追加"</string>
+    <string name="msg_0039" formatted="false">"フォントを追加…"</string>
+    <string name="msg_0040" formatted="false">"画像を追加"</string>
+    <string name="msg_0041" formatted="false">"さらに追加"</string>
+    <string name="msg_0042" formatted="false">"メモを追加"</string>
+    <string name="msg_0043" formatted="false">"下へ移動"</string>
+    <string name="msg_0044" formatted="false">"ライブラリ"</string>
+    <string name="msg_0045" formatted="false">"検索をクリア"</string>
+    <string name="msg_0046" formatted="false">"端末から元ファイルを削除…"</string>
+    <string name="msg_0047" formatted="false">"元ファイルを削除"</string>
+    <string name="msg_0048" formatted="false">"PDF 内を検索"</string>
+    <string name="msg_0049" formatted="false">"コレクションを検索"</string>
+    <string name="msg_0050" formatted="false">"名前で検索"</string>
+    <string name="msg_0051" formatted="false">"テキストを検索"</string>
+    <string name="msg_0052" formatted="false">"一覧の項目"</string>
+    <string name="msg_0053" formatted="false">"キャンセル"</string>
+    <string name="msg_0054" formatted="false">"不明なレイヤーです。"</string>
+    <string name="msg_0055" formatted="false">"レイヤー"</string>
+    <string name="msg_0056" formatted="false">"レイヤーと変更"</string>
+    <string name="msg_0057" formatted="false">"フォルダ"</string>
+    <string name="msg_0058" formatted="false">"保存先フォルダ"</string>
+    <string name="msg_0059" formatted="false">"フォルダにアクセスできません。"</string>
+    <string name="msg_0060" formatted="false">"フォルダ読了 · %1$s"</string>
+    <string name="msg_0061" formatted="false">"仮想フォルダ"</string>
+    <string name="msg_0062" formatted="false">"フォルダ"</string>
+    <string name="msg_0063" formatted="false">"%1$s をまとめる"</string>
+    <string name="msg_0064" formatted="false">"ファイルをまとめる…"</string>
+    <string name="msg_0065" formatted="false">"閉じる"</string>
+    <string name="msg_0066" formatted="false">"通知を閉じる"</string>
+    <string name="msg_0067" formatted="false">"コレクション.blibrary"</string>
+    <string name="msg_0068" formatted="false">"コレクション.txt"</string>
+    <string name="msg_0069" formatted="false">"16 進数の色"</string>
+    <string name="msg_0070" formatted="false">"色が無効です。"</string>
+    <string name="msg_0071" formatted="false">"表示する列"</string>
+    <string name="msg_0072" formatted="false">"列…"</string>
+    <string name="msg_0073" formatted="false">"フォルダ、形式、お気に入り、読書状況を組み合わせて絞り込めます。"</string>
+    <string name="msg_0074" formatted="false">"コレクションと統合"</string>
+    <string name="msg_0075" formatted="false">"確認"</string>
+    <string name="msg_0076" formatted="false">"続行"</string>
+    <string name="msg_0077" formatted="false">"続きを読む"</string>
+    <string name="msg_0078" formatted="false">"続きを読む\n%1$s · ページ %2$d"</string>
+    <string name="msg_0079" formatted="false">"%1$s のパスワード"</string>
+    <string name="msg_0080" formatted="false">"画像変換"</string>
+    <string name="msg_0081" formatted="false">"座標が無効です。"</string>
+    <string name="msg_0082" formatted="false">".blibrary バックアップに互換性がありません。"</string>
+    <string name="msg_0083" formatted="false">"コピーを検証しました。プロバイダが元ファイルを保持しています。再試行できます。"</string>
+    <string name="msg_0084" formatted="false">"コピーを検証しましたが、移動を記録できませんでした。元ファイルは保持されています。"</string>
+    <string name="msg_0085" formatted="false">"コピーを書誌情報に関連付けました。"</string>
+    <string name="msg_0086" formatted="false">"ページのテキストをコピー"</string>
+    <string name="msg_0087" formatted="false">"ファイルを作成"</string>
+    <string name="msg_0088" formatted="false">"フォルダを作成…"</string>
+    <string name="msg_0089" formatted="false">"領域を覆う"</string>
+    <string name="msg_0090" formatted="false">"コミック"</string>
+    <string name="msg_0091" formatted="false">"ツールを解除"</string>
+    <string name="msg_0092" formatted="false">"下書きを破棄"</string>
+    <string name="msg_0093" formatted="false">"元に戻す"</string>
+    <string name="msg_0094" formatted="false">"文字入れを元に戻す"</string>
+    <string name="msg_0095" formatted="false">"スワイプでページをめくり、ピンチで拡大し、ドラッグで移動します。全画面ではページをタップすると戻ります。"</string>
+    <string name="msg_0096" formatted="false">"マークを解除"</string>
+    <string name="msg_0097" formatted="false">"保存先にアクセスできません。"</string>
+    <string name="msg_0098" formatted="false">"詳細"</string>
+    <string name="msg_0099" formatted="false">"サイズが無効です。"</string>
+    <string name="msg_0100" formatted="false">"見開き "</string>
+    <string name="msg_0101" formatted="false">"文書にアクセスできません。"</string>
+    <string name="msg_0102" formatted="false">"処理した文書: %1$d。"</string>
+    <string name="msg_0103" formatted="false">"版"</string>
+    <string name="msg_0104" formatted="false">"編集済み.pdf"</string>
+    <string name="msg_0105" formatted="false">"編集／削除"</string>
+    <string name="msg_0106" formatted="false">"レイヤーを編集／削除"</string>
+    <string name="msg_0107" formatted="false">"テキストを編集"</string>
+    <string name="msg_0108" formatted="false">"PDF を編集"</string>
+    <string name="msg_0109" formatted="false">"PDF エディタ"</string>
+    <string name="msg_0110" formatted="false">"PDF エディタ · ページ %1$d"</string>
+    <string name="msg_0111" formatted="false">"出版社"</string>
+    <string name="msg_0112" formatted="false">"コミックが暗号化されています。"</string>
+    <string name="msg_0113" formatted="false">"コミックが読み込みの上限を超えています。"</string>
+    <string name="msg_0114" formatted="false">"保存先を検証しました。記録を完了するには再試行してください。"</string>
+    <string name="msg_0115" formatted="false">"保存先が変更されています。元ファイルは保持されています。"</string>
+    <string name="msg_0116" formatted="false">"少なくとも 1 ページは残してください。"</string>
+    <string name="msg_0117" formatted="false">"対応するページが文書にありません。"</string>
+    <string name="msg_0118" formatted="false">"指定した範囲に文書のページがありません。"</string>
+    <string name="msg_0119" formatted="false">"元ファイルが変更されています。保持したい版を指定してください。"</string>
+    <string name="msg_0120" formatted="false">"プロバイダが元ファイルを返しました。"</string>
+    <string name="msg_0121" formatted="false">"プロジェクトと本のページが一致しません。"</string>
+    <string name="msg_0122" formatted="false">"項目を選択"</string>
+    <string name="msg_0123" formatted="false">"タグを選択"</string>
+    <string name="msg_0124" formatted="false">"最初の文書を選ぶ"</string>
+    <string name="msg_0125" formatted="false">"色を選択"</string>
+    <string name="msg_0126" formatted="false">"文書を選択"</string>
+    <string name="msg_0127" formatted="false">"空のフォルダを削除"</string>
+    <string name="msg_0128" formatted="false">"ページを削除"</string>
+    <string name="msg_0129" formatted="false">"読書中"</string>
+    <string name="msg_0130" formatted="false">"完了"</string>
+    <string name="msg_0131" formatted="false">"シーン · ページ %1$d"</string>
+    <string name="msg_0132" formatted="false">"シーン"</string>
+    <string name="msg_0133" formatted="false">"シーンとタグ"</string>
+    <string name="msg_0134" formatted="false">"ページが開くまでお待ちください。"</string>
+    <string name="msg_0135" formatted="false">"状態"</string>
+    <string name="msg_0136" formatted="false">"読書状況"</string>
+    <string name="msg_0137" formatted="false">"この PDF に目次はありません。"</string>
+    <string name="msg_0138" formatted="false">"タグ"</string>
+    <string name="msg_0139" formatted="false">"タグをカンマで区切って入力"</string>
+    <string name="msg_0140" formatted="false">"エクスポート"</string>
+    <string name="msg_0141" formatted="false">"このフォルダのファイルを書き出す"</string>
+    <string name="msg_0142" formatted="false">"コピーを書き出す"</string>
+    <string name="msg_0143" formatted="false">"CBZ コミックを書き出す"</string>
+    <string name="msg_0144" formatted="false">"一覧を書き出す"</string>
+    <string name="msg_0145" formatted="false">"お気に入り"</string>
+    <string name="msg_0146" formatted="false">"お気に入りに配下のフォルダと本も含める"</string>
+    <string name="msg_0147" formatted="false">"読了日時"</string>
+    <string name="msg_0148" formatted="false">"出版日"</string>
+    <string name="msg_0149" formatted="false">"書誌情報"</string>
+    <string name="msg_0150" formatted="false">"すべての書誌情報"</string>
+    <string name="msg_0151" formatted="false">"%1$s の書誌情報"</string>
+    <string name="msg_0152" formatted="false">"関連付け済み: %2$d 件中 %1$d 件。未関連の本は元ファイルを指定できます。"</string>
+    <string name="msg_0153" formatted="false">"コレクションを絞り込む"</string>
+    <string name="msg_0154" formatted="false">"絞り込みと管理"</string>
+    <string name="msg_0155" formatted="false">"絞り込み"</string>
+    <string name="msg_0156" formatted="false">"キャンセルを完了しています…"</string>
+    <string name="msg_0157" formatted="false">"形式"</string>
+    <string name="msg_0158" formatted="false">"バックアップに不明な形式があります。"</string>
+    <string name="msg_0159" formatted="false">"フォント"</string>
+    <string name="msg_0160" formatted="false">"フォントを追加しました。"</string>
+    <string name="msg_0161" formatted="false">"フォントが無効です。"</string>
+    <string name="msg_0162" formatted="false">"フォントとサイズ"</string>
+    <string name="msg_0163" formatted="false">"管理"</string>
+    <string name="msg_0164" formatted="false">"%1$s を管理"</string>
+    <string name="msg_0165" formatted="false">"フォルダ管理"</string>
+    <string name="msg_0166" formatted="false">"履歴管理"</string>
+    <string name="msg_0167" formatted="false">"選択項目を管理"</string>
+    <string name="msg_0168" formatted="false">"90° 回転"</string>
+    <string name="msg_0169" formatted="false">"ブラシの太さ"</string>
+    <string name="msg_0170" formatted="false">"ブラシの太さ (1–512 px)"</string>
+    <string name="msg_0171" formatted="false">"保存"</string>
+    <string name="msg_0172" formatted="false">"PDF のコピーを保存"</string>
+    <string name="msg_0173" formatted="false">".bht プロジェクトを保存"</string>
+    <string name="msg_0174" formatted="false">"HT · 文字入れ工房"</string>
+    <string name="msg_0175" formatted="false">"ツール"</string>
+    <string name="msg_0176" formatted="false">"文書ツール"</string>
+    <string name="msg_0177" formatted="false">"履歴"</string>
+    <string name="msg_0178" formatted="false">"ISBN"</string>
+    <string name="msg_0179" formatted="false">"言語"</string>
+    <string name="msg_0180" formatted="false">"アプリの言語"</string>
+    <string name="msg_0181" formatted="false">"作画"</string>
+    <string name="msg_0182" formatted="false">"画像が大きすぎます。"</string>
+    <string name="msg_0183" formatted="false">"対応していない画像です。"</string>
+    <string name="msg_0184" formatted="false">"対応していない画像: %1$s"</string>
+    <string name="msg_0185" formatted="false">"フォルダを取り込む"</string>
+    <string name="msg_0186" formatted="false">"取り込みとバックアップ"</string>
+    <string name="msg_0187" formatted="false">"印刷"</string>
+    <string name="msg_0188" formatted="false">"フォルダの画像"</string>
+    <string name="msg_0189" formatted="false">"画像."</string>
+    <string name="msg_0190" formatted="false">"サブフォルダを含める"</string>
+    <string name="msg_0191" formatted="false">"サブフォルダと本を含める"</string>
+    <string name="msg_0192" formatted="false">"太さを 1～512 で入力してください。"</string>
+    <string name="msg_0193" formatted="false">"倍率を 25～1200% で入力してください。"</string>
+    <string name="msg_0194" formatted="false">"ページへ移動"</string>
+    <string name="msg_0195" formatted="false">"ページへ移動 (1–%1$d)"</string>
+    <string name="msg_0196" formatted="false">"B-Library の著作者情報が変更されています。"</string>
+    <string name="msg_0197" formatted="false">"フォルダ内にサブフォルダがあります。"</string>
+    <string name="msg_0198" formatted="false">"フォルダ内に本があります。"</string>
+    <string name="msg_0199" formatted="false">"コピーが元ファイルと一致しません。"</string>
+    <string name="msg_0200" formatted="false">"選択範囲にテキストがありません。"</string>
+    <string name="msg_0201" formatted="false">"読む"</string>
+    <string name="msg_0202" formatted="false">"読了状態を配下のフォルダと本にも適用"</string>
+    <string name="msg_0203" formatted="false">"書籍"</string>
+    <string name="msg_0204" formatted="false">"リスト"</string>
+    <string name="msg_0205" formatted="false">"完了"</string>
+    <string name="msg_0206" formatted="false">"先に %1$s の元ファイルを指定してください"</string>
+    <string name="msg_0207" formatted="false">"ファイルを指定…"</string>
+    <string name="msg_0208" formatted="false">"マンガ"</string>
+    <string name="msg_0209" formatted="false">"マンガ "</string>
+    <string name="msg_0210" formatted="false">"マーク"</string>
+    <string name="msg_0211" formatted="false">"シーンをマーク"</string>
+    <string name="msg_0212" formatted="false">"お気に入りを切り替え"</string>
+    <string name="msg_0213" formatted="false">"ページをマーク"</string>
+    <string name="msg_0214" formatted="false">"フォルダのマーク"</string>
+    <string name="msg_0215" formatted="false">"マイコレクション"</string>
+    <string name="msg_0216" formatted="false">"サムネイル"</string>
+    <string name="msg_0217" formatted="false">"すべての本を表示"</string>
+    <string name="msg_0218" formatted="false">"すべて表示"</string>
+    <string name="msg_0219" formatted="false">"移動先のページ"</string>
+    <string name="msg_0220" formatted="false">"元ファイルを移動"</string>
+    <string name="msg_0221" formatted="false">"関連付けた元ファイルを移動"</string>
+    <string name="msg_0222" formatted="false">"ページを移動"</string>
+    <string name="msg_0223" formatted="false">"その他"</string>
+    <string name="msg_0224" formatted="false">"本が見つかりません"</string>
+    <string name="msg_0225" formatted="false">"変更はありません。"</string>
+    <string name="msg_0226" formatted="false">"元に戻す変更はありません。"</string>
+    <string name="msg_0227" formatted="false">"やり直す変更はありません。"</string>
+    <string name="msg_0228" formatted="false">"この表示に本はありません。"</string>
+    <string name="msg_0229" formatted="false">"開けませんでした: %1$s"</string>
+    <string name="msg_0230" formatted="false">"削除できませんでした"</string>
+    <string name="msg_0231" formatted="false">"保存先を確認できませんでした。"</string>
+    <string name="msg_0232" formatted="false">"%1$s を作成できませんでした"</string>
+    <string name="msg_0233" formatted="false">"フォルダを作成できませんでした。"</string>
+    <string name="msg_0234" formatted="false">"破棄できませんでした。"</string>
+    <string name="msg_0235" formatted="false">"下書きを保存できませんでした。"</string>
+    <string name="msg_0236" formatted="false">"コピーを保存できませんでした。"</string>
+    <string name="msg_0237" formatted="false">"フォントを保存できませんでした。"</string>
+    <string name="msg_0238" formatted="false">"ページを保存できませんでした。"</string>
+    <string name="msg_0239" formatted="false">"移動を記録できませんでした。"</string>
+    <string name="msg_0240" formatted="false">"移動を再開できませんでした。"</string>
+    <string name="msg_0241" formatted="false">"不完全なコピーを削除できませんでした。"</string>
+    <string name="msg_0242" formatted="false">"コピーを削除できませんでした。"</string>
+    <string name="msg_0243" formatted="false">"シーン名"</string>
+    <string name="msg_0244" formatted="false">"名前"</string>
+    <string name="msg_0245" formatted="false">"メモ"</string>
+    <string name="msg_0246" formatted="false">"メモ"</string>
+    <string name="msg_0247" formatted="false">"新しい完全パス"</string>
+    <string name="msg_0248" formatted="false">"ページ番号が範囲外です。"</string>
+    <string name="msg_0249" formatted="false">"スキップ"</string>
+    <string name="msg_0250" formatted="false">"オプション"</string>
+    <string name="msg_0251" formatted="false">"オプションにはマンガモード、見開き、サムネイル、シーン、文字入れ、PDF エディタがあります。"</string>
+    <string name="msg_0252" formatted="false">"操作をキャンセルしました。完了済みの処理は保持されています。"</string>
+    <string name="msg_0253" formatted="false">"操作が完了していません"</string>
+    <string name="msg_0254" formatted="false">"ページ順"</string>
+    <string name="msg_0255" formatted="false">"巻の順序"</string>
+    <string name="msg_0256" formatted="false">"本を整理"</string>
+    <string name="msg_0257" formatted="false">"その他"</string>
+    <string name="msg_0258" formatted="false">"全画面"</string>
+    <string name="msg_0259" formatted="false">"BeatNiz のプロフィール"</string>
+    <string name="msg_0260" formatted="false">"ブラシ"</string>
+    <string name="msg_0261" formatted="false">"ブラシが無効です。"</string>
+    <string name="msg_0262" formatted="false">"ブラシ · %1$d px"</string>
+    <string name="msg_0263" formatted="false">"倍率…"</string>
+    <string name="msg_0264" formatted="false">"大きい表紙"</string>
+    <string name="msg_0265" formatted="false">"中くらいの表紙"</string>
+    <string name="msg_0266" formatted="false">"小さい表紙"</string>
+    <string name="msg_0267" formatted="false">"プリズム · Pink Floyd"</string>
+    <string name="msg_0268" formatted="false">"処理中…"</string>
+    <string name="msg_0269" formatted="false">"プロジェクトと書き出し"</string>
+    <string name="msg_0270" formatted="false">"プロジェクト.bht"</string>
+    <string name="msg_0271" formatted="false">"別の語句で検索するか、絞り込みを解除してコレクションを表示してください。"</string>
+    <string name="msg_0272" formatted="false">"スワイプでページをめくれます。"</string>
+    <string name="msg_0273" formatted="false">"ページ"</string>
+    <string name="msg_0274" formatted="false">"ページ %1$d"</string>
+    <string name="msg_0275" formatted="false">"現在のページ。タップして別のページへ移動します。"</string>
+    <string name="msg_0276" formatted="false">"ページ全体"</string>
+    <string name="msg_0277" formatted="false">"再開ページ"</string>
+    <string name="msg_0278" formatted="false">"ページが範囲外です。"</string>
+    <string name="msg_0279" formatted="false">"無効なページ"</string>
+    <string name="msg_0280" formatted="false">"ページが無効です。"</string>
+    <string name="msg_0281" formatted="false">"削除"</string>
+    <string name="msg_0282" formatted="false">"お気に入りから削除"</string>
+    <string name="msg_0283" formatted="false">"絞り込みを解除"</string>
+    <string name="msg_0284" formatted="false">"縮小"</string>
+    <string name="msg_0285" formatted="false">"カタログを置き換え"</string>
+    <string name="msg_0286" formatted="false">"コレクションに戻ります。ページと設定は保持されます。"</string>
+    <string name="msg_0287" formatted="false">"やり直す"</string>
+    <string name="msg_0288" formatted="false">"文字入れをやり直す"</string>
+    <string name="msg_0289" formatted="false">"バックアップまたは復元の前に、未完了の移動を再試行するか元ファイルを指定してください。"</string>
+    <string name="msg_0290" formatted="false">"フォルダの名前変更／移動"</string>
+    <string name="msg_0291" formatted="false">"ハイライト"</string>
+    <string name="msg_0292" formatted="false">"領域をハイライト"</string>
+    <string name="msg_0293" formatted="false">"コレクションをバックアップ"</string>
+    <string name="msg_0294" formatted="false">"コレクションを復元"</string>
+    <string name="msg_0295" formatted="false">"バックアップを復元"</string>
+    <string name="msg_0296" formatted="false">"アプリ内のコピーを削除"</string>
+    <string name="msg_0297" formatted="false">"コレクションから削除"</string>
+    <string name="msg_0298" formatted="false">"ページを確認 (%1$d)"</string>
+    <string name="msg_0299" formatted="false">"文字入れ.cbz"</string>
+    <string name="msg_0300" formatted="false">"文字入れ"</string>
+    <string name="msg_0301" formatted="false">"文書に文字を入れる"</string>
+    <string name="msg_0302" formatted="false">"仮想フォルダのパス"</string>
+    <string name="msg_0303" formatted="false">"少なくとも 1 枚の画像を選択してください。"</string>
+    <string name="msg_0304" formatted="false">"PDF、CBZ、CBR を選択してください。"</string>
+    <string name="msg_0305" formatted="false">"同じ形式の文書を選択してください。"</string>
+    <string name="msg_0306" formatted="false">"TTF または OTF のフォントを選択してください。"</string>
+    <string name="msg_0307" formatted="false">"選択"</string>
+    <string name="msg_0308" formatted="false">"シーンを選択"</string>
+    <string name="msg_0309" formatted="false">"テキストを選択"</string>
+    <string name="msg_0310" formatted="false">"すべて選択"</string>
+    <string name="msg_0311" formatted="false">"本を選択"</string>
+    <string name="msg_0312" formatted="false">"複数選択"</string>
+    <string name="msg_0313" formatted="false">"複数選択では、本をまとめてマーク、整理、移動、削除できます。編集機能は「工房」、バックアップと設定は「その他」にあります。"</string>
+    <string name="msg_0314" formatted="false">"シリーズ"</string>
+    <string name="msg_0315" formatted="false">"次へ"</string>
+    <string name="msg_0316" formatted="false">"次の巻"</string>
+    <string name="msg_0317" formatted="false">"次へ ›"</string>
+    <string name="msg_0318" formatted="false">"このページに注釈はありません。"</string>
+    <string name="msg_0319" formatted="false">"一致する項目はありません。"</string>
+    <string name="msg_0320" formatted="false">"未読"</string>
+    <string name="msg_0321" formatted="false">"元ファイルが未関連です"</string>
+    <string name="msg_0322" formatted="false">"未登録"</string>
+    <string name="msg_0323" formatted="false">"このフォルダのみ"</string>
+    <string name="msg_0324" formatted="false">"上へ移動"</string>
+    <string name="msg_0325" formatted="false">"文字入れ工房"</string>
+    <string name="msg_0326" formatted="false">"工房は 1 ページ表示で使います。もう一度開くと編集できます。"</string>
+    <string name="msg_0327" formatted="false">"工房"</string>
+    <string name="msg_0328" formatted="false">"サイズが無効です。"</string>
+    <string name="msg_0329" formatted="false">"最大サイズ (1–512)"</string>
+    <string name="msg_0330" formatted="false">"読了"</string>
+    <string name="msg_0331" formatted="false">"テキスト"</string>
+    <string name="msg_0332" formatted="false">"テキストをコピーしました。"</string>
+    <string name="msg_0333" formatted="false">"メモの内容"</string>
+    <string name="msg_0334" formatted="false">"入れるテキスト"</string>
+    <string name="msg_0335" formatted="false">"作品の種類"</string>
+    <string name="msg_0336" formatted="false">"作品の種類: コミック、マンガ、書籍、その他。"</string>
+    <string name="msg_0337" formatted="false">"ページ上の色をタップ"</string>
+    <string name="msg_0338" formatted="false">"メモを置く場所をタップ"</string>
+    <string name="msg_0339" formatted="false">"すべて"</string>
+    <string name="msg_0340" formatted="false">"すべてのタグ"</string>
+    <string name="msg_0341" formatted="false">"まだレイヤーはありません。"</string>
+    <string name="msg_0342" formatted="false">"まだ読書履歴はありません。"</string>
+    <string name="msg_0343" formatted="false">"すべて"</string>
+    <string name="msg_0344" formatted="false">"スポイト"</string>
+    <string name="msg_0345" formatted="false">"巻"</string>
+    <string name="msg_0346" formatted="false">"シリーズとして扱う "</string>
+    <string name="msg_0347" formatted="false">"ストロークが空です。"</string>
+    <string name="msg_0348" formatted="false">"次の読書はここから"</string>
+    <string name="msg_0349" formatted="false">"チュートリアル"</string>
+    <string name="msg_0350" formatted="false">"リーダーの使い方"</string>
+    <string name="msg_0351" formatted="false">"チュートリアル · "</string>
+    <string name="msg_0352" formatted="false">"タイトル"</string>
+    <string name="msg_0353" formatted="false">"本: %1$d 冊"</string>
+    <string name="msg_0354" formatted="false">"保存場所"</string>
+    <string name="msg_0355" formatted="false">"有効な日付を入力してください: YYYY、YYYY-MM、YYYY-MM-DD。"</string>
+    <string name="msg_0356" formatted="false">"下書きを表示"</string>
+    <string name="msg_0357" formatted="false">"本を表示"</string>
+    <string name="msg_0358" formatted="false">"表示"</string>
+    <string name="msg_0359" formatted="false">"ライブラリの表示"</string>
+    <string name="msg_0360" formatted="false">"表示または状態"</string>
+    <string name="msg_0361" formatted="false">"プレビュー"</string>
+    <string name="msg_0362" formatted="false">"一覧のプレビュー"</string>
+    <string name="msg_0363" formatted="false">"元の文書に戻る"</string>
+    <string name="msg_0364" formatted="false">"そのフォルダは既に存在します。"</string>
+    <string name="msg_0365" formatted="false">"ズーム"</string>
+    <string name="msg_0366" formatted="false">"ズーム (25–1200 %)"</string>
+    <string name="msg_0367" formatted="false">"ズームと表示調整"</string>
+    <string name="msg_0368" formatted="false">"ズーム · %1$d%%"</string>
+    <string name="msg_0369" formatted="false">"コレクション全体"</string>
+    <string name="msg_0370" formatted="false">"%1$s のプロジェクトを開いている本に適用しますか？"</string>
+    <string name="msg_0371" formatted="false">"%1$d 冊の元ファイルを削除しますか？プロバイダによって完全に削除される場合があります。アプリ内のコピーは残ります。\n\n"</string>
+    <string name="msg_0372" formatted="false">"バックアップの書誌情報と設定を統合しますか？"</string>
+    <string name="msg_0373" formatted="false">"この PDF の編集内容を破棄しますか？"</string>
+    <string name="msg_0374" formatted="false">"空の仮想フォルダ %1$s を削除しますか？"</string>
+    <string name="msg_0375" formatted="false">"このフォルダに %1$d 件のコピーを書き出しますか？\n\n"</string>
+    <string name="msg_0376" formatted="false">"%1$s の文書を指定しますか？"</string>
+    <string name="msg_0377" formatted="false">"%1$d 件の元ファイルを移動しますか？各コピーの検証後に元ファイルが削除されます。\n\n"</string>
+    <string name="msg_0378" formatted="false">"%1$d 件のシーンを削除しますか？"</string>
+    <string name="msg_0379" formatted="false">"履歴から %1$d 件を削除しますか？読んでいたページは保持されます。"</string>
+    <string name="msg_0380" formatted="false">"この注釈を下書きから削除しますか？"</string>
+    <string name="msg_0381" formatted="false">"表示中の書誌情報とフォルダをバックアップの内容に置き換えますか？アプリ内の文書は残ります。"</string>
+    <string name="msg_0382" formatted="false">"このコレクションからアプリ内のコピー %1$d 件を削除しますか？\n\n"</string>
+    <string name="msg_0383" formatted="false">"このページを下書きから削除しますか？"</string>
+    <string name="msg_0384" formatted="false">"コレクションからアプリ内のコピーを削除しますか？取り込み時に選択したファイルは残ります。"</string>
+    <string name="msg_0385" formatted="false">"領域が無効です。"</string>
+    <string name="msg_0386" formatted="false">"目次"</string>
+    <string name="msg_0387" formatted="false">"‹ ライブラリ"</string>
+    <string name="msg_0388" formatted="false">"ライブラリでは表紙や詳細の表を表示できます。フォルダ管理ではシリーズの並べ替えや、配下のフォルダと本の一括マークができます。"</string>
+    <string name="msg_0389" formatted="false">"シーンに名前とタグを付けて保存できます。検索、編集、複数のシーンの一括管理もできます。"</string>
+</resources>

@@ -92,30 +92,38 @@ final class CollectionScreen {
       heading.setTypeface(
           android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD_ITALIC));
     head.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
-    head.addView(
-        a.button(
-            Authorship.LABEL,
-            () -> {
-              try {
-                a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Authorship.PROFILE)));
-              } catch (ActivityNotFoundException e) {
-                a.fail(e);
-              }
-            }));
+    Button author = new Button(a, null, android.R.attr.borderlessButtonStyle);
+    author.setText(Authorship.LABEL);
+    author.setAllCaps(false);
+    author.setTextSize(12);
+    author.setTextColor(0xffadb5bf);
+    author.setMinWidth(0);
+    author.setMinimumWidth(0);
+    author.setPadding(a.dp(12), 0, a.dp(4), 0);
+    author.setContentDescription(a.t("Perfil de BeatNiz"));
+    author.setOnClickListener(
+        v -> {
+          try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Authorship.PROFILE)));
+          } catch (ActivityNotFoundException e) {
+            a.fail(e);
+          }
+        });
+    head.addView(author, new LinearLayout.LayoutParams(-2, a.dp(48)));
     a.root.addView(head);
     ImageView art = new ImageView(a);
     art.setImageResource(a.prism() ? R.drawable.prism : R.drawable.astro_skull);
-    art.setContentDescription(a.prism() ? "Prisma · Pink Floyd" : "Astro Skull");
+    art.setContentDescription(a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
     art.setScaleType(a.prism() ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
     if (a.getResources().getConfiguration().screenHeightDp >= 500)
       a.root.addView(art, -1, a.dp(a.prism() ? 72 : 56));
     LinearLayout tools = new LinearLayout(a);
     a.root.addView(tools);
-    a.equal(tools, a.primary("Añadir", () -> a.files.pick(Transfers.BOOKS, "*/*", true)));
-    a.equal(tools, a.button("Filtros", this::filters));
+    a.equal(tools, a.primary(a.t("Añadir"), () -> a.files.pick(Transfers.BOOKS, "*/*", true)));
+    a.equal(tools, a.button(a.t("Filtros"), this::filters));
     search = new EditText(a);
     search.setSingleLine();
-    search.setHint("Buscar en mi colección");
+    search.setHint(a.t("Buscar en mi colección"));
     search.setText(query);
     search.setTextSize(16);
     search.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -129,7 +137,7 @@ final class CollectionScreen {
     LinearLayout searchRow = new LinearLayout(a);
     searchRow.addView(search, new LinearLayout.LayoutParams(0, -2, 1));
     Button clear = a.button("×", () -> search.setText(""));
-    clear.setContentDescription("Borrar búsqueda");
+    clear.setContentDescription(a.t("Borrar búsqueda"));
     searchRow.addView(clear, new LinearLayout.LayoutParams(a.dp(48), a.dp(48)));
     if (compact) tools.addView(searchRow, new LinearLayout.LayoutParams(0, -2, 2));
     else a.root.addView(searchRow);
@@ -139,14 +147,14 @@ final class CollectionScreen {
     for (String name : new String[] {"Todos", "Favoritos", "En lectura", "Historial"}) {
       Button chip =
           a.button(
-              scope.equals(name) ? name + " ✓" : name,
+              a.t(name) + (scope.equals(name) ? " ✓" : ""),
               () -> {
                 scope = name;
                 show();
               });
       chip.setSelected(scope.equals(name));
       if (scope.equals(name)) chip.setTextColor(a.prism() ? 0xffdedede : MainActivity.AMBER);
-      chip.setContentDescription(name + (scope.equals(name) ? ", seleccionado" : ""));
+      chip.setContentDescription(a.t(name) + (scope.equals(name) ? a.t(", seleccionado") : ""));
       quick.addView(chip);
     }
     chips.addView(quick);
@@ -172,7 +180,7 @@ final class CollectionScreen {
     a.equal(
         nav,
         a.button(
-            "Biblioteca",
+            a.t("Biblioteca"),
             () -> {
               scope = "Todos";
               folder = "";
@@ -180,8 +188,8 @@ final class CollectionScreen {
               query = "";
               show();
             }));
-    a.equal(nav, a.button("Talleres", this::workshops));
-    a.equal(nav, a.button("Más", this::more));
+    a.equal(nav, a.button(a.t("Talleres"), this::workshops));
+    a.equal(nav, a.button(a.t("Más"), this::more));
     a.root.addView(nav);
     a.root.setFocusableInTouchMode(true);
     a.root.requestFocus();
@@ -192,7 +200,7 @@ final class CollectionScreen {
     visible.clear();
     TextView summary =
         a.label(
-            scope
+            a.t(scope)
                 + (folder.isEmpty() ? "" : " · " + folder)
                 + (format.isEmpty() ? "" : " · " + format),
             18,
@@ -208,7 +216,7 @@ final class CollectionScreen {
         && a.file(last).isFile()) {
       Button resume =
           a.primary(
-              "Continuar leyendo\n" + a.title(last) + " · Pág. " + (a.page(last) + 1),
+              a.t("Continuar leyendo\n%1$s · Pág. %2$d", a.title(last), a.page(last) + 1),
               () -> a.read(last, a.page(last)));
       resume.setMaxLines(3);
       resume.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -223,8 +231,9 @@ final class CollectionScreen {
     if (!folder.isEmpty() && a.shelf.getBoolean("dirRead." + folder, false))
       rows.addView(
           a.label(
-              "Carpeta terminada · "
-                  + DetailsView.completion(a.shelf.getLong("dirCompleted." + folder, 0)),
+              a.t(
+                  "Carpeta terminada · %1$s",
+                  DetailsView.completion(a, a.shelf.getLong("dirCompleted." + folder, 0))),
               14,
               MainActivity.PAPER));
     DetailsView details = a.shelf.getBoolean("details", false) ? new DetailsView(a, rows) : null;
@@ -250,7 +259,8 @@ final class CollectionScreen {
       }
       Button row =
           a.button(
-              (fav ? "★  " : "") + a.title(id) + "\n" + state(id) + "  ·  Pág. " + (a.page(id) + 1),
+              (fav ? "★  " : "")
+                  + a.t("%1$s\n%2$s · Pág. %3$d", a.title(id), a.t(state(id)), a.page(id) + 1),
               () -> a.read(id, a.page(id)));
       row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
       row.setOnLongClickListener(
@@ -261,7 +271,7 @@ final class CollectionScreen {
       row.setMaxLines(columns == 0 ? 3 : 4);
       row.setEllipsize(android.text.TextUtils.TruncateAt.END);
       Button manage = a.button("⋮", () -> manage(id));
-      manage.setContentDescription("Gestionar " + a.title(id));
+      manage.setContentDescription(a.t("Gestionar %1$s", a.title(id)));
       if (columns == 0) {
         LinearLayout entry = new LinearLayout(a);
         entry.setGravity(Gravity.CENTER_VERTICAL);
@@ -296,23 +306,29 @@ final class CollectionScreen {
       for (int n = column % columns; n < columns; n++)
         tiles.addView(new Space(a), new LinearLayout.LayoutParams(0, 1, 1));
     }
-    summary.append(" · " + visible.size() + (visible.size() == 1 ? " título" : " títulos"));
+    summary.append(" · " + a.t("Títulos: %1$d", visible.size()));
     if (visible.isEmpty()) {
       rows.addView(
           a.label(
-              books.isEmpty() ? "Tu próxima lectura empieza aquí" : "No encontramos títulos",
+              books.isEmpty()
+                  ? a.t("Tu próxima lectura empieza aquí")
+                  : a.t("No encontramos títulos"),
               22,
               MainActivity.PAPER));
       rows.addView(
           a.label(
               books.isEmpty()
-                  ? "Añade un PDF, CBZ o CBR. Tu página se guardará para continuar cuando quieras."
-                  : "Prueba otra búsqueda o quita los filtros para ver tu colección.",
+                  ? a.t(
+                      "Añade un PDF, CBZ o CBR. Tu página se guardará para continuar cuando"
+                          + " quieras.")
+                  : a.t("Prueba otra búsqueda o quita los filtros para ver tu colección."),
               16,
               MainActivity.PAPER));
       rows.addView(
           a.primary(
-              books.isEmpty() ? "Elegir mi primer documento" : "Mostrar toda la colección",
+              books.isEmpty()
+                  ? a.t("Elegir mi primer documento")
+                  : a.t("Mostrar toda la colección"),
               () -> {
                 if (books.isEmpty()) a.files.pick(Transfers.BOOKS, "*/*", true);
                 else {
@@ -329,7 +345,7 @@ final class CollectionScreen {
         || !scope.equals("Todos")) {
       rows.addView(
           a.button(
-              "Quitar filtros",
+              a.t("Quitar filtros"),
               () -> {
                 query = "";
                 folder = "";
@@ -383,13 +399,13 @@ final class CollectionScreen {
 
   void filters() {
     a.menu(
-        "Filtrar colección",
-        new String[] {"Vista o estado", "Carpeta", "Formato", "Quitar filtros"},
+        a.t("Filtrar colección"),
+        new String[] {a.t("Vista o estado"), a.t("Carpeta"), a.t("Formato"), a.t("Quitar filtros")},
         i -> {
           if (i == 0)
             a.menu(
-                "Vista",
-                scopes,
+                a.t("Vista"),
+                a.ts(scopes),
                 n -> {
                   scope = scopes[n];
                   populate();
@@ -405,10 +421,10 @@ final class CollectionScreen {
               }
             }
             List<String> names = new ArrayList<>();
-            names.add("Todas");
+            names.add(a.t("Todas"));
             names.addAll(dirs);
             a.menu(
-                "Carpetas",
+                a.t("Carpetas"),
                 names.toArray(new String[0]),
                 n -> {
                   folder = n == 0 ? "" : names.get(n);
@@ -416,9 +432,9 @@ final class CollectionScreen {
                 });
           }
           if (i == 2) {
-            String[] f = {"Todos", "PDF", "CBZ", "CBR"};
+            String[] f = {a.t("Todos"), "PDF", "CBZ", "CBR"};
             a.menu(
-                "Formato",
+                a.t("Formato"),
                 f,
                 n -> {
                   format = n == 0 ? "" : f[n];
@@ -437,18 +453,18 @@ final class CollectionScreen {
 
   void more() {
     a.menu(
-        "Biblioteca",
+        a.t("Biblioteca"),
         new String[] {
-          "Organizar libros",
-          "Importar y respaldar",
-          "Vista y apariencia",
-          "Ayuda",
-          "Escenas y etiquetas"
+          a.t("Organizar libros"),
+          a.t("Importar y respaldar"),
+          a.t("Ajustes"),
+          a.t("Ayuda"),
+          a.t("Escenas y etiquetas")
         },
         n -> {
           if (n == 0) actions(new int[] {8, 9, 10, 12});
           if (n == 1) actions(new int[] {2, 4, 5, 6});
-          if (n == 2) actions(new int[] {11, 13, 14});
+          if (n == 2) actions(a.t("Ajustes"), new int[] {15, 11, 13, 14});
           if (n == 3) a.tutorial();
           if (n == 4) a.reader.scenes(null);
         });
@@ -456,8 +472,10 @@ final class CollectionScreen {
 
   void workshops() {
     a.menu(
-        "Herramientas",
-        new String[] {"Rotular un documento", "Editar un PDF", "Conversor de imágenes"},
+        a.t("Herramientas"),
+        new String[] {
+          a.t("Rotular un documento"), a.t("Editar un PDF"), a.t("Conversor de imágenes")
+        },
         n -> {
           if (n == 2) {
             a.files.converter();
@@ -469,14 +487,14 @@ final class CollectionScreen {
           if (books.isEmpty()) {
             a.notice(
                 n == 1
-                    ? "Añade un PDF a tu biblioteca para editarlo."
-                    : "Añade un documento a tu biblioteca para rotularlo.");
+                    ? a.t("Añade un PDF a tu biblioteca para editarlo.")
+                    : a.t("Añade un documento a tu biblioteca para rotularlo."));
             return;
           }
           String[] titles = new String[books.size()];
           for (int i = 0; i < titles.length; i++) titles[i] = a.title(books.get(i));
           a.menu(
-              "Elige un documento",
+              a.t("Elige un documento"),
               titles,
               i -> {
                 String id = books.get(i);
@@ -496,27 +514,32 @@ final class CollectionScreen {
   }
 
   void actions(int[] selection) {
+    actions(a.t("Mi colección"), selection);
+  }
+
+  void actions(String title, int[] selection) {
     String[] items = {
-      "Continuar leyendo",
-      "Escenas y etiquetas",
-      "Importar carpeta",
-      "Conversor de imágenes",
-      "Exportar listado",
-      "Respaldar colección",
-      "Restaurar colección",
-      "Tutorial",
-      "Seleccionar varios",
-      "Gestionar carpetas",
-      "Centralizar archivos…",
-      "Vista de biblioteca",
-      "Gestionar historial",
-      "Apariencia",
-      "Marcas de carpetas"
+      a.t("Continuar leyendo"),
+      a.t("Escenas y etiquetas"),
+      a.t("Importar carpeta"),
+      a.t("Conversor de imágenes"),
+      a.t("Exportar listado"),
+      a.t("Respaldar colección"),
+      a.t("Restaurar colección"),
+      a.t("Tutorial"),
+      a.t("Seleccionar varios"),
+      a.t("Gestionar carpetas"),
+      a.t("Centralizar archivos…"),
+      a.t("Vista de biblioteca"),
+      a.t("Gestionar historial"),
+      a.t("Apariencia"),
+      a.t("Marcas de carpetas"),
+      a.t("Idioma")
     };
     String[] choices = new String[selection.length];
     for (int n = 0; n < selection.length; n++) choices[n] = items[selection[n]];
     a.menu(
-        "Mi colección",
+        title,
         choices,
         selected -> {
           int i = selection[selected];
@@ -524,7 +547,7 @@ final class CollectionScreen {
             case 0:
               String last = a.shelf.getString("last", "");
               if (a.shelf.contains("title." + last)) a.read(last, a.page(last));
-              else a.notice("Todavía no hay lecturas.");
+              else a.notice(a.t("Todavía no hay lecturas."));
               break;
             case 1:
               a.reader.scenes(null);
@@ -559,13 +582,13 @@ final class CollectionScreen {
               break;
             case 11:
               a.menu(
-                  "Vista",
+                  a.t("Vista"),
                   new String[] {
-                    "Lista",
-                    "Portadas grandes",
-                    "Portadas medianas",
-                    "Portadas pequeñas",
-                    "Detalles"
+                    a.t("Lista"),
+                    a.t("Portadas grandes"),
+                    a.t("Portadas medianas"),
+                    a.t("Portadas pequeñas"),
+                    a.t("Detalles")
                   },
                   n -> {
                     a.shelf
@@ -576,13 +599,16 @@ final class CollectionScreen {
                     populate();
                   });
               break;
+            case 15:
+              a.language();
+              break;
             case 14:
               a.organize.markSettings();
               break;
             case 13:
               a.menu(
-                  "Apariencia",
-                  new String[] {"Astro Skull", "Prisma · Pink Floyd"},
+                  a.t("Apariencia"),
+                  new String[] {"Astro Skull", a.t("Prisma · Pink Floyd")},
                   n -> {
                     a.shelf.edit().putBoolean("prism", n == 1).apply();
                     a.recreate();
@@ -606,20 +632,20 @@ final class CollectionScreen {
     for (int n = 0; n < names.length; n++) names[n] = a.title(recent.get(n));
     AlertDialog dialog =
         new AppDialogs(a)
-            .setTitle("Gestionar historial")
+            .setTitle(a.t("Gestionar historial"))
             .setMultiChoiceItems(names, checked, (d, n, b) -> checked[n] = b)
-            .setNeutralButton("Seleccionar todo", null)
+            .setNeutralButton(a.t("Seleccionar todo"), null)
             .setPositiveButton(
-                "Quitar",
+                a.t("Quitar"),
                 (d, w) -> {
                   List<String> selected = new ArrayList<>();
                   for (int n = 0; n < names.length; n++)
                     if (checked[n]) selected.add(recent.get(n));
                   if (selected.isEmpty()) return;
                   a.confirm(
-                      "¿Quitar "
-                          + selected.size()
-                          + " lecturas del historial? Se conservan sus páginas.",
+                      a.t(
+                          "¿Quitar %1$d lecturas del historial? Se conservan sus páginas.",
+                          selected.size()),
                       () -> {
                         SharedPreferences.Editor e = a.shelf.edit();
                         for (String id : selected) e.remove("used." + id);
@@ -627,7 +653,7 @@ final class CollectionScreen {
                         populate();
                       });
                 })
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton(a.t("Cerrar"), null)
             .show();
     dialog
         .getButton(AlertDialog.BUTTON_NEUTRAL)
@@ -643,13 +669,13 @@ final class CollectionScreen {
     a.menu(
         a.title(id),
         new String[] {
-          "Ficha bibliográfica",
-          fav ? "Quitar de favoritos" : "Añadir a favoritos",
-          "Estado de lectura",
-          "Escenas",
-          "Retirar de mi colección",
-          "Localizar archivo…",
-          "Borrar original del dispositivo…"
+          a.t("Ficha bibliográfica"),
+          fav ? a.t("Quitar de favoritos") : a.t("Añadir a favoritos"),
+          a.t("Estado de lectura"),
+          a.t("Escenas"),
+          a.t("Retirar de mi colección"),
+          a.t("Localizar archivo…"),
+          a.t("Borrar original del dispositivo…")
         },
         i -> {
           if (i == 0) record(id);
@@ -660,8 +686,8 @@ final class CollectionScreen {
           if (i == 2) {
             String[] states = {"Sin empezar", "En lectura", "Terminado"};
             a.menu(
-                "Estado",
-                states,
+                a.t("Estado"),
+                a.ts(states),
                 n -> {
                   SharedPreferences.Editor e = a.shelf.edit();
                   a.organize.state(e, id, states[n]);
@@ -681,11 +707,12 @@ final class CollectionScreen {
           }
           if (i == 4)
             a.confirm(
-                "¿Retirar la copia privada de la colección? El archivo elegido al importar se"
-                    + " conserva.",
+                a.t(
+                    "¿Retirar la copia privada de la colección? El archivo elegido al importar se"
+                        + " conserva."),
                 () -> {
                   if (a.file(id).exists() && !a.file(id).delete()) {
-                    a.notice("No se pudo retirar la copia.");
+                    a.notice(a.t("No se pudo retirar la copia."));
                     return;
                   }
                   a.shelf.edit().remove("title." + id).apply();
@@ -696,7 +723,7 @@ final class CollectionScreen {
 
   boolean validField(String type, String date) {
     if (!Arrays.asList("", "Cómic", "Manga", "Libro", "Otro").contains(type)) {
-      a.notice("Tipo de obra: Cómic, Manga, Libro u Otro.");
+      a.notice(a.t("Tipo de obra: Cómic, Manga, Libro u Otro."));
       return false;
     }
     if (!date.isEmpty())
@@ -708,10 +735,14 @@ final class CollectionScreen {
         if (!date.equals(fmt.format(fmt.parse(date))))
           throw new java.text.ParseException("Fecha", 0);
       } catch (Exception ex) {
-        a.notice("Usa una fecha válida: AAAA, AAAA-MM o AAAA-MM-DD.");
+        a.notice(a.t("Usa una fecha válida: AAAA, AAAA-MM o AAAA-MM-DD."));
         return false;
       }
     return true;
+  }
+
+  String workTypeLabel(String value) {
+    return Arrays.asList("Cómic", "Manga", "Libro", "Otro").contains(value) ? a.t(value) : value;
   }
 
   void record(String id) {
@@ -720,29 +751,42 @@ final class CollectionScreen {
     form.setOrientation(LinearLayout.VERTICAL);
     scroll.addView(form);
     EditText[] inputs = new EditText[fields.length];
+    List<String> availableTypes =
+        new ArrayList<>(Arrays.asList("", "Cómic", "Manga", "Libro", "Otro"));
+    String storedType = a.get("type", id);
+    if (!availableTypes.contains(storedType)) availableTypes.add(storedType);
+    String[] types = availableTypes.toArray(new String[0]);
+    Spinner type = new Spinner(a);
+    String[] typeNames = new String[types.length];
+    for (int n = 0; n < types.length; n++) typeNames[n] = workTypeLabel(types[n]);
+    typeNames[0] = a.t("Sin registrar");
+    type.setAdapter(
+        new ArrayAdapter<>(a, android.R.layout.simple_spinner_dropdown_item, typeNames));
+    type.setSelection(Math.max(0, Arrays.asList(types).indexOf(a.get("type", id))));
     for (int n = 0; n < fields.length; n++) {
-      form.addView(a.label(labels[n], 14, MainActivity.AMBER));
+      form.addView(a.label(a.t(labels[n]), 14, MainActivity.AMBER));
       inputs[n] = new EditText(a);
       inputs[n].setText(n == 0 ? a.title(id) : a.get(fields[n], id));
-      form.addView(inputs[n]);
+      form.addView(n == 1 ? type : inputs[n]);
     }
-    form.addView(a.label("Página de reanudación", 14, MainActivity.AMBER));
+    form.addView(a.label(a.t("Página de reanudación"), 14, MainActivity.AMBER));
     EditText resume = new EditText(a);
     resume.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
     resume.setText(Integer.toString(a.page(id) + 1));
     form.addView(resume);
-    form.addView(a.label("Estado de lectura", 14, MainActivity.AMBER));
+    form.addView(a.label(a.t("Estado de lectura"), 14, MainActivity.AMBER));
     Spinner status = new Spinner(a);
     status.setAdapter(
-        new ArrayAdapter<>(a, android.R.layout.simple_spinner_dropdown_item, LibraryData.states));
+        new ArrayAdapter<>(
+            a, android.R.layout.simple_spinner_dropdown_item, a.ts(LibraryData.states)));
     status.setSelection(Arrays.asList(LibraryData.states).indexOf(state(id)));
     form.addView(status);
     AlertDialog dialog =
         new AppDialogs(a)
-            .setTitle("Ficha bibliográfica")
+            .setTitle(a.t("Ficha bibliográfica"))
             .setView(scroll)
-            .setPositiveButton("Guardar", null)
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(a.t("Guardar"), null)
+            .setNegativeButton(a.t("Cancelar"), null)
             .create();
     dialog.setOnShowListener(
         shown ->
@@ -755,11 +799,14 @@ final class CollectionScreen {
                         page = Integer.parseInt(resume.getText().toString()) - 1;
                         if (page < 0) throw new NumberFormatException();
                       } catch (NumberFormatException ex) {
-                        resume.setError("Página inválida");
+                        resume.setError(a.t("Página inválida"));
                         return;
                       }
+                      inputs[1].setText(types[type.getSelectedItemPosition()]);
                       if (!validField(
-                          inputs[1].getText().toString().trim(),
+                          types[type.getSelectedItemPosition()].equals(storedType)
+                              ? ""
+                              : types[type.getSelectedItemPosition()],
                           inputs[7].getText().toString().trim())) return;
                       SharedPreferences.Editor e = a.shelf.edit().putInt("page." + id, page);
                       String selectedState = LibraryData.states[status.getSelectedItemPosition()];

@@ -29,7 +29,7 @@ final class ComicArchive {
         Operation.check();
         String path = ArchiveEntry.pathnameUtf8(entry);
         if (path == null || !image(path)) continue;
-        if (ArchiveEntry.isDataEncrypted(entry)) throw new IOException("El cómic está cifrado.");
+        if (ArchiveEntry.isDataEncrypted(entry)) throw new UiException("El cómic está cifrado.");
         zip.putNextEntry(new ZipEntry(path));
         long size = 0;
         while (true) {
@@ -41,7 +41,7 @@ final class ComicArchive {
           size += n;
           total += n;
           if (size > 128L * 1024 * 1024 || total > 4L * 1024 * 1024 * 1024)
-            throw new IOException("El cómic supera el límite de importación.");
+            throw new UiException("El cómic supera el límite de importación.");
           zip.write(buffer.array(), 0, n);
         }
         zip.closeEntry();

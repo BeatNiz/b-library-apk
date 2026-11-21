@@ -28,10 +28,9 @@ final class WorkshopFonts {
   static String add(MainActivity a, android.net.Uri uri) throws Exception {
     String name = a.name(uri), suffix = name.toLowerCase(java.util.Locale.ROOT);
     if (!suffix.endsWith(".ttf") && !suffix.endsWith(".otf"))
-      throw new java.io.IOException("Selecciona una fuente TTF u OTF.");
+      throw new UiException("Selecciona una fuente TTF u OTF.");
     java.io.File dir = new java.io.File(a.getFilesDir(), "fonts");
-    if (!dir.isDirectory() && !dir.mkdirs())
-      throw new java.io.IOException("No se pudo crear la carpeta.");
+    if (!dir.isDirectory() && !dir.mkdirs()) throw new UiException("No se pudo crear la carpeta.");
     java.io.File stage = java.io.File.createTempFile("font-", ".tmp", dir);
     try {
       try (java.io.InputStream in = a.getContentResolver().openInputStream(uri);
@@ -41,7 +40,7 @@ final class WorkshopFonts {
       Typeface face = Typeface.createFromFile(stage);
       String base = new java.io.File(name).getName();
       java.io.File dest = new java.io.File(dir, base);
-      if (!stage.renameTo(dest)) throw new java.io.IOException("No se pudo guardar la fuente.");
+      if (!stage.renameTo(dest)) throw new UiException("No se pudo guardar la fuente.");
       faces.put(base, face);
       return base;
     } finally {

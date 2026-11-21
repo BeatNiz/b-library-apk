@@ -26,14 +26,55 @@ public class MainActivity extends Activity {
   int generation;
   PopupWindow noticePopup;
 
+  @Override
+  protected void attachBaseContext(Context base) {
+    super.attachBaseContext(I18n.wrap(base));
+  }
+
+  String t(String source, Object... args) {
+    return I18n.text(this, source, args);
+  }
+
+  String[] ts(String[] sources) {
+    String[] result = new String[sources.length];
+    for (int n = 0; n < result.length; n++) result[n] = t(sources[n]);
+    return result;
+  }
+
+  String error(Exception error) {
+    return UiException.message(this, error);
+  }
+
+  void language() {
+    String selected = I18n.language(this);
+    int checked = java.util.Arrays.asList(I18n.TAGS).indexOf(selected);
+    new AppDialogs(this)
+        .setTitle(t("Idioma de la app"))
+        .setSingleChoiceItems(
+            I18n.NAMES,
+            checked,
+            (dialog, n) -> {
+              dialog.dismiss();
+              if (!I18n.TAGS[n].equals(selected)) {
+                getSharedPreferences("ui", MODE_PRIVATE)
+                    .edit()
+                    .putString("language", I18n.TAGS[n])
+                    .commit();
+                recreate();
+              }
+            })
+        .setNegativeButton(t("Cancelar"), null)
+        .show();
+  }
+
   public void onCreate(Bundle state) {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
     setTheme(prism() ? R.style.PrismTheme : R.style.AstroTheme);
     super.onCreate(state);
     if (!Authorship.valid(Authorship.LABEL, Authorship.PROFILE)) {
       new AppDialogs(this)
-          .setMessage("La autoría de B-Library ha cambiado.")
-          .setPositiveButton("Cerrar", (d, w) -> finish())
+          .setMessage(t("La autoría de B-Library ha cambiado."))
+          .setPositiveButton(t("Cerrar"), (d, w) -> finish())
           .setCancelable(false)
           .show();
       return;
@@ -145,7 +186,7 @@ public class MainActivity extends Activity {
         break;
       case KeyEvent.KEYCODE_F:
         if (event.isCtrlPressed()) {
-          if (current.equals(reader.pe.active)) ask("Buscar en el PDF", "", reader.pe::search);
+          if (current.equals(reader.pe.active)) ask(t("Buscar en el PDF"), "", reader.pe::search);
           else reader.scenes(current);
           return true;
         }
@@ -223,7 +264,7 @@ public class MainActivity extends Activity {
     new AppDialogs(this)
         .setTitle(title)
         .setItems(items, (d, i) -> select.accept(i))
-        .setNegativeButton("Cerrar", null)
+        .setNegativeButton(t("Cerrar"), null)
         .show();
   }
 
@@ -241,17 +282,17 @@ public class MainActivity extends Activity {
     new AppDialogs(this)
         .setTitle(title)
         .setView(form)
-        .setPositiveButton("Aceptar", (d, i) -> save.accept(field.getText().toString().trim()))
-        .setNegativeButton("Cancelar", null)
+        .setPositiveButton(t("Aceptar"), (d, i) -> save.accept(field.getText().toString().trim()))
+        .setNegativeButton(t("Cancelar"), null)
         .show();
   }
 
   void confirm(String text, Runnable ok) {
     new AppDialogs(this)
-        .setTitle("Confirmar")
+        .setTitle(t("Confirmar"))
         .setMessage(text)
-        .setPositiveButton("Continuar", (d, i) -> ok.run())
-        .setNegativeButton("Cancelar", null)
+        .setPositiveButton(t("Continuar"), (d, i) -> ok.run())
+        .setNegativeButton(t("Cancelar"), null)
         .show();
   }
 
@@ -269,9 +310,9 @@ public class MainActivity extends Activity {
   void fail(Exception e) {
     if (!isDestroyed())
       new AppDialogs(this)
-          .setTitle("Operación incompleta")
-          .setMessage(e.getLocalizedMessage() == null ? e.toString() : e.getLocalizedMessage())
-          .setPositiveButton("Cerrar", null)
+          .setTitle(t("Operación incompleta"))
+          .setMessage(error(e))
+          .setPositiveButton(t("Cerrar"), null)
           .show();
   }
 
@@ -295,11 +336,11 @@ public class MainActivity extends Activity {
     android.os.CancellationSignal signal = new android.os.CancellationSignal();
     ProgressDialog dialog = new ProgressDialog(this);
     dialog.setCustomTitle(AppDialogs.header(this, "B-Library"));
-    dialog.setMessage("Procesando…");
+    dialog.setMessage(t("Procesando…"));
     dialog.setIndeterminate(true);
     dialog.setCancelable(false);
     if (cancelable)
-      dialog.setButton(ProgressDialog.BUTTON_NEGATIVE, "Cancelar", (d, w) -> signal.cancel());
+      dialog.setButton(ProgressDialog.BUTTON_NEGATIVE, t("Cancelar"), (d, w) -> signal.cancel());
     dialog.show();
     if (cancelable)
       dialog
@@ -307,7 +348,7 @@ public class MainActivity extends Activity {
           .setOnClickListener(
               v -> {
                 signal.cancel();
-                dialog.setMessage("Finalizando la cancelación…");
+                dialog.setMessage(t("Finalizando la cancelación…"));
                 dialog.getButton(ProgressDialog.BUTTON_NEGATIVE).setEnabled(false);
               });
     worker.execute(
@@ -329,7 +370,7 @@ public class MainActivity extends Activity {
                   if (!isDestroyed()) {
                     dialog.dismiss();
                     if (e instanceof android.os.OperationCanceledException)
-                      notice("Operación cancelada. Se conservan los pasos terminados.");
+                      notice(t("Operación cancelada. Se conservan los pasos terminados."));
                     else fail(e);
                   }
                 });
@@ -376,7 +417,7 @@ public class MainActivity extends Activity {
   void read(String id, int page) {
     if (!file(id).isFile()) {
       confirm(
-          "¿Localizar el documento de " + title(id) + "?",
+          t("¿Localizar el documento de %1$s?", title(id)),
           () -> {
             files.locate = id;
             files.pick(Transfers.LOCATE, "*/*", false);

@@ -39,31 +39,41 @@ final class GuidedTour {
 
   void start() {
     if (a.current == null) {
-      add(find(a.root, "Añadir"), "Añade uno o varios PDF, CBZ o CBR con el selector de Android.");
-      add(find(a.root, "Filtros"), "Combina carpeta, formato, favoritos y estado de lectura.");
       add(
-          find(a.root, "Más"),
-          "Seleccionar varios permite marcar, agrupar, mover o retirar los títulos elegidos."
-              + " Los talleres están en Talleres; los respaldos y ajustes, en Más.");
+          find(a.root, a.t("Añadir")),
+          a.t("Añade uno o varios PDF, CBZ o CBR con el selector de Android."));
       add(
-          find(a.root, "Más"),
-          "Vista de biblioteca ofrece portadas y detalles con columnas. Gestionar carpetas permite"
-              + " ordenar una serie y marcar toda su rama.");
+          find(a.root, a.t("Filtros")),
+          a.t("Combina carpeta, formato, favoritos y estado de lectura."));
+      add(
+          find(a.root, a.t("Más")),
+          a.t(
+              "Seleccionar varios permite marcar, agrupar, mover o retirar los títulos elegidos."
+                  + " Los talleres están en Talleres; los respaldos y ajustes, en Más."));
+      add(
+          find(a.root, a.t("Más")),
+          a.t(
+              "Vista de biblioteca ofrece portadas y detalles con columnas. Gestionar carpetas"
+                  + " permite ordenar una serie y marcar toda su rama."));
     } else {
       add(
-          find(a.root, "Opciones"),
-          "Opciones reúne manga, doble página, miniaturas, escenas, rotulación y el editor PDF.");
+          find(a.root, a.t("Opciones")),
+          a.t(
+              "Opciones reúne manga, doble página, miniaturas, escenas, rotulación y el editor"
+                  + " PDF."));
       add(
           a.reader.view,
-          "Desliza para pasar de página, pellizca para ampliar y arrastra para desplazarte. En"
-              + " pantalla completa, toca la página para salir.");
+          a.t(
+              "Desliza para pasar de página, pellizca para ampliar y arrastra para desplazarte. En"
+                  + " pantalla completa, toca la página para salir."));
       add(
-          find(a.root, "Escenas"),
-          "Guarda escenas con nombres y etiquetas. Puedes buscarlas, editarlas o gestionar varias a"
-              + " la vez.");
+          find(a.root, a.t("Escenas")),
+          a.t(
+              "Guarda escenas con nombres y etiquetas. Puedes buscarlas, editarlas o gestionar"
+                  + " varias a la vez."));
       add(
-          find(a.root, "‹ Biblioteca"),
-          "Regresa a tu colección. Tu página y preferencias se conservan.");
+          find(a.root, a.t("‹ Biblioteca")),
+          a.t("Regresa a tu colección. Tu página y preferencias se conservan."));
     }
     if (targets.isEmpty()) return;
     dialog = new Dialog(a);
@@ -138,16 +148,17 @@ final class GuidedTour {
     card.setPadding(a.dp(16), a.dp(12), a.dp(16), a.dp(12));
     card.setBackgroundColor(a.prism() ? 0xff181818 : 0xff191f28);
     card.addView(
-        a.label("Tutorial · " + (step + 1) + " / " + targets.size(), 18, MainActivity.AMBER));
+        a.label(a.t("Tutorial · ") + (step + 1) + " / " + targets.size(), 18, MainActivity.AMBER));
     card.addView(a.label(messages.get(step), 16, MainActivity.PAPER));
     LinearLayout buttons = new LinearLayout(a);
-    Button prev = a.button("Anterior", () -> advance(-1));
+    Button prev = a.button(a.t("Anterior"), () -> advance(-1));
     prev.setEnabled(step > 0);
     a.equal(buttons, prev);
-    a.equal(buttons, a.button("Omitir", () -> dialog.dismiss()));
+    a.equal(buttons, a.button(a.t("Omitir"), () -> dialog.dismiss()));
     a.equal(
         buttons,
-        a.button(step + 1 == targets.size() ? "Entendido" : "Siguiente", () -> advance(1)));
+        a.button(
+            step + 1 == targets.size() ? a.t("Entendido") : a.t("Siguiente"), () -> advance(1)));
     card.addView(buttons);
     FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
     lp.bottomMargin = a.dp(24);
