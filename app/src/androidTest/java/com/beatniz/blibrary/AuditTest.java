@@ -332,6 +332,7 @@ public class AuditTest {
     assertEquals(2, a.reader.ht.layers().getJSONArray("0").length());
     String initial = a.reader.ht.layers().toString();
     main(() -> a.reader.ht.open());
+    click("Capas y cambios");
     click("Editar o quitar capa");
     click("2. text BeatNiz");
     click("Editar texto");
@@ -339,6 +340,7 @@ public class AuditTest {
     click("ACEPTAR");
     assertTrue(a.reader.ht.layers().toString().contains("Astro Skull"));
     main(() -> a.reader.ht.open());
+    click("Capas y cambios");
     click("Deshacer");
     assertEquals(initial, a.reader.ht.layers().toString());
     main(() -> a.reader.ht.history(true));
@@ -929,6 +931,7 @@ public class AuditTest {
     String id = pdf("Tools.pdf");
     read(id, 0);
     main(() -> a.reader.ht.open());
+    click("Ajustes del taller");
     click("Grosor del pincel");
     input("73");
     click("Aceptar");
@@ -1060,5 +1063,80 @@ public class AuditTest {
     pointer(single, 0, 1, xy[0], xy[1], 0);
     pointer(single, 1, 1, xy[0], xy[1], 0);
     assertEquals(1, calls[0]);
+  }
+
+  @Test
+  public void friendlyNavigationAndCompactLibrary() throws Exception {
+    main(a::library);
+    waitFor(
+        () ->
+            find(
+                    instr.getUiAutomation().getRootInActiveWindow(),
+                    "Elegir mi primer documento",
+                    false)
+                != null);
+    String first = pdf("Una aventura entre estrellas.pdf");
+    pdf("Historias para volver a leer.pdf");
+    read(first, 1);
+    main(a::library);
+    instr.waitForIdleSync();
+    SystemClock.sleep(600);
+    Bitmap shot = instr.getUiAutomation().takeScreenshot();
+    try (OutputStream out = new FileOutputStream(new File(output, "ui-library.png"))) {
+      shot.compress(Bitmap.CompressFormat.PNG, 100, out);
+    }
+    shot.recycle();
+    click("Más");
+    click("Vista y apariencia");
+    click("Vista de biblioteca");
+    click("Lista");
+    assertEquals(0, a.shelf.getInt("columns", -1));
+    click("Talleres");
+    click("Rotular un documento");
+    click("Una aventura entre estrellas.pdf");
+    click("Pincel");
+    screenshot("ui-reader-tool");
+    click("Listo");
+    assertNull(a.reader.view.tool);
+    main(
+        () -> {
+          a.reader.ht.draw("Pincel");
+          a.onBackPressed();
+          assertNull(a.reader.view.tool);
+          assertEquals(first, a.current);
+          a.reader.full = true;
+        });
+    read(first, 1);
+    main(a::onBackPressed);
+    waitFor(() -> a.reader.view.page != null && !a.reader.full);
+    assertEquals(first, a.current);
+    main(a::library);
+    click("Favoritos");
+    assertTrue(a.collection.visible.isEmpty());
+    click("Mostrar toda la colección");
+    assertEquals(2, a.collection.visible.size());
+    main(
+        () ->
+            a.setRequestedOrientation(
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE));
+    waitFor(
+        () ->
+            a.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE);
+    instr.waitForIdleSync();
+    SystemClock.sleep(600);
+    assertNotNull(find(instr.getUiAutomation().getRootInActiveWindow(), "Más", false));
+    shot = instr.getUiAutomation().takeScreenshot();
+    try (OutputStream out = new FileOutputStream(new File(output, "ui-landscape.png"))) {
+      shot.compress(Bitmap.CompressFormat.PNG, 100, out);
+    }
+    shot.recycle();
+    main(
+        () ->
+            a.setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT));
+    waitFor(
+        () ->
+            a.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_PORTRAIT);
   }
 }

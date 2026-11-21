@@ -2,7 +2,9 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Ediciones 0.4.0
+## Ediciones 0.5.0
+
+Actualización **0.5.0**: biblioteca con accesos a Todos, Favoritos, En lectura e Historial; tarjeta de continuación; búsqueda con borrado; menús agrupados en Más; Talleres con elección de documento; botón visible de gestión por título y estados vacíos con acciones. El lector incorpora accesos rápidos y una barra de herramienta activa con Listo. La cabecera se compacta en horizontal y los controles táctiles miden al menos 48 dp. Validación: `verification/ui-0.5.0.txt`.
 
 Actualización **0.4.0**: grosor de pincel de 1–512 píxeles, vista previa del trazo y recuadro, edición de texto al tocarlo, zoom numérico (25–1200 %) conservado entre páginas, desactivación de herramientas y atajos de teclado adicionales. Un pellizco con una herramienta activa amplía sin guardar marcas accidentales. La comprobación final se registra en `verification/parity-0.4.0.txt`.
 
@@ -14,11 +16,11 @@ La comprobación de autoría verifica el texto y destino de BeatNiz mediante SHA
 
 ## Biblioteca y lector
 
-Pulsa **Añadir** para elegir uno o varios PDF, CBZ o CBR con el selector de Android. **Más → Importar carpeta** recorre sus subcarpetas. Cada libro tiene una copia privada disponible sin conexión. Un CBR se descomprime durante la importación y se guarda internamente como ZIP para acceder a sus páginas en orden natural. Para un PDF protegido, selecciona el archivo individualmente e introduce la contraseña. La copia de lectura privada queda descifrada.
+Pulsa **Añadir** para elegir uno o varios PDF, CBZ o CBR con el selector de Android. **Más → Importar y respaldar → Importar carpeta** recorre sus subcarpetas. Cada libro tiene una copia privada disponible sin conexión. Un CBR se descomprime durante la importación y se guarda internamente como ZIP para acceder a sus páginas en orden natural. Para un PDF protegido, selecciona el archivo individualmente e introduce la contraseña. La copia de lectura privada queda descifrada.
 
 Toca una portada o una fila para leer. Desliza para pasar de página, pellizca para ampliar y arrastra la página ampliada para desplazarte. El contador permite ir a una página. **Opciones** incluye miniaturas, ajuste al ancho, pantalla completa, páginas dobles, sentido manga y escenas con nombre y etiquetas. Toca la página para salir de pantalla completa. Las preferencias de sentido, pliego y progreso se guardan por libro.
 
-Mantén pulsado un título para editar su ficha, favorito y estado, localizar el original o retirar su copia privada. **Colección** combina filtros de formato, carpeta y estado con la búsqueda. **Más** reúne el historial, la gestión múltiple, las carpetas, el orden de tomos y las vistas de lista y portadas. En una serie, la última página permite continuar con el siguiente tomo.
+Mantén pulsado un título para editar su ficha, favorito y estado, localizar el original o retirar su copia privada. **Filtros** combina filtros de formato, carpeta y estado con la búsqueda. **Más** agrupa organización, respaldos, vista y apariencia. **Talleres** abre la rotulación, el editor PDF y el conversor. En una serie, la última página permite continuar con el siguiente tomo.
 
 **Vista de biblioteca → Detalles** muestra la ficha, formato, página, fecha de finalización y ubicación en columnas desplazables. **Columnas…** guarda los campos visibles. La ficha permite cambiar también la página de reanudación y el estado. **Marcas de carpetas** recuerda el alcance de favoritos y leído. Renombrar una carpeta conserva su jerarquía, marcas y fechas. Solo se pueden eliminar carpetas virtuales vacías.
 
@@ -38,7 +40,7 @@ El taller recuerda fuente, tamaño y tinta y dispone de deshacer y rehacer hasta
 
 ## Revisión de equivalencia
 
-[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 26 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
+[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 27 pruebas instrumentadas aprobadas en cada edición, recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
 
 La batería Android cubre importación, biblioteca, filtros, carpetas, selección, lectura, escenas, historial, rotulación, edición PDF, conversión, respaldos, impresión PDF y recuperación de movimientos interrumpidos. Se comprueban los documentos reabiertos, el contenido, los píxeles, la orientación, las fuentes, las páginas y los metadatos. `AuditTest` solo admite un emulador desechable y limpia su catálogo de prueba; no debe ejecutarse sobre una colección personal.
 

@@ -347,11 +347,16 @@ final class PdfTools {
   }
 
   void area(String mode, int pg) {
+    r.toolHint(
+        mode
+            + "\n"
+            + (mode.equals("Nota") ? "Toca el lugar de la nota" : "Arrastra sobre el pasaje"));
     r.view.previewMode = null;
-    a.notice(mode.equals("Nota") ? "Toca el lugar de la nota." : "Arrastra sobre el pasaje.");
+
     r.view.tool =
         (x, y, xx, yy, color) -> {
           r.view.tool = null;
+          r.toolHint(null);
           if (mode.equals("Seleccionar")) {
             a.job(
                 () -> {

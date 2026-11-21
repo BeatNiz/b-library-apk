@@ -17,6 +17,7 @@ final class Reader {
   String id;
   int index, count, step;
   PageView view;
+  View toolHint;
 
   Reader(MainActivity a) {
     this.a = a;
@@ -38,6 +39,7 @@ final class Reader {
   }
 
   void show(String key, int requested, Runnable onReady) {
+    a.dismissNotice();
     float previousZoom = key.equals(id) && view != null ? view.zoom : 1;
     id = key;
     a.current = key;
@@ -62,6 +64,11 @@ final class Reader {
         });
     a.root.addView(image, new LinearLayout.LayoutParams(-1, 0, 1));
     TextView status = a.label("Abriendo…", 15, MainActivity.AMBER);
+    status.setMaxLines(2);
+    status.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    status.setMinHeight(a.dp(48));
+    status.setGravity(Gravity.CENTER_VERTICAL);
+    status.setContentDescription("Página actual. Toca para ir a otra página.");
     a.root.addView(status);
     if (full)
       status.setOnClickListener(
@@ -132,6 +139,27 @@ final class Reader {
                     e.putString("state." + key, "En lectura");
                   e.apply();
                   pe.matches(image, key, start);
+                  if (!full && a.getResources().getConfiguration().screenHeightDp >= 500) {
+                    HorizontalScrollView shortcuts = new HorizontalScrollView(a);
+                    shortcuts.setHorizontalScrollBarEnabled(false);
+                    LinearLayout quick = new LinearLayout(a);
+                    quick.addView(a.button("Miniaturas", this::thumbs));
+                    quick.addView(a.button("Zoom", this::zoomMenu));
+                    quick.addView(
+                        a.button(
+                            "Marcar",
+                            () -> {
+                              if (step == 2)
+                                a.menu(
+                                    "Marcar página",
+                                    new String[] {"" + (index + 1), "" + (index + 2)},
+                                    n -> mark(id, index + n));
+                              else mark(id, index);
+                            }));
+                    quick.addView(a.button("Herramientas", this::tools));
+                    shortcuts.addView(quick);
+                    a.root.addView(shortcuts);
+                  }
                   image.forward = () -> move(!rtl);
                   image.back = () -> move(rtl);
                   LinearLayout nav = new LinearLayout(a);
@@ -192,6 +220,58 @@ final class Reader {
         });
   }
 
+  void toolHint(String label) {
+    if (toolHint != null) a.root.removeView(toolHint);
+    toolHint = null;
+    if (label == null) {
+      a.dismissNotice();
+      return;
+    }
+    LinearLayout bar = new LinearLayout(a);
+    bar.setGravity(Gravity.CENTER_VERTICAL);
+    bar.addView(a.label(label, 14, MainActivity.AMBER), new LinearLayout.LayoutParams(0, -2, 1));
+    bar.addView(
+        a.button(
+            "Listo",
+            () -> {
+              view.tool = null;
+              view.stroke = null;
+              view.invalidate();
+              toolHint(null);
+            }));
+    a.root.addView(bar, full ? 0 : 1);
+    toolHint = bar;
+  }
+
+  void tools() {
+    List<String> choices =
+        new ArrayList<>(
+            Arrays.asList(
+                "Rotular", "Deshacer rotulación", "Rehacer rotulación", "Desactivar herramienta"));
+    if (id.endsWith(".pdf")) choices.add("Editor PDF");
+    a.menu(
+        "Herramientas del documento",
+        choices.toArray(new String[0]),
+        n -> {
+          if (n == 0) {
+            pe.active = null;
+            show(id, index, ht::open);
+          }
+          if (n == 1 || n == 2) {
+            if (ht.history(n == 2)) ht.preview();
+            else a.notice("No hay cambios disponibles.");
+          }
+          if (n == 3) {
+            view.tool = null;
+            view.stroke = null;
+            toolHint(null);
+            view.invalidate();
+            a.notice("Puedes deslizar para leer.");
+          }
+          if (n == 4) pe.menu();
+        });
+  }
+
   void options() {
     if (view.page == null) {
       a.notice("Espera a que se abra la página.");
@@ -225,6 +305,7 @@ final class Reader {
           if (i == options.size() - 2) {
             view.tool = null;
             view.stroke = null;
+            toolHint(null);
             return;
           }
           if (i == options.size() - 1) {

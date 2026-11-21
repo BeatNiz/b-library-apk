@@ -127,6 +127,10 @@ final class Workshop {
   }
 
   void open() {
+    openMenu(new int[] {0, 1, 2, 3, 15, 16, 17, 13, 14});
+  }
+
+  void openMenu(int[] selection) {
     if (r.flag("spread")) {
       r.toggle("spread");
       a.notice("Taller en página individual. Vuelve a abrirlo para editar.");
@@ -148,17 +152,32 @@ final class Workshop {
       "Rehacer",
       "Grosor del pincel",
       "Zoom y ajuste",
-      "Desactivar herramienta"
+      "Desactivar herramienta",
+      "Ajustes del taller",
+      "Capas y cambios",
+      "Proyecto y exportación"
     };
+    String[] choices = new String[selection.length];
+    for (int n = 0; n < choices.length; n++) choices[n] = ops[selection[n]];
     a.menu(
         "HT · Taller de rotulación",
-        ops,
-        i -> {
+        choices,
+        selected -> {
+          int i = selection[selected];
           if (i < 4) {
             draw(ops[i]);
             return;
           }
           switch (i) {
+            case 15:
+              openMenu(new int[] {4, 5, 12});
+              break;
+            case 16:
+              openMenu(new int[] {6, 7, 11});
+              break;
+            case 17:
+              openMenu(new int[] {8, 9, 10});
+              break;
             case 4:
               a.ask(
                   "Color hexadecimal",
@@ -237,6 +256,7 @@ final class Workshop {
             case 14:
               r.view.tool = null;
               r.view.stroke = null;
+              r.toolHint(null);
               break;
             case 11:
               if (history(true)) preview();
@@ -257,6 +277,12 @@ final class Workshop {
   }
 
   void draw(String mode) {
+    r.toolHint(
+        (mode.equals("Pincel") ? "Pincel · " + brushWidth + " px" : mode)
+            + "\n"
+            + (mode.equals("Tomar color")
+                ? "Toca el color de la página"
+                : "Arrastra sobre la página"));
     r.view.previewMode = mode;
     r.view.previewColor = ink;
     try {
@@ -265,14 +291,14 @@ final class Workshop {
       a.fail(ex);
       return;
     }
-    a.notice(
-        mode.equals("Tomar color") ? "Toca el color de la página." : "Arrastra sobre la página.");
+
     r.view.tool =
         (x, y, xx, yy, color) -> {
           if (mode.equals("Tomar color")) {
             ink = color;
             a.shelf.edit().putInt("workshopInk", ink).apply();
             r.view.tool = null;
+            r.toolHint(null);
             a.notice(hex(ink));
             return;
           }

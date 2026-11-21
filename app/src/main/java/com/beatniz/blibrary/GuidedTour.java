@@ -40,11 +40,11 @@ final class GuidedTour {
   void start() {
     if (a.current == null) {
       add(find(a.root, "Añadir"), "Añade uno o varios PDF, CBZ o CBR con el selector de Android.");
-      add(find(a.root, "Colección"), "Combina carpeta, formato, favoritos y estado de lectura.");
+      add(find(a.root, "Filtros"), "Combina carpeta, formato, favoritos y estado de lectura.");
       add(
           find(a.root, "Más"),
           "Seleccionar varios permite marcar, agrupar, mover o retirar los títulos elegidos."
-              + " También encontrarás los talleres, respaldos y ajustes.");
+              + " Los talleres están en Talleres; los respaldos y ajustes, en Más.");
       add(
           find(a.root, "Más"),
           "Vista de biblioteca ofrece portadas y detalles con columnas. Gestionar carpetas permite"

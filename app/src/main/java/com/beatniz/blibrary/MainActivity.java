@@ -134,6 +134,7 @@ public class MainActivity extends Activity {
       case KeyEvent.KEYCODE_ESCAPE:
         if (reader.view.tool != null) {
           reader.view.tool = null;
+          reader.toolHint(null);
           return true;
         }
         if (reader.full) {
@@ -187,8 +188,27 @@ public class MainActivity extends Activity {
     Button b = new Button(this);
     b.setText(title);
     b.setAllCaps(false);
+    b.setTextSize(14);
+    b.setMinHeight(dp(48));
+    b.setMinimumHeight(dp(48));
     b.setOnClickListener(v -> action.run());
     return b;
+  }
+
+  Button primary(String title, Runnable action) {
+    Button b = button(title, action);
+    b.setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(prism() ? 0xffdedede : AMBER));
+    b.setTextColor(INK);
+    return b;
+  }
+
+  @Override
+  public void onConfigurationChanged(android.content.res.Configuration config) {
+    super.onConfigurationChanged(config);
+    if (collection == null || reader == null) return;
+    if (current == null) collection.show();
+    else reader.show(current, reader.index);
   }
 
   void equal(LinearLayout row, View v) {
@@ -233,6 +253,11 @@ public class MainActivity extends Activity {
         .setPositiveButton("Continuar", (d, i) -> ok.run())
         .setNegativeButton("Cancelar", null)
         .show();
+  }
+
+  void dismissNotice() {
+    if (noticePopup != null) noticePopup.dismiss();
+    noticePopup = null;
   }
 
   void notice(String msg) {
@@ -363,7 +388,15 @@ public class MainActivity extends Activity {
   }
 
   public void onBackPressed() {
-    if (current != null) library();
+    if (current != null && reader.view.tool != null) {
+      reader.view.tool = null;
+      reader.view.stroke = null;
+      reader.view.invalidate();
+      reader.toolHint(null);
+    } else if (current != null && reader.full) {
+      reader.full = false;
+      reader.show(current, reader.index);
+    } else if (current != null) library();
     else super.onBackPressed();
   }
 

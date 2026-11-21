@@ -1,0 +1,32 @@
+B-Library 0.5.0 (versionCode 7) — 2026-11-21
+
+Cambios de uso:
+- Biblioteca, Talleres y Más como navegación principal.
+- Añadir destacado, búsqueda con borrado y accesos a favoritos/lecturas/historial.
+- Continuar leyendo visible, contador de resultados y recuperación de filtros.
+- Portadas iniciales y gestión visible por título, sin exigir pulsación larga.
+- Menús de biblioteca y rotulación agrupados por tarea.
+- Acceso a talleres eligiendo un documento compatible de la biblioteca.
+- Miniaturas, zoom, marcas y herramientas a mano en el lector.
+- Herramienta activa con instrucciones y Listo; Atrás sale primero de herramienta
+  o pantalla completa. Las instrucciones no ocultan los controles de lectura.
+- Biblioteca compacta en horizontal; cabecera y búsqueda adaptadas al espacio.
+- Botones de al menos 48 dp y etiquetas de accesibilidad en controles de gestión.
+
+Comprobación:
+- Compilación de ambas ediciones: correcta. Lint: 0 errores, 27 advertencias.
+- Suite completa: 27 pruebas aprobadas por edición en emulador Android 16.
+- Tras los ajustes finales de compactación, avisos, instrucciones y Atrás, se
+  repitió friendlyNavigationAndCompactLibrary con éxito en ambas ediciones.
+- Ese recorrido comprueba biblioteca vacía, documentos, vista, taller, Listo,
+  Atrás, filtros y rotación; genera capturas para inspección visual.
+- Inspección de Astro y Pink Floyd, biblioteca en vertical/horizontal y lector.
+- Samsung SM-A165M: actualización conservando paquetes y datos, apertura de
+  ambas ediciones e inspección de la biblioteca. Copias de seguridad previas y
+  verificación SHA-256 de archivos/preferencias tras actualizar.
+- Un bloqueo de System UI del emulador invalidó la primera ejecución; se
+  recuperó y se repitió la validación. No corresponde a un cierre de B-Library.
+
+No se hizo un estudio con usuarios ni se probaron todos los tamaños de pantalla
+y escalas de texto posibles. Se conservan las adaptaciones de plataforma del
+informe parity-0.4.0.txt.
