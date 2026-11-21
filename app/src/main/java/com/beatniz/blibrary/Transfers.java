@@ -342,7 +342,7 @@ final class Transfers {
           names[names.length - 3] = "Estado";
           names[names.length - 2] = "Página";
           names[names.length - 1] = "Fecha de finalización";
-          new AlertDialog.Builder(a)
+          new AppDialogs(a)
               .setTitle("Campos del listado")
               .setMultiChoiceItems(names, fields, (dlg, n, on) -> fields[n] = on)
               .setPositiveButton("Vista previa", (d, w) -> previewList(fields))
@@ -413,7 +413,7 @@ final class Transfers {
     view.setTextIsSelectable(true);
     view.setPadding(a.dp(16), a.dp(8), a.dp(16), a.dp(8));
     scroll.addView(view);
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Vista previa del listado")
         .setView(scroll)
         .setPositiveButton(
@@ -468,7 +468,7 @@ final class Transfers {
     Uri u = list.get(i);
     EditText input = new EditText(a);
     input.setInputType(129);
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Contraseña de " + a.name(u))
         .setView(input)
         .setPositiveButton(
@@ -628,7 +628,7 @@ final class Transfers {
     }
     String[] names = new String[images.size()];
     for (int i = 0; i < images.size(); i++) names[i] = (i + 1) + ". " + a.name(images.get(i));
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Orden de páginas")
         .setItems(
             names,

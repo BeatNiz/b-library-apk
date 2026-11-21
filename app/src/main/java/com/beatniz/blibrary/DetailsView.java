@@ -48,7 +48,7 @@ final class DetailsView {
   static void columns(MainActivity a) {
     boolean[] chosen = selection(a);
     AlertDialog dialog =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Columnas visibles")
             .setMultiChoiceItems(labels(), chosen, (d, n, on) -> chosen[n] = on)
             .setNeutralButton("Mostrar todo", null)

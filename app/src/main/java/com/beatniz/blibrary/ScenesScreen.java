@@ -61,7 +61,7 @@ final class ScenesScreen {
     List<String> keys = keys();
     String[] names = new String[keys.size()];
     for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Escenas" + (tag.isEmpty() ? "" : " · " + tag))
         .setItems(
             names,
@@ -131,7 +131,7 @@ final class ScenesScreen {
     boolean[] checked = new boolean[keys.size()];
     for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
     AlertDialog dialog =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Seleccionar escenas")
             .setMultiChoiceItems(names, checked, (d, n, b) -> checked[n] = b)
             .setNeutralButton("Todas", null)

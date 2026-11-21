@@ -24,13 +24,14 @@ public class MainActivity extends Activity {
   Organize organize;
   String current;
   int generation;
+  PopupWindow noticePopup;
 
   public void onCreate(Bundle state) {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
     setTheme(prism() ? R.style.PrismTheme : R.style.AstroTheme);
     super.onCreate(state);
     if (!Authorship.valid(Authorship.LABEL, Authorship.PROFILE)) {
-      new AlertDialog.Builder(this)
+      new AppDialogs(this)
           .setMessage("La autoría de B-Library ha cambiado.")
           .setPositiveButton("Cerrar", (d, w) -> finish())
           .setCancelable(false)
@@ -153,7 +154,7 @@ public class MainActivity extends Activity {
   }
 
   void menu(String title, String[] items, Choice select) {
-    new AlertDialog.Builder(this)
+    new AppDialogs(this)
         .setTitle(title)
         .setItems(items, (d, i) -> select.accept(i))
         .setNegativeButton("Cerrar", null)
@@ -168,16 +169,20 @@ public class MainActivity extends Activity {
     EditText field = new EditText(this);
     field.setText(value);
     field.selectAll();
-    new AlertDialog.Builder(this)
+    LinearLayout form = new LinearLayout(this);
+    form.setPadding(dp(24), dp(8), dp(24), dp(8));
+    form.addView(field, new LinearLayout.LayoutParams(-1, -2));
+    new AppDialogs(this)
         .setTitle(title)
-        .setView(field)
+        .setView(form)
         .setPositiveButton("Aceptar", (d, i) -> save.accept(field.getText().toString().trim()))
         .setNegativeButton("Cancelar", null)
         .show();
   }
 
   void confirm(String text, Runnable ok) {
-    new AlertDialog.Builder(this)
+    new AppDialogs(this)
+        .setTitle("Confirmar")
         .setMessage(text)
         .setPositiveButton("Continuar", (d, i) -> ok.run())
         .setNegativeButton("Cancelar", null)
@@ -185,12 +190,14 @@ public class MainActivity extends Activity {
   }
 
   void notice(String msg) {
-    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+    if (isFinishing() || isDestroyed()) return;
+    if (noticePopup != null) noticePopup.dismiss();
+    noticePopup = AppDialogs.notice(this, msg);
   }
 
   void fail(Exception e) {
     if (!isDestroyed())
-      new AlertDialog.Builder(this)
+      new AppDialogs(this)
           .setTitle("Operación incompleta")
           .setMessage(e.getLocalizedMessage() == null ? e.toString() : e.getLocalizedMessage())
           .setPositiveButton("Cerrar", null)
@@ -216,7 +223,7 @@ public class MainActivity extends Activity {
   <T> void runJob(Work<T> work, Done<T> done, boolean cancelable) {
     android.os.CancellationSignal signal = new android.os.CancellationSignal();
     ProgressDialog dialog = new ProgressDialog(this);
-    dialog.setTitle("B-Library");
+    dialog.setCustomTitle(AppDialogs.header(this, "B-Library"));
     dialog.setMessage("Procesando…");
     dialog.setIndeterminate(true);
     dialog.setCancelable(false);
@@ -312,6 +319,12 @@ public class MainActivity extends Activity {
   public void onBackPressed() {
     if (current != null) library();
     else super.onBackPressed();
+  }
+
+  @Override
+  protected void onPause() {
+    if (noticePopup != null) noticePopup.dismiss();
+    super.onPause();
   }
 
   protected void onSaveInstanceState(Bundle b) {

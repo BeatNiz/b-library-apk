@@ -428,7 +428,7 @@ final class CollectionScreen {
     boolean[] checked = new boolean[names.length];
     for (int n = 0; n < names.length; n++) names[n] = a.title(recent.get(n));
     AlertDialog dialog =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Gestionar historial")
             .setMultiChoiceItems(names, checked, (d, n, b) -> checked[n] = b)
             .setNeutralButton("Seleccionar todo", null)
@@ -561,7 +561,7 @@ final class CollectionScreen {
     status.setSelection(Arrays.asList(LibraryData.states).indexOf(state(id)));
     form.addView(status);
     AlertDialog dialog =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Ficha bibliográfica")
             .setView(scroll)
             .setPositiveButton("Guardar", null)

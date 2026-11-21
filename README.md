@@ -4,6 +4,8 @@ Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tableta
 
 ## Ediciones 0.3.0
 
+Actualización **0.3.1**: menús, formularios, confirmaciones y progreso con superficies, emblema y tipografía de la edición activa. Los avisos breves aparecen dentro de la app, se pueden cerrar y respetan el tiempo de lectura de accesibilidad. El selector de documentos y la impresión conservan la interfaz del sistema Android.
+
 **Astro Skull** conserva el paquete `com.beatniz.blibrary` y puede actualizar la instalación anterior. **Pink Floyd** usa `com.beatniz.blibrary.pinkfloyd`, un icono propio basado en el SVG del escritorio, la ilustración del prisma, superficies negras y de grafito, controles grises y título serif. Ambas comparten todas las clases funcionales y se pueden instalar juntas. Cada paquete tiene su colección privada; los documentos y las copias `.blibrary` permiten transferirla. El selector de apariencia sigue disponible en ambas ediciones.
 
 La comprobación de autoría verifica el texto y destino de BeatNiz mediante SHA-256. En Android, la firma APK cumple el papel de identidad del paquete; las propiedades del ejecutable PE de Windows no se trasladan.

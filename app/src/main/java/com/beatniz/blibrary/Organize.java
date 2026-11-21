@@ -194,7 +194,7 @@ final class Organize {
     boolean[] chosen = {
       a.shelf.getBoolean("recursiveFavorites", false), a.shelf.getBoolean("recursiveRead", true)
     };
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Marcas de carpetas")
         .setMultiChoiceItems(
             new String[] {"Favoritos incluye toda la rama", "Leído incluye toda la rama"},
@@ -292,7 +292,7 @@ final class Organize {
   void order(String dir, List<String> ids) {
     String[] names = new String[ids.size()];
     for (int i = 0; i < names.length; i++) names[i] = (i + 1) + ". " + a.title(ids.get(i));
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Ordenar tomos")
         .setItems(
             names,
@@ -327,7 +327,7 @@ final class Organize {
     boolean[] checked = new boolean[names.length];
     for (int i = 0; i < names.length; i++) names[i] = a.title(ids.get(i));
     AlertDialog d =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Seleccionar títulos")
             .setMultiChoiceItems(names, checked, (dialog, i, b) -> checked[i] = b)
             .setNeutralButton("Todos", null)

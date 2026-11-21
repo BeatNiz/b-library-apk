@@ -319,7 +319,7 @@ final class Reader {
           }
         });
     AlertDialog dlg =
-        new AlertDialog.Builder(a)
+        new AppDialogs(a)
             .setTitle("Miniaturas")
             .setView(grid)
             .setNegativeButton("Cerrar", null)
@@ -349,7 +349,7 @@ final class Reader {
     tags.setText(old.optString("tags"));
     form.addView(name);
     form.addView(tags);
-    new AlertDialog.Builder(a)
+    new AppDialogs(a)
         .setTitle("Escena · Página " + (pg + 1))
         .setView(form)
         .setPositiveButton(

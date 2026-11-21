@@ -1,0 +1,15 @@
+B-Library 0.3.1, versionCode 5 — 2026-11-21
+
+Diálogos propios de cada edición: fondo, borde, emblema, encabezado y botones.
+Se conserva el comportamiento Android de listas, selección, teclado y foco.
+Avisos integrados con cierre manual y tiempo de accesibilidad; se retiran al salir.
+Selector de documentos e impresión: interfaces del sistema Android.
+
+Compilación de ambas ediciones: correcta.
+Lint: 0 errores, 27 advertencias por edición (API, dependencias y advertencias previas).
+Emulador Android 16: 23 pruebas aprobadas en Astro y 23 en Pink Floyd.
+Samsung SM-A165M: ambas actualizadas mediante install -r; firmas compatibles.
+Copias de seguridad previas y SHA-256 idénticos en archivos y preferencias
+inmediatamente después de actualizar cada paquete.
+Inspección visual en Samsung: menús de ambas ediciones; formulario de carpeta
+y aviso de colección sin lecturas. Formulario cancelado sin crear datos.

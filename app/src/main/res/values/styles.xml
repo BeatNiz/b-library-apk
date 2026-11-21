@@ -1,5 +1,7 @@
 <resources>
     <style name="AstroTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:alertDialogTheme">@style/AstroDialog</item>
+        <item name="android:dialogTheme">@style/AstroDialog</item>
         <item name="android:colorAccent">#ffbc54</item>
         <item name="android:colorButtonNormal">#252d37</item>
         <item name="android:colorBackground">#10141b</item>
@@ -8,6 +10,8 @@
         <item name="android:navigationBarColor">#10141b</item>
     </style>
     <style name="PrismTheme" parent="AstroTheme">
+        <item name="android:alertDialogTheme">@style/PrismDialog</item>
+        <item name="android:dialogTheme">@style/PrismDialog</item>
         <item name="android:colorAccent">#dedede</item>
         <item name="android:colorButtonNormal">#202020</item>
         <item name="android:colorBackground">#000000</item>
@@ -16,5 +20,29 @@
         <item name="android:navigationBarColor">#000000</item>
         <item name="android:textColorPrimary">#f3f3f3</item>
         <item name="android:textColorSecondary">#cccccc</item>
+    </style>
+    <style name="AppDialogButton" parent="android:style/Widget.Material.Button.Borderless">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">?android:attr/colorAccent</item>
+    </style>
+    <style name="AstroDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_astro</item>
+        <item name="android:colorBackground">#191f28</item>
+        <item name="android:colorAccent">#ffbc54</item>
+        <item name="android:textColorPrimary">#f5eee3</item>
+        <item name="android:textColorSecondary">#c8c3bb</item>
+        <item name="android:colorButtonNormal">#252d37</item>
+        <item name="android:buttonBarButtonStyle">@style/AppDialogButton</item>
+        <item name="android:backgroundDimAmount">0.65</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">92%</item>
+    </style>
+    <style name="PrismDialog" parent="AstroDialog">
+        <item name="android:windowBackground">@drawable/dialog_prism</item>
+        <item name="android:colorBackground">#181818</item>
+        <item name="android:colorAccent">#dedede</item>
+        <item name="android:textColorPrimary">#f3f3f3</item>
+        <item name="android:textColorSecondary">#cccccc</item>
+        <item name="android:colorButtonNormal">#202020</item>
     </style>
 </resources>
