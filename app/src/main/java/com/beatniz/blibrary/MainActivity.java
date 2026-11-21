@@ -3,192 +3,305 @@ package com.beatniz.blibrary;
 import android.app.*;
 import android.content.*;
 import android.database.Cursor;
-import android.graphics.*;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.*;
 import android.widget.*;
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 
 public class MainActivity extends Activity {
-    private static final int INK = 0xff10141b, AMBER = 0xffffbc54, PAPER = 0xfff5eee3;
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private SharedPreferences shelf;
-    private LinearLayout root;
-    private String current;
-    private int generation;
-    private boolean importing;
+  static final int INK = 0xff10141b, AMBER = 0xffffbc54, PAPER = 0xfff5eee3;
+  static final ExecutorService worker = Executors.newSingleThreadExecutor();
+  SharedPreferences shelf;
+  LinearLayout root;
+  CollectionScreen collection;
+  Reader reader;
+  Transfers files;
+  Organize organize;
+  String current;
+  int generation;
 
-    public void onCreate(Bundle state) {
-        super.onCreate(state);
-        shelf = getSharedPreferences("collection", MODE_PRIVATE);
-        root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(INK);
-        root.setOnApplyWindowInsetsListener((v,insets) -> {
-            v.setPadding(dp(16)+insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),
-                    dp(16)+insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom());
-            return insets;
+  public void onCreate(Bundle state) {
+    super.onCreate(state);
+    WorkshopFonts.init(this);
+    PDFBoxResourceLoader.init(getApplicationContext());
+    shelf = getSharedPreferences("collection", MODE_PRIVATE);
+    root = new LinearLayout(this);
+    root.setOrientation(LinearLayout.VERTICAL);
+    root.setBackgroundColor(shelf.getBoolean("prism", false) ? android.graphics.Color.BLACK : INK);
+    root.setOnApplyWindowInsetsListener(
+        (v, i) -> {
+          v.setPadding(
+              dp(8) + i.getSystemWindowInsetLeft(),
+              i.getSystemWindowInsetTop(),
+              dp(8) + i.getSystemWindowInsetRight(),
+              i.getSystemWindowInsetBottom());
+          return i;
         });
-        setContentView(root);
-        String saved = state == null ? null : state.getString("doc");
-        if (saved != null) read(saved, page(saved)); else library();
+    setContentView(root);
+    organize = new Organize(this);
+    collection = new CollectionScreen(this);
+    reader = new Reader(this);
+    files = new Transfers(this, state);
+    String saved = state == null ? null : state.getString("doc");
+    if (saved != null && shelf.contains("title." + saved)) read(saved, page(saved));
+    else library();
+    if (!shelf.getBoolean("tutorial", false)) {
+      shelf.edit().putBoolean("tutorial", true).apply();
+      tutorial();
     }
+  }
 
-    private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
-    private TextView label(String text, int sp, int color) {
-        TextView v = new TextView(this);
-        v.setText(text);
-        v.setTextSize(sp);
-        v.setTextColor(color);
-        v.setPadding(0,dp(8),0,dp(8));
-        return v;
-    }
-    private Button button(String title, Runnable action) {
-        Button b = new Button(this);
-        b.setText(title);
-        b.setAllCaps(false);
-        b.setOnClickListener(v -> action.run());
-        return b;
-    }
-    private void library() {
-        current = null;
-        generation++;
-        root.removeAllViews();
-        ScrollView scroll = new ScrollView(this);
-        root.addView(scroll, -1, -1);
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(list);
-        ImageView banner = new ImageView(this);
-        banner.setImageResource(R.drawable.astro_skull);
-        banner.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        list.addView(banner,-1,dp(128));
-        list.addView(label("B-Library",32,PAPER));
-        TextView author = label("BEATNIZ ↗",16,AMBER);
-        author.setOnClickListener(v -> {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/BeatNiz"))); }
-            catch (ActivityNotFoundException e) { message("No hay navegador disponible."); }
-        });
-        list.addView(author);
-        list.addView(label("Mi colección",24,PAPER));
-        Button add = button(importing ? "Importando…" : "Añadir documento", this::pick);
-        add.setEnabled(!importing);
-        list.addView(add);
-        List<String> keys = new ArrayList<>();
-        for (String key : shelf.getAll().keySet()) if (key.startsWith("title.")) keys.add(key.substring(6));
-        Collections.sort(keys,(a,b) -> title(a).compareToIgnoreCase(title(b)));
-        if (keys.isEmpty()) list.addView(label("Elige un PDF o CBZ para empezar a leer.",16,PAPER));
-        for (String key : keys) {
-            Button row = button(title(key)+"  ·  Pág. "+(page(key)+1), () -> read(key,page(key)));
-            row.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            list.addView(row);
+  void tutorial() {
+    tour(0);
+  }
+
+  void tour(int index) {
+    String[] titles = {"Añadir libros", "Organizar la colección", "Leer", "Editar y compartir"};
+    String[] help = {
+      "En Añadir puedes seleccionar varios PDF, CBZ o CBR. Más → Importar carpeta conserva las"
+          + " subcarpetas.",
+      "Mantén pulsado un título para editar su ficha. En Más puedes gestionar varios libros, crear"
+          + " carpetas y ordenar los tomos de una serie.",
+      "Desliza para pasar de página y pellizca para ampliar. Toca el contador para saltar a una"
+          + " página. Opciones permite activar manga o doble página y guardar escenas.",
+      "Abre el taller de rotulación o el editor PDF desde Opciones. En Más encontrarás el conversor"
+          + " de imágenes y las copias de seguridad."
+    };
+    AlertDialog.Builder dialog =
+        new AlertDialog.Builder(this)
+            .setTitle(titles[index])
+            .setMessage(help[index])
+            .setPositiveButton(
+                index == 3 ? "Entendido" : "Siguiente",
+                (d, w) -> {
+                  if (index < 3) tour(index + 1);
+                })
+            .setNegativeButton("Omitir", null);
+    if (index > 0) dialog.setNeutralButton("Anterior", (d, w) -> tour(index - 1));
+    dialog.show();
+  }
+
+  @Override
+  public boolean onKeyDown(int key, KeyEvent event) {
+    if (current == null || reader.view.page == null) return super.onKeyDown(key, event);
+    switch (key) {
+      case KeyEvent.KEYCODE_DPAD_RIGHT:
+        reader.move(!reader.flag("rtl"));
+        return true;
+      case KeyEvent.KEYCODE_DPAD_LEFT:
+        reader.move(reader.flag("rtl"));
+        return true;
+      case KeyEvent.KEYCODE_PAGE_DOWN:
+        reader.move(true);
+        return true;
+      case KeyEvent.KEYCODE_PAGE_UP:
+        reader.move(false);
+        return true;
+      case KeyEvent.KEYCODE_MOVE_HOME:
+        read(current, 0);
+        return true;
+      case KeyEvent.KEYCODE_MOVE_END:
+        read(current, reader.count - 1);
+        return true;
+      case KeyEvent.KEYCODE_B:
+        reader.scenes(current);
+        return true;
+      case KeyEvent.KEYCODE_T:
+        reader.thumbs();
+        return true;
+      case KeyEvent.KEYCODE_M:
+        reader.toggle("rtl");
+        return true;
+      case KeyEvent.KEYCODE_D:
+        reader.toggle("spread");
+        return true;
+      case KeyEvent.KEYCODE_F11:
+        reader.full = !reader.full;
+        read(current, reader.index);
+        return true;
+      case KeyEvent.KEYCODE_G:
+        if (event.isCtrlPressed()) {
+          reader.jump();
+          return true;
         }
+        break;
     }
-    private String title(String key) { return shelf.getString("title."+key,""); }
-    private int page(String key) { return shelf.getInt("page."+key,0); }
-    private void pick() {
-        Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        picker.addCategory(Intent.CATEGORY_OPENABLE);
-        picker.setType("*/*");
-        startActivityForResult(picker,1);
-    }
-    private void message(String text) {
-        Toast.makeText(this,text,Toast.LENGTH_LONG).show();
-    }
-    protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
-        if (request != 1 || result != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        importing = true;
-        library();
-        worker.execute(() -> {
-            String problem = null;
-            File temp = null;
-            try {
-                String name = uri.getLastPathSegment();
-                try (Cursor c = getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)) {
-                    if (c != null && c.moveToFirst() && !c.isNull(0)) name = c.getString(0);
-                }
-                String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
-                boolean pdf = lower.endsWith(".pdf") || "application/pdf".equals(getContentResolver().getType(uri));
-                if (!pdf && !lower.endsWith(".cbz"))
-                    throw new IOException(lower.endsWith(".cbr") ? "CBR aún no está disponible. Elige un PDF o CBZ." : "Elige un archivo PDF o CBZ.");
-                String id = UUID.nameUUIDFromBytes(uri.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString() + (pdf ? ".pdf" : ".cbz");
-                if (!shelf.contains("title."+id)) {
-                    temp = File.createTempFile("import-", ".tmp", getCacheDir());
-                    try (InputStream in = getContentResolver().openInputStream(uri); OutputStream out = new FileOutputStream(temp)) {
-                        if (in == null) throw new IOException("El proveedor no entregó el documento.");
-                        byte[] buffer = new byte[65536];
-                        int n;
-                        while ((n=in.read(buffer)) != -1) out.write(buffer,0,n);
-                    }
-                    try (Pages pages = new Pages(temp,pdf)) { pages.read(0).recycle(); }
-                    if (!temp.renameTo(new File(getFilesDir(),id))) throw new IOException("No se pudo guardar el documento.");
-                    shelf.edit().putString("title."+id,name).apply();
-                }
-            } catch (Exception e) { problem = "No se pudo añadir. "+detail(e); }
-            finally { if (temp != null) temp.delete(); }
-            String error = problem;
-            runOnUiThread(() -> {
-                if (isDestroyed()) return;
-                importing = false;
-                if (current == null) library();
-                if (error != null) message(error);
-            });
-        });
-    }
+    return super.onKeyDown(key, event);
+  }
 
-    private String detail(Exception e) {
-        return e.getLocalizedMessage() == null ? "Comprueba el archivo y el espacio disponible." : e.getLocalizedMessage();
-    }
+  int dp(int n) {
+    return Math.round(n * getResources().getDisplayMetrics().density);
+  }
 
-    private void read(String id,int requested) {
-        current = id;
-        int ticket = ++generation;
-        root.removeAllViews();
-        root.addView(button("‹ Biblioteca",this::library));
-        TextView title = label(title(id),18,AMBER);
-        title.setSingleLine();
-        root.addView(title);
-        ImageView image = new ImageView(this);
-        root.addView(image,new LinearLayout.LayoutParams(-1,0,1));
-        TextView counter = label("Abriendo…",16,PAPER);
-        counter.setGravity(Gravity.CENTER);
-        root.addView(counter);
-        worker.execute(() -> {
-            try (Pages book = new Pages(new File(getFilesDir(),id),id.endsWith(".pdf"))) {
-                int count = book.size(), index = Math.min(Math.max(requested,0),count-1);
-                Bitmap bitmap = book.read(index);
-                runOnUiThread(() -> {
-                    if (ticket != generation || isDestroyed()) { bitmap.recycle(); return; }
-                    image.setImageBitmap(bitmap);
-                    image.setContentDescription("Página "+(index+1));
-                    counter.setText("Página "+(index+1)+" de "+count);
-                    shelf.edit().putInt("page."+id,index).apply();
-                    LinearLayout bar = new LinearLayout(this);
-                    root.addView(bar);
-                    Button prev = button("Anterior",() -> read(id,index-1));
-                    Button next = button("Siguiente",() -> read(id,index+1));
-                    prev.setEnabled(index>0);
-                    next.setEnabled(index+1<count);
-                    bar.addView(prev,new LinearLayout.LayoutParams(0,-2,1));
-                    bar.addView(next,new LinearLayout.LayoutParams(0,-2,1));
+  TextView label(String text, int size, int color) {
+    TextView v = new TextView(this);
+    v.setText(text);
+    v.setTextSize(size);
+    v.setTextColor(color);
+    v.setPadding(0, dp(5), 0, dp(5));
+    return v;
+  }
+
+  Button button(String title, Runnable action) {
+    Button b = new Button(this);
+    b.setText(title);
+    b.setAllCaps(false);
+    b.setOnClickListener(v -> action.run());
+    return b;
+  }
+
+  void equal(LinearLayout row, View v) {
+    row.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
+  }
+
+  interface Choice {
+    void accept(int index);
+  }
+
+  void menu(String title, String[] items, Choice select) {
+    new AlertDialog.Builder(this)
+        .setTitle(title)
+        .setItems(items, (d, i) -> select.accept(i))
+        .setNegativeButton("Cerrar", null)
+        .show();
+  }
+
+  interface Input {
+    void accept(String value);
+  }
+
+  void ask(String title, String value, Input save) {
+    EditText field = new EditText(this);
+    field.setText(value);
+    field.selectAll();
+    new AlertDialog.Builder(this)
+        .setTitle(title)
+        .setView(field)
+        .setPositiveButton("Aceptar", (d, i) -> save.accept(field.getText().toString().trim()))
+        .setNegativeButton("Cancelar", null)
+        .show();
+  }
+
+  void confirm(String text, Runnable ok) {
+    new AlertDialog.Builder(this)
+        .setMessage(text)
+        .setPositiveButton("Continuar", (d, i) -> ok.run())
+        .setNegativeButton("Cancelar", null)
+        .show();
+  }
+
+  void notice(String msg) {
+    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+  }
+
+  void fail(Exception e) {
+    if (!isDestroyed())
+      new AlertDialog.Builder(this)
+          .setTitle("Operación incompleta")
+          .setMessage(e.getLocalizedMessage() == null ? e.toString() : e.getLocalizedMessage())
+          .setPositiveButton("Cerrar", null)
+          .show();
+  }
+
+  interface Work<T> {
+    T run() throws Exception;
+  }
+
+  interface Done<T> {
+    void done(T result);
+  }
+
+  <T> void job(Work<T> work, Done<T> done) {
+    ProgressDialog dialog = ProgressDialog.show(this, "B-Library", "Procesando…", true, false);
+    worker.execute(
+        () -> {
+          try {
+            T result = work.run();
+            runOnUiThread(
+                () -> {
+                  if (!isDestroyed()) {
+                    dialog.dismiss();
+                    done.done(result);
+                  }
                 });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    if (ticket == generation && !isDestroyed()) counter.setText("No se pudo abrir la página. "+detail(e));
+          } catch (Exception e) {
+            runOnUiThread(
+                () -> {
+                  if (!isDestroyed()) {
+                    dialog.dismiss();
+                    fail(e);
+                  }
                 });
-            }
+          }
         });
+  }
+
+  String title(String id) {
+    return shelf.getString("display." + id, shelf.getString("title." + id, ""));
+  }
+
+  String get(String key, String id) {
+    return shelf.getString(key + "." + id, "");
+  }
+
+  int page(String id) {
+    return shelf.getInt("page." + id, 0);
+  }
+
+  File file(String id) {
+    return new File(getFilesDir(), id);
+  }
+
+  String name(Uri uri) {
+    try (Cursor c =
+        getContentResolver()
+            .query(uri, new String[] {OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+      if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
     }
-    public void onBackPressed() { if (current != null) library(); else super.onBackPressed(); }
-    protected void onSaveInstanceState(Bundle state) {
-        super.onSaveInstanceState(state);
-        state.putString("doc",current);
+    return String.valueOf(uri.getLastPathSegment());
+  }
+
+  void library() {
+    current = null;
+    reader.pe.active = null;
+    generation++;
+    reader.full = false;
+    getWindow().getDecorView().setSystemUiVisibility(0);
+    collection.show();
+  }
+
+  void read(String id, int page) {
+    if (!file(id).isFile()) {
+      confirm(
+          "¿Localizar el documento de " + title(id) + "?",
+          () -> {
+            files.locate = id;
+            files.pick(Transfers.LOCATE, "*/*", false);
+          });
+      return;
     }
-    protected void onDestroy() { worker.shutdown(); super.onDestroy(); }
+    current = id;
+    reader.show(id, page);
+  }
+
+  public void onBackPressed() {
+    if (current != null) library();
+    else super.onBackPressed();
+  }
+
+  protected void onSaveInstanceState(Bundle b) {
+    super.onSaveInstanceState(b);
+    b.putString("doc", current);
+    files.save(b);
+  }
+
+  protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    if (result == RESULT_OK && data != null) files.result(request, data);
+  }
 }

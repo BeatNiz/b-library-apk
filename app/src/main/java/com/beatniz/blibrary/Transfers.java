@@ -1,0 +1,654 @@
+package com.beatniz.blibrary;
+
+import android.app.AlertDialog;
+import android.content.*;
+import android.database.Cursor;
+import android.graphics.*;
+import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.DocumentsContract;
+import android.widget.*;
+import com.tom_roush.pdfbox.pdmodel.PDDocument;
+import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.zip.*;
+import org.json.*;
+
+final class Transfers {
+  static final int BOOKS = 1,
+      TREE = 2,
+      IMAGES = 3,
+      RESTORE = 4,
+      SAVE = 5,
+      PROJECT = 6,
+      DEST = 7,
+      LOCATE = 8,
+      IMAGE_TREE = 9,
+      FONT = 10;
+  final MainActivity a;
+  File staged;
+  ArrayList<Uri> queue = new ArrayList<>();
+  String exportFolder = "", locate = "";
+  boolean recursive = true;
+
+  Transfers(MainActivity a, Bundle b) {
+    this.a = a;
+    if (b != null) {
+      ArrayList<Uri> restored = b.getParcelableArrayList("images");
+      if (restored != null) queue = restored;
+      exportFolder = b.getString("folder", "");
+      locate = b.getString("locate", "");
+      recursive = b.getBoolean("recursive", true);
+    }
+    if (b != null && b.containsKey("stage"))
+      staged = new File(a.getCacheDir(), b.getString("stage"));
+  }
+
+  void save(Bundle b) {
+    b.putParcelableArrayList("images", queue);
+    b.putString("folder", exportFolder);
+    b.putString("locate", locate);
+    b.putBoolean("recursive", recursive);
+    if (staged != null) b.putString("stage", staged.getName());
+  }
+
+  void pick(int code, String mime, boolean multiple) {
+    Intent i =
+        new Intent(Intent.ACTION_OPEN_DOCUMENT).setType(mime).addCategory(Intent.CATEGORY_OPENABLE);
+    i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);
+    a.startActivityForResult(i, code);
+  }
+
+  void destination() {
+    a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), DEST);
+  }
+
+  void imageFolder() {
+    a.menu(
+        "Imágenes de carpeta",
+        new String[] {"Incluir subcarpetas", "Solo esta carpeta"},
+        i -> {
+          recursive = i == 0;
+          a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), IMAGE_TREE);
+        });
+  }
+
+  void imageWalk(Uri tree, String parent, List<Uri> images, Set<String> seen) throws IOException {
+    if (!seen.add(parent)) return;
+    Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent);
+    try (Cursor c =
+        a.getContentResolver()
+            .query(
+                children,
+                new String[] {"document_id", "_display_name", "mime_type"},
+                null,
+                null,
+                null)) {
+      if (c == null) throw new IOException("Carpeta inaccesible.");
+      while (c.moveToNext()) {
+        String key = c.getString(0);
+        if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))) {
+          if (recursive) imageWalk(tree, key, images, seen);
+        } else if (ComicArchive.image(c.getString(1)))
+          images.add(DocumentsContract.buildDocumentUriUsingTree(tree, key));
+      }
+    }
+  }
+
+  void tree() {
+    a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), TREE);
+  }
+
+  void result(int req, Intent data) {
+    Uri uri = data.getData();
+    if (req == BOOKS || req == TREE || req == LOCATE || req == DEST) {
+      int grants =
+          data.getFlags()
+              & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+      List<Uri> keep = new ArrayList<>();
+      if (uri != null) keep.add(uri);
+      if (data.getClipData() != null)
+        for (int n = 0; n < data.getClipData().getItemCount(); n++)
+          keep.add(data.getClipData().getItemAt(n).getUri());
+      for (Uri u : keep)
+        try {
+          if ((grants & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0)
+            a.getContentResolver()
+                .takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+          if ((grants & Intent.FLAG_GRANT_WRITE_URI_PERMISSION) != 0)
+            a.getContentResolver()
+                .takePersistableUriPermission(u, Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+        }
+    }
+    if (req == BOOKS || req == IMAGES) {
+      ArrayList<Uri> selection = new ArrayList<>();
+      if (data.getClipData() != null) {
+        ClipData c = data.getClipData();
+        for (int i = 0; i < c.getItemCount(); i++) selection.add(c.getItemAt(i).getUri());
+      } else if (uri != null) selection.add(uri);
+      if (req == IMAGES) {
+        a.job(
+            () -> {
+              Map<Uri, String> names = new HashMap<>();
+              for (Uri u : selection) names.put(u, a.name(u));
+              Collections.sort(
+                  selection, (x, y) -> Pages.naturalCompare(names.get(x), names.get(y)));
+              return selection;
+            },
+            this::append);
+        return;
+      }
+      importBooks(selection);
+      return;
+    }
+    if (uri == null) return;
+    if (req == IMAGE_TREE) {
+      a.job(
+          () -> {
+            ArrayList<Uri> files = new ArrayList<>();
+            imageWalk(uri, DocumentsContract.getTreeDocumentId(uri), files, new HashSet<>());
+            Collections.sort(
+                files,
+                (x, y) ->
+                    Pages.naturalCompare(
+                        DocumentsContract.getDocumentId(x), DocumentsContract.getDocumentId(y)));
+            return files;
+          },
+          this::append);
+      return;
+    }
+    if (req == LOCATE && !locate.isEmpty()) {
+      String id = locate;
+      a.job(
+          () -> {
+            importOne(uri, a.name(uri), "", "", id);
+            return true;
+          },
+          ok -> {
+            a.library();
+            a.notice("Copia vinculada a la ficha.");
+          });
+      return;
+    }
+    if (req == DEST) {
+      String dir = exportFolder;
+      a.menu(
+          "Centralizar " + (dir.isEmpty() ? "toda la colección" : dir),
+          new String[] {"Exportar copias", "Mover originales vinculados"},
+          mode ->
+              a.confirm(
+                  mode == 0
+                      ? "¿Exportar copias a esta carpeta?"
+                      : "¿Mover los originales accesibles a la carpeta elegida? Cada original se"
+                          + " elimina después de verificar la copia.",
+                  () ->
+                      a.job(
+                          () -> a.organize.centralize(uri, dir, mode == 1),
+                          n -> a.notice(n + " archivos procesados."))));
+      return;
+    }
+    if (req == TREE)
+      a.job(
+          () -> {
+            List<String> errors = new ArrayList<>();
+            int n =
+                walk(uri, DocumentsContract.getTreeDocumentId(uri), "", new HashSet<>(), errors);
+            return summary(n, errors);
+          },
+          msg -> {
+            a.library();
+            a.notice(msg);
+          });
+    if (req == SAVE && staged != null) {
+      File file = staged;
+      a.job(
+          () -> {
+            try (InputStream in = new FileInputStream(file);
+                OutputStream out = output(uri)) {
+              copy(in, out);
+            }
+            return true;
+          },
+          ok -> {
+            file.delete();
+            staged = null;
+            a.notice("Archivo guardado.");
+          });
+    }
+    if (req == RESTORE)
+      a.menu(
+          "Restaurar copia",
+          new String[] {"Combinar con mi colección", "Reemplazar catálogo"},
+          mode ->
+              a.confirm(
+                  mode == 0
+                      ? "¿Combinar las fichas y preferencias de la copia?"
+                      : "¿Reemplazar las fichas visibles y las carpetas por las de la copia? Los"
+                          + " documentos privados se conservan.",
+                  () ->
+                      a.job(
+                          () -> LibraryData.restore(a, uri, mode == 1),
+                          msg -> {
+                            a.library();
+                            a.notice(msg);
+                          })));
+    if (req == FONT) {
+      a.job(
+          () -> WorkshopFonts.add(a, uri),
+          name -> {
+            a.reader.ht.font = name;
+            a.notice("Fuente añadida.");
+          });
+      return;
+    }
+    if (req == PROJECT && a.current != null) a.reader.project(uri);
+  }
+
+  OutputStream output(Uri uri) throws IOException {
+    OutputStream out = a.getContentResolver().openOutputStream(uri, "wt");
+    if (out == null) throw new IOException("Destino inaccesible.");
+    return out;
+  }
+
+  static void copy(InputStream in, OutputStream out) throws IOException {
+    if (in == null) throw new IOException("Documento inaccesible.");
+    byte[] bytes = new byte[65536];
+    int n;
+    while ((n = in.read(bytes)) != -1) out.write(bytes, 0, n);
+  }
+
+  interface FileWriterAction {
+    void write(File file) throws Exception;
+  }
+
+  void export(String name, String mime, FileWriterAction writer) {
+    a.job(
+        () -> {
+          File f = File.createTempFile("export-", ".tmp", a.getCacheDir());
+          try {
+            writer.write(f);
+            return f;
+          } catch (Exception e) {
+            f.delete();
+            throw e;
+          }
+        },
+        f -> {
+          if (staged != null) staged.delete();
+          staged = f;
+          Intent i =
+              new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                  .setType(mime)
+                  .addCategory(Intent.CATEGORY_OPENABLE);
+          i.putExtra(Intent.EXTRA_TITLE, name);
+          a.startActivityForResult(i, SAVE);
+        });
+  }
+
+  void backup() {
+    export("Colección.blibrary", "application/json", f -> LibraryData.backup(a, f));
+  }
+
+  void listing() {
+    String[] opts = {"Nombres", "Ficha completa", "Elegir campos"};
+    a.menu(
+        "Exportar listado",
+        opts,
+        i -> {
+          boolean[] fields = new boolean[CollectionScreen.fields.length + 2];
+          if (i < 2) {
+            Arrays.fill(fields, i == 1);
+            previewList(fields);
+            return;
+          }
+          String[] names = Arrays.copyOf(CollectionScreen.labels, fields.length);
+          names[names.length - 2] = "Estado";
+          names[names.length - 1] = "Página";
+          new AlertDialog.Builder(a)
+              .setTitle("Campos del listado")
+              .setMultiChoiceItems(names, fields, (dlg, n, on) -> fields[n] = on)
+              .setPositiveButton("Vista previa", (d, w) -> previewList(fields))
+              .setNegativeButton("Cancelar", null)
+              .show();
+        });
+  }
+
+  void previewList(boolean[] fields) {
+    StringBuilder text = new StringBuilder();
+    List<String> ids = a.collection.ids();
+    Collections.sort(ids, (x, y) -> Pages.naturalCompare(a.get("folder", x), a.get("folder", y)));
+    String previous = null;
+    for (String id : ids) {
+      String dir = a.get("folder", id);
+      if (!dir.equals(previous)) {
+        text.append(dir.isEmpty() ? "Mi colección" : dir).append('\n');
+        previous = dir;
+      }
+      text.append("  ").append(a.get("title", id)).append('\n');
+      for (int n = 0; n < CollectionScreen.fields.length; n++)
+        if (fields[n]) {
+          String value = a.get(CollectionScreen.fields[n], id);
+          if (!value.isEmpty())
+            text.append("    ")
+                .append(CollectionScreen.labels[n])
+                .append(": ")
+                .append(value)
+                .append('\n');
+        }
+      if (fields[fields.length - 2])
+        text.append("    Estado: ").append(a.collection.state(id)).append('\n');
+      if (fields[fields.length - 1])
+        text.append("    Página: ").append(a.page(id) + 1).append('\n');
+    }
+    new AlertDialog.Builder(a)
+        .setTitle("Vista previa del listado")
+        .setMessage(text.substring(0, Math.min(5000, text.length())))
+        .setPositiveButton(
+            "Exportar",
+            (dlg, w) ->
+                export(
+                    "Colección.txt",
+                    "text/plain",
+                    f -> {
+                      try (Writer out =
+                          new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8)) {
+                        out.write(text.toString());
+                      }
+                    }))
+        .setNegativeButton("Cancelar", null)
+        .show();
+  }
+
+  static String summary(int n, List<String> errors) {
+    return n
+        + " documento(s) procesado(s)."
+        + (errors.isEmpty() ? "" : "\n" + android.text.TextUtils.join("\n", errors));
+  }
+
+  void importBooks(List<Uri> uris) {
+    List<Uri> locked = new ArrayList<>();
+    a.job(
+        () -> {
+          int n = 0;
+          List<String> errors = new ArrayList<>();
+          for (Uri u : uris) {
+            try {
+              importOne(u, a.name(u), "", "");
+              n++;
+            } catch (InvalidPasswordException e) {
+              locked.add(u);
+            } catch (Exception e) {
+              errors.add(a.name(u) + ": " + e.getMessage());
+            }
+          }
+          return summary(n, errors);
+        },
+        msg -> {
+          a.library();
+          a.notice(msg);
+          password(locked, 0);
+        });
+  }
+
+  void password(List<Uri> list, int i) {
+    if (i >= list.size()) return;
+    Uri u = list.get(i);
+    EditText input = new EditText(a);
+    input.setInputType(129);
+    new AlertDialog.Builder(a)
+        .setTitle("Contraseña de " + a.name(u))
+        .setView(input)
+        .setPositiveButton(
+            "Abrir",
+            (d, w) ->
+                a.job(
+                    () -> {
+                      importOne(u, a.name(u), "", input.getText().toString());
+                      return true;
+                    },
+                    ok -> {
+                      a.library();
+                      password(list, i + 1);
+                    }))
+        .setNegativeButton("Omitir", (d, w) -> password(list, i + 1))
+        .show();
+  }
+
+  int walk(Uri tree, String parent, String folder, Set<String> seen, List<String> errors)
+      throws Exception {
+    if (!seen.add(parent)) return 0;
+    int n = 0;
+    Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent);
+    String[] cols = {"document_id", "_display_name", "mime_type"};
+    try (Cursor c = a.getContentResolver().query(children, cols, null, null, null)) {
+      if (c == null) throw new IOException("Carpeta inaccesible.");
+      while (c.moveToNext()) {
+        String key = c.getString(0), name = c.getString(1);
+        try {
+          if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))
+            n += walk(tree, key, folder.isEmpty() ? name : folder + "/" + name, seen, errors);
+          else if (name.toLowerCase(Locale.ROOT).matches(".*\\.(pdf|cbz|cbr)")) {
+            importOne(DocumentsContract.buildDocumentUriUsingTree(tree, key), name, folder, "");
+            n++;
+          }
+        } catch (Exception e) {
+          errors.add(name + ": " + e.getMessage());
+        }
+      }
+    }
+    return n;
+  }
+
+  void importOne(Uri uri, String name, String folder, String password) throws Exception {
+    importOne(uri, name, folder, password, null);
+  }
+
+  void importOne(Uri uri, String name, String folder, String password, String existing)
+      throws Exception {
+    String lower = name.toLowerCase(Locale.ROOT);
+    String ext =
+        lower.endsWith(".cbr")
+            ? ".cbr"
+            : lower.endsWith(".cbz")
+                ? ".cbz"
+                : lower.endsWith(".pdf")
+                        || "application/pdf".equals(a.getContentResolver().getType(uri))
+                    ? ".pdf"
+                    : "";
+    if (ext.isEmpty()) throw new IOException("Selecciona un PDF, CBZ o CBR.");
+    String id = UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8)) + ext;
+    if (existing != null) {
+      if (!existing.endsWith(ext))
+        throw new IOException("Selecciona un documento del mismo formato.");
+      id = existing;
+    } else if (a.shelf.contains("title." + id) && a.file(id).isFile()) return;
+    else if (!a.file(id).exists()) {
+      String missing = null;
+      for (String key : a.collection.ids())
+        if (!a.file(key).exists()
+            && key.endsWith(ext)
+            && name.equalsIgnoreCase(a.get("title", key))) {
+          if (missing != null) {
+            missing = null;
+            break;
+          }
+          missing = key;
+        }
+      if (missing != null) id = missing;
+    }
+    File raw = File.createTempFile("import-", ".tmp", a.getCacheDir()), decoded = null;
+    try {
+      try (InputStream in = a.getContentResolver().openInputStream(uri);
+          OutputStream out = new FileOutputStream(raw)) {
+        copy(in, out);
+      }
+      File ready = raw;
+      if (ext.equals(".cbr")) {
+        decoded = File.createTempFile("pages-", ".zip", a.getCacheDir());
+        ComicArchive.unpack(raw, decoded);
+        ready = decoded;
+      }
+      if (ext.equals(".pdf")) {
+        try (PDDocument doc = PDDocument.load(raw, password)) {
+          if (doc.isEncrypted()) {
+            decoded = File.createTempFile("read-", ".pdf", a.getCacheDir());
+            doc.setAllSecurityToBeRemoved(true);
+            doc.save(decoded);
+            ready = decoded;
+          }
+        }
+      }
+      try (Pages pages = new Pages(ready, ext.equals(".pdf"))) {
+        pages.read(0).recycle();
+      }
+      if (!ready.renameTo(a.file(id))) throw new IOException("No se pudo guardar la copia.");
+      new File(a.getCacheDir(), "cover-" + id + ".jpg").delete();
+      SharedPreferences.Editor e =
+          a.shelf.edit().putString("title." + id, name).putString("uri." + id, uri.toString());
+      if (!folder.isEmpty()) e.putString("folder." + id, folder);
+      e.apply();
+    } finally {
+      raw.delete();
+      if (decoded != null) decoded.delete();
+    }
+  }
+
+  void append(List<Uri> images) {
+    queue.addAll(images);
+    imageOrder(queue);
+  }
+
+  void converter() {
+    String[] choices = {
+      "Añadir imágenes", "Añadir carpeta", "Revisar páginas (" + queue.size() + ")"
+    };
+    a.menu(
+        "Conversor de imágenes",
+        choices,
+        i -> {
+          if (i == 0) pick(IMAGES, "*/*", true);
+          if (i == 1) imageFolder();
+          if (i == 2) imageOrder(queue);
+        });
+  }
+
+  void imageOrder(ArrayList<Uri> images) {
+    if (images.isEmpty()) {
+      a.notice("Selecciona al menos una imagen.");
+      return;
+    }
+    String[] names = new String[images.size()];
+    for (int i = 0; i < images.size(); i++) names[i] = (i + 1) + ". " + a.name(images.get(i));
+    new AlertDialog.Builder(a)
+        .setTitle("Orden de páginas")
+        .setItems(
+            names,
+            (d, n) ->
+                a.menu(
+                    names[n],
+                    new String[] {"Subir", "Bajar", "Quitar"},
+                    i -> {
+                      if (i == 0 && n > 0) Collections.swap(images, n, n - 1);
+                      if (i == 1 && n + 1 < images.size()) Collections.swap(images, n, n + 1);
+                      if (i == 2) images.remove(n);
+                      imageOrder(images);
+                    }))
+        .setPositiveButton(
+            "Crear archivo",
+            (d, w) -> {
+              String[] formats = {"CBZ", "CBR", "PDF"};
+              a.menu("Formato", formats, i -> convert(images, formats[i].toLowerCase(Locale.ROOT)));
+            })
+        .setNeutralButton("Añadir más", (d, w) -> converter())
+        .setNegativeButton("Cerrar", null)
+        .show();
+  }
+
+  void convert(List<Uri> images, String ext) {
+    export(
+        "Imágenes." + ext,
+        ext.equals("pdf") ? "application/pdf" : "application/octet-stream",
+        file -> writeImages(images, ext, file));
+  }
+
+  void writeImages(List<Uri> images, String ext, File file) throws Exception {
+
+    PdfDocument pdf = new PdfDocument();
+    try (FileOutputStream out = new FileOutputStream(file)) {
+      ZipOutputStream zip = ext.equals("cbz") ? new ZipOutputStream(out) : null;
+      try {
+        if (ext.equals("cbr")) ComicArchive.start(out);
+        for (int n = 0; n < images.size(); n++) {
+          Uri u = images.get(n);
+          String sourceName = a.name(u);
+          File original = File.createTempFile("image-", ".tmp", a.getCacheDir());
+          Bitmap bmp;
+          try {
+            try (InputStream in = a.getContentResolver().openInputStream(u);
+                OutputStream temp = new FileOutputStream(original)) {
+              copy(in, temp);
+            }
+            if (original.length() > 128L * 1024 * 1024)
+              throw new IOException("Imagen demasiado grande.");
+            if (!ext.equals("pdf")
+                && ComicArchive.image(sourceName)
+                && !sourceName.toLowerCase(Locale.ROOT).endsWith(".avif")) {
+              String suffix =
+                  sourceName.substring(sourceName.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+              String name = String.format(Locale.ROOT, "%06d%s", n + 1, suffix);
+              try (InputStream in = new FileInputStream(original)) {
+                if (zip != null) {
+                  zip.putNextEntry(new ZipEntry(name));
+                  copy(in, zip);
+                  zip.closeEntry();
+                } else {
+                  ComicArchive.entry(out, name, original);
+                }
+              }
+              continue;
+            }
+            bmp = ImagePages.decode(original, sourceName, new int[2]);
+          } finally {
+            original.delete();
+          }
+          try {
+            if (ext.equals("pdf")) {
+              PdfDocument.Page page =
+                  pdf.startPage(
+                      new PdfDocument.PageInfo.Builder(bmp.getWidth(), bmp.getHeight(), n + 1)
+                          .create());
+              page.getCanvas().drawColor(Color.WHITE);
+              page.getCanvas()
+                  .drawBitmap(bmp, null, new Rect(0, 0, bmp.getWidth(), bmp.getHeight()), null);
+              pdf.finishPage(page);
+            } else {
+              String name = String.format(Locale.ROOT, "%06d.png", n + 1);
+              if (zip != null) {
+                zip.putNextEntry(new ZipEntry(name));
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, zip);
+                zip.closeEntry();
+              } else {
+                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, png);
+                ComicArchive.entry(out, name, png.toByteArray());
+              }
+            }
+          } finally {
+            bmp.recycle();
+          }
+        }
+        if (zip == null) {
+          if (ext.equals("pdf")) pdf.writeTo(out);
+          else ComicArchive.finish(out);
+        }
+      } finally {
+        if (zip != null) zip.close();
+        pdf.close();
+      }
+    }
+  }
+}

@@ -6,7 +6,15 @@ android {
         applicationId 'com.beatniz.blibrary'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '0.1'
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        versionCode 2
+        versionName '0.2'
     }
+}
+dependencies {
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    implementation 'me.zhanghai.android.libarchive:library:1.1.6'
+    implementation 'com.github.T8RIN:TiffDecoder:1.0.6'
+    implementation 'com.tom-roush:pdfbox-android:2.0.27.0'
 }

@@ -1,0 +1,426 @@
+package com.beatniz.blibrary;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.view.*;
+import android.widget.*;
+import java.util.*;
+import org.json.*;
+
+final class Reader {
+  final MainActivity a;
+  final Workshop ht;
+  final PdfTools pe;
+  boolean full;
+  String id;
+  int index, count, step;
+  PageView view;
+
+  Reader(MainActivity a) {
+    this.a = a;
+    ht = new Workshop(this);
+    pe = new PdfTools(this);
+  }
+
+  boolean flag(String key) {
+    return a.shelf.getBoolean(key + "." + id, false);
+  }
+
+  void toggle(String key) {
+    a.shelf.edit().putBoolean(key + "." + id, !flag(key)).apply();
+    show(id, index);
+  }
+
+  void show(String key, int requested) {
+    show(key, requested, null);
+  }
+
+  void show(String key, int requested, Runnable onReady) {
+    id = key;
+    a.current = key;
+    int ticket = ++a.generation;
+    boolean spread = flag("spread"), rtl = flag("rtl");
+    a.root.removeAllViews();
+    a.getWindow().getDecorView().setSystemUiVisibility(full ? 5894 : 0);
+    if (!full) {
+      LinearLayout top = new LinearLayout(a);
+      a.root.addView(top);
+      a.equal(top, a.button("‹ Biblioteca", a::library));
+      a.equal(top, a.button("Opciones", this::options));
+    }
+    PageView image = new PageView(a);
+    view = image;
+    image.widthFit = flag("width");
+    image.setOnLongClickListener(
+        v -> {
+          options();
+          return true;
+        });
+    a.root.addView(image, new LinearLayout.LayoutParams(-1, 0, 1));
+    TextView status = a.label("Abriendo…", 15, MainActivity.AMBER);
+    a.root.addView(status);
+    if (full)
+      status.setOnClickListener(
+          v -> {
+            full = false;
+            show(id, index);
+          });
+    MainActivity.worker.execute(
+        () -> {
+          try (Pages pages = new Pages(pe.source(key), key.endsWith(".pdf"))) {
+            int total = pages.size(), first = Math.max(0, Math.min(total - 1, requested));
+            if (spread && first > 0 && first % 2 == 0) first--;
+            int start = first;
+            boolean pair = spread && first > 0 && first + 1 < total;
+            Bitmap b = pages.read(first);
+            if (pair) {
+              Bitmap other = pages.read(first + 1);
+              int h = Math.min(1500, Math.max(b.getHeight(), other.getHeight()));
+              int w1 =
+                  Math.max(1, Math.min(2400, (int) ((double) b.getWidth() * h / b.getHeight())));
+              int w2 =
+                  Math.max(
+                      1, Math.min(2400, (int) ((double) other.getWidth() * h / other.getHeight())));
+              Bitmap both = Bitmap.createBitmap(w1 + w2, h, Bitmap.Config.ARGB_8888);
+              Canvas c = new Canvas(both);
+              Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+              int x = rtl ? w2 : 0, xx = rtl ? 0 : w1;
+              c.drawBitmap(b, null, new Rect(x, 0, x + w1, h), p);
+              c.drawBitmap(other, null, new Rect(xx, 0, xx + w2, h), p);
+              b.recycle();
+              other.recycle();
+              b = both;
+            }
+            Bitmap ready = b;
+            a.runOnUiThread(
+                () -> {
+                  if (ticket != a.generation || a.isDestroyed()) {
+                    ready.recycle();
+                    return;
+                  }
+                  index = start;
+                  count = total;
+                  step = pair ? 2 : 1;
+                  image.page = ready;
+                  if (!spread && pe.active == null && a.shelf.contains("layers." + key))
+                    ht.preview();
+                  image.invalidate();
+                  image.setContentDescription("Página " + (start + 1));
+                  status.setText(
+                      a.title(key)
+                          + "  ·  "
+                          + (start + 1)
+                          + (pair ? "–" + (start + 2) : "")
+                          + " / "
+                          + total
+                          + (full ? "  ·  Salir" : ""));
+                  if (full) status.setVisibility(View.GONE);
+                  if (!full) status.setOnClickListener(v -> jump());
+                  SharedPreferences.Editor e =
+                      a.shelf
+                          .edit()
+                          .putString("last", key)
+                          .putLong("used." + key, System.currentTimeMillis())
+                          .putInt("page." + key, start);
+                  if (start + step >= total && !a.collection.state(key).equals("Terminado"))
+                    a.organize.state(e, key, "Terminado");
+                  else if (!a.collection.state(key).equals("Terminado"))
+                    e.putString("state." + key, "En lectura");
+                  e.apply();
+                  pe.matches(image, key, start);
+                  image.forward = () -> move(!rtl);
+                  image.back = () -> move(rtl);
+                  LinearLayout nav = new LinearLayout(a);
+                  a.root.addView(nav);
+                  if (full) nav.setVisibility(View.GONE);
+                  image.tap =
+                      () -> {
+                        if (full) {
+                          full = false;
+                          show(key, index);
+                        }
+                      };
+                  Button prev = a.button("Anterior", () -> move(false)),
+                      next =
+                          a.button(
+                              start + step == total && a.collection.next(key) != null
+                                  ? "Siguiente tomo"
+                                  : "Siguiente",
+                              () -> move(true));
+                  prev.setEnabled(start > 0);
+                  next.setEnabled(start + step < total || a.collection.next(key) != null);
+                  a.equal(nav, rtl ? next : prev);
+                  a.equal(nav, a.button("Escenas", () -> scenes(key)));
+                  a.equal(nav, rtl ? prev : next);
+                  if (onReady != null) onReady.run();
+                });
+          } catch (Exception ex) {
+            a.runOnUiThread(
+                () -> {
+                  if (ticket == a.generation && !a.isDestroyed())
+                    status.setText("No se pudo abrir: " + ex.getMessage());
+                });
+          }
+        });
+  }
+
+  void move(boolean next) {
+    if (next && index + step >= count) {
+      String book = a.collection.next(id);
+      if (book != null) a.read(book, a.page(book));
+      return;
+    }
+    show(id, next ? index + step : Math.max(0, index - (flag("spread") && index > 1 ? 2 : 1)));
+  }
+
+  void jump() {
+    a.ask(
+        "Ir a página (1–" + count + ")",
+        "" + (index + 1),
+        s -> {
+          try {
+            int n = Integer.parseInt(s);
+            if (n < 1 || n > count) throw new NumberFormatException();
+            show(id, n - 1);
+          } catch (NumberFormatException e) {
+            a.notice("Número de página fuera de rango.");
+          }
+        });
+  }
+
+  void options() {
+    if (view.page == null) {
+      a.notice("Espera a que se abra la página.");
+      return;
+    }
+    List<String> options =
+        new ArrayList<>(
+            Arrays.asList(
+                "Ir a página",
+                "Miniaturas",
+                "Marcar escena",
+                "Escenas y etiquetas",
+                "Manga " + (flag("rtl") ? "✓" : ""),
+                "Doble página " + (flag("spread") ? "✓" : ""),
+                "Ajustar al ancho " + (flag("width") ? "✓" : ""),
+                "Pantalla completa",
+                "Taller de rotulación",
+                "Ficha bibliográfica"));
+    if (id.endsWith(".pdf")) options.add("Editor PDF");
+    a.menu(
+        a.title(id),
+        options.toArray(new String[0]),
+        i -> {
+          switch (i) {
+            case 0:
+              jump();
+              break;
+            case 1:
+              thumbs();
+              break;
+            case 2:
+              if (step == 2)
+                a.menu(
+                    "Marcar página",
+                    new String[] {"" + (index + 1), "" + (index + 2)},
+                    n -> mark(id, index + n));
+              else mark(id, index);
+              break;
+            case 3:
+              scenes(id);
+              break;
+            case 4:
+              toggle("rtl");
+              break;
+            case 5:
+              toggle("spread");
+              break;
+            case 6:
+              toggle("width");
+              break;
+            case 7:
+              full = true;
+              show(id, index);
+              break;
+            case 8:
+              if (pe.active != null) {
+                pe.active = null;
+                show(id, index);
+                a.notice("Abre el taller sobre el original.");
+              } else ht.open();
+              break;
+            case 9:
+              a.collection.record(id);
+              break;
+            case 10:
+              pe.menu();
+              break;
+          }
+        });
+  }
+
+  void thumbs() {
+    GridView grid = new GridView(a);
+    grid.setNumColumns(3);
+    final String book = id;
+    final int total = count;
+    android.util.LruCache<Integer, Bitmap> cache = new android.util.LruCache<Integer, Bitmap>(32);
+    grid.setAdapter(
+        new BaseAdapter() {
+          public int getCount() {
+            return total;
+          }
+
+          public Object getItem(int i) {
+            return i;
+          }
+
+          public long getItemId(int i) {
+            return i;
+          }
+
+          public View getView(int n, View recycled, android.view.ViewGroup group) {
+            LinearLayout cell = new LinearLayout(a);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            ImageView icon = new ImageView(a);
+            cell.addView(icon, -1, a.dp(95));
+            cell.addView(a.label("" + (n + 1), 14, MainActivity.PAPER));
+            Bitmap hit = cache.get(n);
+            if (hit != null) icon.setImageBitmap(hit);
+            else
+              icon.post(
+                  () -> {
+                    if (!icon.isAttachedToWindow()) return;
+                    MainActivity.worker.execute(
+                        () -> {
+                          if (!icon.isAttachedToWindow()) return;
+                          try (Pages pages = new Pages(pe.source(book), book.endsWith(".pdf"))) {
+                            Bitmap img = pages.read(n);
+                            int h = 160,
+                                w =
+                                    Math.max(
+                                        1, Math.min(250, img.getWidth() * h / img.getHeight()));
+                            Bitmap thumb = Bitmap.createScaledBitmap(img, w, h, true);
+                            if (img != thumb) img.recycle();
+                            cache.put(n, thumb);
+                            a.runOnUiThread(() -> icon.setImageBitmap(thumb));
+                          } catch (Exception ignored) {
+                          }
+                        });
+                  });
+            return cell;
+          }
+        });
+    AlertDialog dlg =
+        new AlertDialog.Builder(a)
+            .setTitle("Miniaturas")
+            .setView(grid)
+            .setNegativeButton("Cerrar", null)
+            .show();
+    grid.setSelection(index);
+    grid.setOnItemClickListener(
+        (p, v, n, l) -> {
+          dlg.dismiss();
+          show(book, n);
+        });
+  }
+
+  void mark(String book, int pg) {
+    String k = "mark." + book + "." + pg;
+    JSONObject old;
+    try {
+      old = new JSONObject(a.shelf.getString(k, "{}"));
+    } catch (Exception e) {
+      old = new JSONObject();
+    }
+    LinearLayout form = new LinearLayout(a);
+    form.setOrientation(LinearLayout.VERTICAL);
+    EditText name = new EditText(a), tags = new EditText(a);
+    name.setHint("Nombre de escena");
+    name.setText(old.optString("name"));
+    tags.setHint("Etiquetas separadas por coma");
+    tags.setText(old.optString("tags"));
+    form.addView(name);
+    form.addView(tags);
+    new AlertDialog.Builder(a)
+        .setTitle("Escena · Página " + (pg + 1))
+        .setView(form)
+        .setPositiveButton(
+            "Guardar",
+            (d, w) -> {
+              try {
+                a.shelf
+                    .edit()
+                    .putString(
+                        k,
+                        new JSONObject()
+                            .put("name", name.getText().toString())
+                            .put("tags", tags.getText().toString())
+                            .toString())
+                    .apply();
+              } catch (JSONException e) {
+                a.fail(e);
+              }
+            })
+        .setNeutralButton("Quitar", (d, w) -> a.shelf.edit().remove(k).apply())
+        .setNegativeButton("Cancelar", null)
+        .show();
+  }
+
+  void scenes(String book) {
+    sceneList(book, "");
+  }
+
+  void sceneList(String book, String filter) {
+    List<String> keys = new ArrayList<>(), names = new ArrayList<>();
+    for (String b : book == null ? a.collection.ids() : Collections.singletonList(book)) {
+      String prefix = "mark." + b + ".";
+      List<String> marks = new ArrayList<>();
+      for (String k : a.shelf.getAll().keySet()) if (k.startsWith(prefix)) marks.add(k);
+      Collections.sort(marks, Pages::naturalCompare);
+      for (String k : marks)
+        try {
+          JSONObject obj = new JSONObject(a.shelf.getString(k, "{}"));
+          int p = Integer.parseInt(k.substring(prefix.length()));
+          String text =
+              a.title(b)
+                  + " · Pág. "
+                  + (p + 1)
+                  + "  "
+                  + obj.optString("name")
+                  + "  "
+                  + obj.optString("tags");
+          if (CollectionScreen.fold(text).contains(CollectionScreen.fold(filter))) {
+            keys.add(k);
+            names.add(text);
+          }
+        } catch (Exception ignored) {
+        }
+    }
+    new AlertDialog.Builder(a)
+        .setTitle("Escenas" + (filter.isEmpty() ? "" : " · " + filter))
+        .setItems(
+            names.toArray(new String[0]),
+            (d, n) -> {
+              String k = keys.get(n), b = k.substring(5, k.lastIndexOf('.'));
+              int p = Integer.parseInt(k.substring(k.lastIndexOf('.') + 1));
+              a.menu(
+                  names.get(n),
+                  new String[] {"Leer", "Editar o quitar"},
+                  i -> {
+                    if (i == 0) a.read(b, p);
+                    else mark(b, p);
+                  });
+            })
+        .setNeutralButton(
+            "Buscar", (d, w) -> a.ask("Nombre o etiqueta", filter, s -> sceneList(book, s)))
+        .setNegativeButton("Cerrar", null)
+        .show();
+  }
+
+  void project(Uri uri) {
+    ht.load(uri);
+  }
+}
