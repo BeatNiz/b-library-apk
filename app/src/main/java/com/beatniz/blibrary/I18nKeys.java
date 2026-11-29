@@ -811,6 +811,18 @@ final class I18nKeys {
         return R.string.msg_0398;
       case "Exportar cómic":
         return R.string.msg_0399;
+      case "Centralizar aquí":
+        return R.string.msg_0400;
+      case "Centralizar":
+        return R.string.msg_0401;
+      case "Elige los formatos de tu biblioteca. Se creará o reutilizará la carpeta B-Library en"
+               + " esta ubicación. Los originales se moverán después de verificar la copia. Tu"
+               + " biblioteca seguirá disponible.":
+        return R.string.msg_0402;
+      case "Archivos seleccionados: %1$d":
+        return R.string.msg_0403;
+      case "%1$s · %2$d":
+        return R.string.msg_0404;
       default:
         return 0;
     }

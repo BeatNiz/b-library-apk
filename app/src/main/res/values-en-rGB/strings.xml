@@ -399,4 +399,9 @@
     <string name="msg_0397">"Add another PDF to the library to insert its pages."</string>
     <string name="msg_0398">"Insert before page (1–%1$d)"</string>
     <string name="msg_0399">"Export comic"</string>
+    <string name="msg_0400">"Centralise here"</string>
+    <string name="msg_0401">"Centralise"</string>
+    <string name="msg_0402">"Choose the formats in your library. A B-Library folder will be created or reused in this location. Originals will be moved after the copy is verified. Your library will remain available."</string>
+    <string name="msg_0403">"Selected files: %1$d"</string>
+    <string name="msg_0404">"%1$s · %2$d"</string>
 </resources>

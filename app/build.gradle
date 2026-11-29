@@ -7,8 +7,8 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode 13
-        versionName '0.7.3'
+        versionCode 14
+        versionName '0.7.4'
         buildConfigField 'boolean', 'PUEBLA', 'false'
     }
     buildFeatures { buildConfig true }

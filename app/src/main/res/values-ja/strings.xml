@@ -399,4 +399,9 @@
     <string name="msg_0397">"ページを挿入するには、別のPDFをライブラリに追加してください。"</string>
     <string name="msg_0398">"次のページの前に挿入（1–%1$d）"</string>
     <string name="msg_0399">"コミックを書き出す"</string>
+    <string name="msg_0400">"ここにまとめる"</string>
+    <string name="msg_0401">"移動する"</string>
+    <string name="msg_0402">"ライブラリの形式を選択してください。この場所に B-Library フォルダーを作成するか、既存のフォルダーを使用します。コピーを検証した後に元のファイルを移動します。ライブラリは引き続き利用できます。"</string>
+    <string name="msg_0403">"選択したファイル：%1$d"</string>
+    <string name="msg_0404">"%1$s · %2$d"</string>
 </resources>

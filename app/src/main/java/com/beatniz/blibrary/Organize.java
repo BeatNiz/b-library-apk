@@ -424,11 +424,13 @@ final class Organize {
                 null,
                 null,
                 null)) {
-      if (c != null)
-        while (c.moveToNext())
-          if (name.equals(c.getString(1))
-              && DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))
-            return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0));
+      if (c == null) throw new UiException("No se pudo consultar el destino.");
+      while (c.moveToNext())
+        if (name.equals(c.getString(1))) {
+          if (!DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))
+            throw new UiException("No se pudo crear %1$s", name);
+          return DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0));
+        }
     }
     return create(parent, DocumentsContract.Document.MIME_TYPE_DIR, name);
   }
@@ -453,11 +455,17 @@ final class Organize {
   }
 
   int centralize(Uri tree, String dir, boolean move, List<String> selection) throws Exception {
+    List<String> scoped = new ArrayList<>();
+    for (String id : selection)
+      if (below(a.get("folder", id), dir) && !scoped.contains(id)) scoped.add(id);
+    if (scoped.isEmpty()) return 0;
+    Operation.check();
     Uri root =
         DocumentsContract.buildDocumentUriUsingTree(
             tree, DocumentsContract.getTreeDocumentId(tree));
+    if (!"B-Library".equals(a.name(root))) root = child(tree, root, "B-Library");
     int count = 0;
-    for (String id : selection) {
+    for (String id : scoped) {
       Operation.check();
       String path = a.get("folder", id);
       if (!below(path, dir)) continue;

@@ -549,6 +549,162 @@ public class AuditTest {
     assertEquals(3, a.reader.count);
   }
 
+  byte[] documentBytes(Uri uri) throws Exception {
+    try (InputStream in = a.getContentResolver().openInputStream(uri);
+        ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+      Transfers.copy(in, out);
+      return out.toByteArray();
+    }
+  }
+
+  List<String> documentChildren(Uri tree, String id) throws Exception {
+    List<String> names = new ArrayList<>();
+    try (android.database.Cursor c =
+        a.getContentResolver()
+            .query(
+                android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(tree, id),
+                new String[] {"_display_name"},
+                null,
+                null,
+                null)) {
+      assertNotNull(c);
+      while (c.moveToNext()) names.add(c.getString(0));
+    }
+    return names;
+  }
+
+  @Test
+  public void centralizeFormatsDialogMovesOnlyChosenFormatsAndReusesDedicatedFolder()
+      throws Exception {
+    String prefix = "formats-" + UUID.randomUUID();
+    Uri parent =
+        android.provider.DocumentsContract.buildDocumentUri(
+            MoveTestProvider.AUTHORITY, prefix + "/source");
+    Uri tree =
+        android.provider.DocumentsContract.buildTreeDocumentUri(
+            MoveTestProvider.AUTHORITY, prefix + "/dest");
+    String[] names = {"Book.pdf", "Comic.cbr", "Images.cbz"};
+    List<String> ids = new ArrayList<>();
+    Uri[] sources = new Uri[3];
+    byte[][] bytes = new byte[3][];
+    for (int n = 0; n < names.length; n++) {
+      sources[n] =
+          android.provider.DocumentsContract.createDocument(
+              a.getContentResolver(), parent, "application/octet-stream", names[n]);
+      try (OutputStream out = a.getContentResolver().openOutputStream(sources[n])) {
+        if (n == 2) {
+          try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out);
+              InputStream in = instr.getContext().getAssets().open("images/page.png")) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("001.png"));
+            Transfers.copy(in, zip);
+            zip.closeEntry();
+          }
+        } else
+          try (InputStream in =
+              instr.getContext().getAssets().open(n == 0 ? "print-inherited.pdf" : "rar5.cbr")) {
+            Transfers.copy(in, out);
+          }
+      }
+      bytes[n] = documentBytes(sources[n]);
+      a.files.importOne(sources[n], names[n], "Series/Sub", "");
+      for (String id : a.collection.ids())
+        if (a.get("uri", id).equals(sources[n].toString())) ids.add(id);
+    }
+    String outside = pdf("Outside.pdf");
+    a.shelf.edit().putString("folder." + outside, "Other").commit();
+    assertEquals(0, a.organize.centralize(tree, "", true, Collections.emptyList()));
+    assertTrue(documentChildren(tree, prefix + "/dest").isEmpty());
+    main(() -> a.files.centralizeDialog(tree, "Series", a.collection.ids()));
+    waitFor(
+        () -> find(instr.getUiAutomation().getRootInActiveWindow(), "Centralizar", false) != null);
+    assertFalse(
+        find(instr.getUiAutomation().getRootInActiveWindow(), "Centralizar", false).isEnabled());
+    click("Cancelar");
+    assertTrue(documentChildren(tree, prefix + "/dest").isEmpty());
+    main(() -> a.files.centralizeDialog(tree, "Series", a.collection.ids()));
+    click("CBR · 1");
+    click("Centralizar");
+    waitFor(() -> !a.get("uri", ids.get(1)).equals(sources[1].toString()));
+    assertEquals(sources[0].toString(), a.get("uri", ids.get(0)));
+    assertEquals(sources[2].toString(), a.get("uri", ids.get(2)));
+    assertArrayEquals(bytes[0], documentBytes(sources[0]));
+    assertArrayEquals(bytes[2], documentBytes(sources[2]));
+    main(() -> a.files.centralizeDialog(tree, "Series", a.collection.ids()));
+    click("CBZ · 1");
+    click("PDF · 1");
+    click("Centralizar");
+    waitFor(
+        () ->
+            !a.get("uri", ids.get(0)).equals(sources[0].toString())
+                && !a.get("uri", ids.get(2)).equals(sources[2].toString()));
+    List<String> targets = new ArrayList<>();
+    for (int n = 0; n < 3; n++) {
+      Uri target = Uri.parse(a.get("uri", ids.get(n)));
+      targets.add(target.toString());
+      assertTrue(
+          android.provider.DocumentsContract.getDocumentId(target)
+              .contains("/B-Library/Series/Sub/"));
+      assertArrayEquals(bytes[n], documentBytes(target));
+      try {
+        documentBytes(sources[n]);
+        fail("Original should have moved");
+      } catch (FileNotFoundException expected) {
+      }
+      assertTrue(a.file(ids.get(n)).isFile());
+    }
+    assertEquals(Collections.singletonList("B-Library"), documentChildren(tree, prefix + "/dest"));
+    assertEquals(3, a.organize.centralize(tree, "Series", true, ids));
+    Uri dedicated =
+        android.provider.DocumentsContract.buildTreeDocumentUri(
+            MoveTestProvider.AUTHORITY, prefix + "/dest/B-Library");
+    assertEquals(3, a.organize.centralize(dedicated, "Series", true, ids));
+    for (int n = 0; n < 3; n++) assertEquals(targets.get(n), a.get("uri", ids.get(n)));
+    assertEquals(
+        Collections.singletonList("Series"), documentChildren(tree, prefix + "/dest/B-Library"));
+    assertEquals(3, documentChildren(tree, prefix + "/dest/B-Library/Series/Sub").size());
+    assertTrue(a.file(outside).isFile());
+    read(ids.get(1), 0);
+    assertTrue(a.reader.count > 0);
+  }
+
+  @Test
+  public void centralizeCopyAndDestinationNameConflictPreserveOriginals() throws Exception {
+    String id = pdf("Copy.pdf"), prefix = "copy-" + UUID.randomUUID();
+    String original = a.get("uri", id);
+    Uri tree =
+        android.provider.DocumentsContract.buildTreeDocumentUri(
+            MoveTestProvider.AUTHORITY, prefix + "/dest");
+    main(() -> a.files.centralizeDialog(tree, "", Collections.singletonList(id)));
+    waitFor(() -> find(instr.getUiAutomation().getRootInActiveWindow(), "CBR · 0", false) != null);
+    assertFalse(
+        find(instr.getUiAutomation().getRootInActiveWindow(), "CBR · 0", false).isEnabled());
+    click("PDF · 1");
+    click("Exportar copias");
+    waitFor(() -> documentChildren(tree, prefix + "/dest/B-Library").contains("Copy.pdf"));
+    MainActivity.worker.submit(() -> {}).get(20, TimeUnit.SECONDS);
+    Uri copied =
+        android.provider.DocumentsContract.buildDocumentUriUsingTree(
+            tree, prefix + "/dest/B-Library/Copy.pdf");
+    assertEquals(original, a.get("uri", id));
+    assertArrayEquals(documentBytes(Uri.parse(original)), documentBytes(copied));
+    Uri blocked =
+        android.provider.DocumentsContract.buildTreeDocumentUri(
+            MoveTestProvider.AUTHORITY, prefix + "/blocked");
+    Uri parent =
+        android.provider.DocumentsContract.buildDocumentUriUsingTree(blocked, prefix + "/blocked");
+    android.provider.DocumentsContract.createDocument(
+        a.getContentResolver(), parent, "application/octet-stream", "B-Library");
+    try {
+      a.organize.centralize(blocked, "", true, Collections.singletonList(id));
+      fail("A file must not be treated as the dedicated folder");
+    } catch (UiException expected) {
+    }
+    assertEquals(original, a.get("uri", id));
+    assertEquals(
+        Collections.singletonList("B-Library"), documentChildren(blocked, prefix + "/blocked"));
+    assertArrayEquals(documentBytes(Uri.parse(original)), documentBytes(copied));
+  }
+
   @Test
   public void selectionHistoryColumnsAndEmptyFolderAreUsable() throws Exception {
     String first = pdf("First.pdf"), second = pdf("Second.pdf");

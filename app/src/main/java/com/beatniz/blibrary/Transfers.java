@@ -1,5 +1,6 @@
 package com.beatniz.blibrary;
 
+import android.app.AlertDialog;
 import android.content.*;
 import android.database.Cursor;
 import android.graphics.*;
@@ -188,23 +189,7 @@ final class Transfers {
       selected = null;
       for (Iterator<String> it = selection.iterator(); it.hasNext(); )
         if (!Organize.below(a.get("folder", it.next()), dir)) it.remove();
-      a.menu(
-          a.t("Centralizar %1$s", dir.isEmpty() ? a.t("toda la colección") : dir),
-          new String[] {a.t("Exportar copias"), a.t("Mover originales vinculados")},
-          mode ->
-              a.confirm(
-                  mode == 0
-                      ? a.t("¿Exportar %1$d copias a esta carpeta?\n\n", selection.size())
-                          + a.organize.describe(selection)
-                      : a.t(
-                              "¿Mover estos %1$d originales? Cada original se elimina después de"
-                                  + " verificar la copia.\n\n",
-                              selection.size())
-                          + a.organize.describe(selection),
-                  () ->
-                      a.cancellable(
-                          () -> a.organize.centralize(uri, dir, mode == 1, selection),
-                          n -> a.notice(a.t("Archivos procesados: %1$d", n)))));
+      centralizeDialog(uri, dir, selection);
       return;
     }
     if (req == TREE)
@@ -264,6 +249,86 @@ final class Transfers {
       return;
     }
     if (req == PROJECT && a.current != null) a.reader.project(uri);
+  }
+
+  void centralizeDialog(Uri tree, String dir, List<String> selection) {
+    String[] formats = {"CBR", "CBZ", "PDF"};
+    List<String> scope = new ArrayList<>();
+    for (String id : selection)
+      if (Organize.below(a.get("folder", id), dir) && !scope.contains(id)) scope.add(id);
+    LinearLayout form = new LinearLayout(a);
+    form.setOrientation(LinearLayout.VERTICAL);
+    form.setPadding(a.dp(24), 0, a.dp(24), 0);
+    form.addView(
+        a.label(
+            a.t(
+                "Elige los formatos de tu biblioteca. Se creará o reutilizará la carpeta B-Library"
+                    + " en esta ubicación. Los originales se moverán después de verificar la copia."
+                    + " Tu biblioteca seguirá disponible."),
+            16,
+            MainActivity.PAPER));
+    CheckBox[] checks = new CheckBox[formats.length];
+    for (int n = 0; n < formats.length; n++) {
+      int count = 0;
+      for (String id : scope) if (id.endsWith("." + formats[n].toLowerCase(Locale.ROOT))) count++;
+      CheckBox check = new CheckBox(a);
+      check.setText(a.t("%1$s · %2$d", formats[n], count));
+      check.setMinHeight(a.dp(48));
+      check.setEnabled(count > 0);
+      checks[n] = check;
+      form.addView(check);
+    }
+    TextView total = a.label("", 15, MainActivity.PAPER);
+    form.addView(total);
+    ScrollView scroll = new ScrollView(a);
+    scroll.addView(form);
+    AlertDialog dialog =
+        new AppDialogs(a)
+            .setTitle(a.t("Centralizar aquí"))
+            .setView(scroll)
+            .setPositiveButton(a.t("Centralizar"), null)
+            .setNeutralButton(a.t("Exportar copias"), null)
+            .setNegativeButton(a.t("Cancelar"), null)
+            .create();
+    List<String> chosen = new ArrayList<>();
+    Runnable refresh =
+        () -> {
+          chosen.clear();
+          for (String id : scope)
+            for (int n = 0; n < formats.length; n++)
+              if (checks[n].isChecked() && id.endsWith("." + formats[n].toLowerCase(Locale.ROOT)))
+                chosen.add(id);
+          total.setText(a.t("Archivos seleccionados: %1$d", chosen.size()));
+          for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL}) {
+            Button button = dialog.getButton(which);
+            button.setEnabled(!chosen.isEmpty());
+            button.setAlpha(chosen.isEmpty() ? 0.4f : 1f);
+          }
+        };
+    dialog.setOnShowListener(
+        shown -> {
+          for (CheckBox check : checks)
+            check.setOnCheckedChangeListener((button, checked) -> refresh.run());
+          refresh.run();
+          for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEUTRAL}) {
+            boolean move = which == AlertDialog.BUTTON_POSITIVE;
+            dialog
+                .getButton(which)
+                .setOnClickListener(
+                    view -> {
+                      if (chosen.isEmpty()) return;
+                      List<String> files = new ArrayList<>(chosen);
+                      dialog.dismiss();
+                      a.cancellable(
+                          () -> a.organize.centralize(tree, dir, move, files),
+                          count -> {
+                            a.library();
+                            a.notice(a.t("Archivos procesados: %1$d", count));
+                          });
+                    });
+          }
+        });
+    dialog.show();
   }
 
   OutputStream output(Uri uri) throws IOException {

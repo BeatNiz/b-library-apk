@@ -1,0 +1,39 @@
+B-Library 0.7.4 — centralización por formato, 2026-11-28
+
+Flujo compartido por las ediciones Android:
+Más > Organizar libros > Centralizar archivos > selector de carpeta Android.
+El diálogo nativo «Centralizar aquí» ofrece CBR, CBZ y PDF, con recuentos,
+selección múltiple y botones desactivados mientras no haya archivos elegidos.
+«Centralizar» mueve originales; «Exportar copias» conserva la alternativa
+de copiar. Ambos respetan los títulos seleccionados y la carpeta virtual.
+Solo se procesa la biblioteca, no se recorre el almacenamiento del dispositivo.
+
+Se crea o reutiliza B-Library dentro de la ubicación autorizada. Si se elige
+B-Library directamente, no se anida otra carpeta igual. Se conserva la
+jerarquía virtual. Un archivo con el nombre de la carpeta bloquea la operación.
+Cancelar o una selección vacía no crea destinos. Los movimientos conservan
+el registro recuperable y la verificación SHA-256 antes de borrar originales.
+Se actualizan los enlaces sin retirar las copias privadas de lectura.
+
+Validación relevante en emulador API 36.1 x86_64:
+- Dos pruebas instrumentadas nuevas aprobadas (14.570 s):
+  selección de un formato y de varios, formatos excluidos intactos, alcance
+  por carpeta, bytes de destino idénticos, originales retirados tras mover,
+  cancelación, selección vacía, carpetas reutilizadas y ausencia de duplicados;
+  copia sin mover y conflicto con un archivo llamado B-Library.
+- Cuatro pruebas existentes aprobadas: centralización y revinculación,
+  impresión, movimientos recuperables tras fallos y copias incompletas.
+  Las primeras aserciones nuevas necesitaron esperar a que Android publicase
+  el árbol de accesibilidad; se sincronizaron y las dos pruebas se repitieron.
+- Selector SAF real: importación conjunta de QA.pdf, QA.cbr y QA.cbz,
+  selección de los tres formatos en el diálogo y movimiento a
+  Documents/Centralize-QA/B-Library. Tres hashes idénticos antes/después;
+  no quedaron los originales de prueba en la carpeta de origen.
+  Los tres documentos volvieron a abrirse desde la biblioteca.
+- Lint release de las tres variantes: 0 errores, 29 advertencias por variante.
+- Traducciones: 404 mensajes completos en los seis idiomas.
+No se repitió la batería completa de funciones ajenas al cambio.
+
+Los documentos personales de WhatsApp no se utilizan para pruebas de movimiento.
+Las claves de firma y los identificadores de paquete permanecen sin cambios.
+Registros locales: work/centralize074*.log y work/centralize074/.

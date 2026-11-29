@@ -399,4 +399,9 @@
     <string name="msg_0397">"请先将其他PDF添加到书库，再插入其页面。"</string>
     <string name="msg_0398">"插入到此页之前（1–%1$d）"</string>
     <string name="msg_0399">"导出漫画"</string>
+    <string name="msg_0400">"集中到此处"</string>
+    <string name="msg_0401">"集中移动"</string>
+    <string name="msg_0402">"选择书库中的文件格式。将在此位置创建或使用已有的 B-Library 文件夹。验证副本后才会移动原文件。书库仍可正常使用。"</string>
+    <string name="msg_0403">"已选择文件：%1$d"</string>
+    <string name="msg_0404">"%1$s · %2$d"</string>
 </resources>

@@ -2,9 +2,11 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Versión completa 0.7.3
+## Versión completa 0.7.4
 
-El APK base `B-Library-0.7.3.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions astro`.
+**0.7.4:** **Más → Organizar libros → Centralizar archivos…** permite elegir una ubicación con el selector de Android. Después, el diálogo nativo **Centralizar aquí** ofrece CBR, CBZ y PDF con casillas independientes y recuentos. **Centralizar** mueve únicamente los originales de los formatos marcados a una carpeta **B-Library**, que se crea o reutiliza en la ubicación elegida. Conserva las subcarpetas de la biblioteca y respeta la selección de títulos o carpeta activa. Si eliges directamente una carpeta llamada B-Library, se utiliza sin crear otra dentro. **Exportar copias** mantiene la alternativa de copiar sin mover originales. No se busca ni mueve contenido ajeno a la biblioteca.
+
+El APK base `B-Library-0.7.4.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions astro`.
 
 ## Ediciones anteriores
 
@@ -72,7 +74,7 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.3.apk`, `B-Library-Pink-Floyd-0.7.3.apk` y `B-Library-Puebla-FC-0.7.3.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.4.apk`, `B-Library-Pink-Floyd-0.7.4.apk` y `B-Library-Puebla-FC-0.7.4.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 
