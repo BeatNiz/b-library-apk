@@ -2,11 +2,13 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Versión completa 0.7.4
+## Cuatro ediciones 0.7.5
+
+Las cuatro ediciones comparten todas las funciones. **Completa** conserva `com.beatniz.blibrary`, la firma y los datos de la instalación existente; usa Astro Skull por defecto, Pink Floyd opcional y excluye Puebla FC. **Astro Skull** pasa a un paquete independiente `com.beatniz.blibrary.astro`. Pink Floyd (`.pinkfloyd`) y Puebla FC (`.puebla`) mantienen sus paquetes. Las cuatro pueden coexistir y cada paquete tiene su biblioteca privada. La compilación interna de Completa se llama `complete`; para actualizar la app base se debe elegir este flavor.
 
 **0.7.4:** **Más → Organizar libros → Centralizar archivos…** permite elegir una ubicación con el selector de Android. Después, el diálogo nativo **Centralizar aquí** ofrece CBR, CBZ y PDF con casillas independientes y recuentos. **Centralizar** mueve únicamente los originales de los formatos marcados a una carpeta **B-Library**, que se crea o reutiliza en la ubicación elegida. Conserva las subcarpetas de la biblioteca y respeta la selección de títulos o carpeta activa. Si eliges directamente una carpeta llamada B-Library, se utiliza sin crear otra dentro. **Exportar copias** mantiene la alternativa de copiar sin mover originales. No se busca ni mueve contenido ajeno a la biblioteca.
 
-El APK base `B-Library-0.7.4.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions astro`.
+El APK base `B-Library-Completa-0.7.5.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions complete`.
 
 ## Ediciones anteriores
 
@@ -63,9 +65,9 @@ La validación de 0.3.0 se realiza en un emulador Android 16. La impresión medi
 Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación declara Android 6.0 (API 23) como mínimo. Configura `JAVA_HOME` y `ANDROID_HOME`. Gradle descarga las dependencias de Google, Maven Central y el módulo TIFF de JitPack.
 
 ```powershell
-.\gradlew.bat assembleAstroDebug assemblePinkFloydDebug assemblePueblaDebug lintAstroDebug lintPinkFloydDebug lintPueblaDebug
-.\gradlew.bat assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest assemblePueblaDebugAndroidTest
-.\gradlew.bat connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest connectedPueblaDebugAndroidTest
+.\gradlew.bat assembleCompleteDebug lintCompleteDebug assembleAstroDebug assemblePinkFloydDebug assemblePueblaDebug lintAstroDebug lintPinkFloydDebug lintPueblaDebug
+.\gradlew.bat assembleCompleteDebugAndroidTest assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest assemblePueblaDebugAndroidTest
+.\gradlew.bat connectedCompleteDebugAndroidTest connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest connectedPueblaDebugAndroidTest
 ```
 
 Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración para el emulador; la distribución al teléfono se genera con el procedimiento de release siguiente.
@@ -74,7 +76,7 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.4.apk`, `B-Library-Pink-Floyd-0.7.4.apk` y `B-Library-Puebla-FC-0.7.4.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las cuatro variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-Completa-0.7.5.apk`, `B-Library-Astro-Skull-0.7.5.apk`, `B-Library-Pink-Floyd-0.7.5.apk` y `B-Library-Puebla-FC-0.7.5.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 

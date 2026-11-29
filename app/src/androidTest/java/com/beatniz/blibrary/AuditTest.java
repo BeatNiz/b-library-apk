@@ -459,7 +459,9 @@ public class AuditTest {
     assertEquals(
         BuildConfig.PUEBLA
             ? "B-Library Puebla FC"
-            : BuildConfig.PINK_FLOYD ? "B-Library Pink Floyd" : "B-Library",
+            : BuildConfig.PINK_FLOYD
+                ? "B-Library Pink Floyd"
+                : BuildConfig.COMPLETE ? "B-Library Completa" : "B-Library Astro Skull",
         a.getString(R.string.app_name));
     screenshot(
         BuildConfig.PUEBLA ? "puebla" : BuildConfig.PINK_FLOYD ? "pink-floyd" : "astro-skull");

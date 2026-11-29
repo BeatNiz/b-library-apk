@@ -1,0 +1,28 @@
+B-Library 0.7.5 — cuatro APK independientes, 2026-11-28
+VersionCode: 15.
+
+Completa: flavor complete, com.beatniz.blibrary.
+  Conserva el paquete y la firma usados en Samsung y Lenovo, y por tanto
+  actualiza la biblioteca existente. Astro Skull predeterminado, Pink Floyd
+  opcional, sin Puebla FC en el selector de esta edición.
+Astro Skull: flavor astro, com.beatniz.blibrary.astro (paquete independiente).
+Pink Floyd: flavor pinkFloyd, com.beatniz.blibrary.pinkfloyd (sin cambio).
+Puebla FC: flavor puebla, com.beatniz.blibrary.puebla (sin cambio).
+Todas comparten las funciones de biblioteca, lector, talleres y centralización.
+
+Validación:
+- Compilación debug y pruebas instrumentadas de las cuatro variantes.
+- Una prueba por variante en emulador API 36.1: nombre de aplicación,
+  tema predeterminado y acceso al conversor. Todas aprobadas.
+  Completa 11.519 s; Astro 9.028 s; Pink Floyd 7.955 s; Puebla 9.832 s.
+- Coexistencia de los cuatro paquetes en el mismo emulador.
+- Lint release de las cuatro variantes: 0 errores, 29 advertencias cada una.
+- Traducciones: 404 mensajes, seis catálogos completos.
+- No hay cambios en las funciones de lectura o movimiento de archivos.
+
+El script de release genera y verifica los cuatro APK con los nombres
+B-Library-Completa, B-Library-Astro-Skull, B-Library-Pink-Floyd y
+B-Library-Puebla-FC. Se conserva la firma de producción y su linaje.
+La entrega se verifica por paquete, versión, ausencia de debuggable,
+certificado, alineación a 16 KB, commit integrado y SHA-256.
+Registros locales: work/editions075-* y work/install075/.
