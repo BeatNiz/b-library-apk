@@ -392,4 +392,11 @@
     <string name="msg_0389" formatted="false">"Save scenes with names and tags. You can search, edit or manage several at once."</string>
     <string name="msg_0391">"The file exceeds the safety limit."</string>
     <string name="msg_0392">"The document could not be opened."</string>
+    <string name="msg_0393">"Insert pages from another PDF"</string>
+    <string name="msg_0394">"Insert blank page"</string>
+    <string name="msg_0395">"Export PDF pages"</string>
+    <string name="msg_0396">"Pages (example: 1,3-5)"</string>
+    <string name="msg_0397">"Add another PDF to the library to insert its pages."</string>
+    <string name="msg_0398">"Insert before page (1–%1$d)"</string>
+    <string name="msg_0399">"Export comic"</string>
 </resources>

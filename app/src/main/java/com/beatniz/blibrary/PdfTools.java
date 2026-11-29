@@ -80,7 +80,10 @@ final class PdfTools {
       a.t("Guardar copia PDF"),
       a.t("Imprimir"),
       a.t("Descartar borrador"),
-      a.t("Volver al original")
+      a.t("Volver al original"),
+      a.t("Insertar páginas de otro PDF"),
+      a.t("Insertar página en blanco"),
+      a.t("Exportar páginas PDF")
     };
     a.menu(
         a.t("Editor PDF · Pág. %1$d", r.index + 1),
@@ -182,11 +185,90 @@ final class PdfTools {
                     r.show(r.id, pg);
                   });
               break;
+            case 15:
+              insertPages();
+              break;
+            case 16:
+              edit(d -> PdfPages.blank(d, pg), pg + 1);
+              break;
+            case 17:
+              String book = r.id;
+              int count = r.count;
+              a.ask(
+                  a.t("Páginas (ejemplo: 1,3-5)"),
+                  "" + (pg + 1),
+                  value -> {
+                    try {
+                      int[] selected = PdfPages.range(value, count);
+                      a.files.export(
+                          a.t("Edición.pdf"),
+                          "application/pdf",
+                          f -> PdfPages.export(source(book), f, selected));
+                    } catch (Exception error) {
+                      a.fail(error);
+                    }
+                  });
+              break;
             case 14:
               active = null;
               r.show(r.id, pg);
               break;
           }
+        });
+  }
+
+  void insertPages() {
+    List<String> books = new ArrayList<>();
+    for (String id : a.collection.ids())
+      if (id.endsWith(".pdf") && a.file(id).isFile() && !id.equals(r.id)) books.add(id);
+    if (books.isEmpty()) {
+      a.notice(a.t("Añade otro PDF a la biblioteca para insertar sus páginas."));
+      return;
+    }
+    String[] titles = new String[books.size()];
+    for (int i = 0; i < titles.length; i++) titles[i] = a.title(books.get(i));
+    a.menu(
+        a.t("Insertar páginas de otro PDF"),
+        titles,
+        chosen -> {
+          File input = a.file(books.get(chosen));
+          a.job(
+              () -> {
+                try (PDDocument doc = PdfDocuments.open(input)) {
+                  return doc.getNumberOfPages();
+                }
+              },
+              count -> {
+                a.ask(
+                    a.t("Páginas (ejemplo: 1,3-5)"),
+                    "1-" + count,
+                    value -> {
+                      try {
+                        int[] selected = PdfPages.range(value, count);
+                        a.ask(
+                            a.t("Insertar antes de la página (1–%1$d)", r.count + 1),
+                            "" + (r.index + 1),
+                            number -> {
+                              try {
+                                int position = Integer.parseInt(number) - 1;
+                                if (position < 0 || position > r.count)
+                                  throw new UiException("Página fuera de rango.");
+                                edit(
+                                    doc -> {
+                                      try (PDDocument other = PdfDocuments.open(input)) {
+                                        PdfPages.insert(doc, other, selected, position);
+                                      }
+                                    },
+                                    position);
+                              } catch (Exception error) {
+                                a.fail(error);
+                              }
+                            });
+                      } catch (Exception error) {
+                        a.fail(error);
+                      }
+                    });
+              });
         });
   }
 

@@ -1246,4 +1246,84 @@ public class AuditTest {
       instr.removeMonitor(monitor);
     }
   }
+
+  @Test
+  public void desktopPdfPageOperationsRetainTextAfterSourceCloses() throws Exception {
+    assertArrayEquals(new int[] {2, 0, 1}, PdfPages.range("3,1-2,3", 3));
+    for (String bad : new String[] {"", "0", "4", "2-1", "1,", "999999999999"}) {
+      try {
+        PdfPages.range(bad, 3);
+        fail(bad);
+      } catch (IOException expected) {
+      }
+    }
+    File original = fixture("print-inherited.pdf", "merge-source.pdf");
+    File merged = new File(output, "merged.pdf");
+    String expected;
+    try (PDDocument target = new PDDocument()) {
+      target.addPage(new PDPage());
+      try (PDDocument source = PdfDocuments.open(original)) {
+        source.getPage(0).setRotation(90);
+        PDAnnotationText note = new PDAnnotationText();
+        note.setContents("Imported note");
+        note.setRectangle(new com.tom_roush.pdfbox.pdmodel.common.PDRectangle(20, 20, 40, 40));
+        note.setPage(source.getPage(0));
+        source.getPage(0).getAnnotations().add(note);
+        expected = a.reader.pe.text(source, 0);
+        PdfPages.insert(target, source, new int[] {0, 2}, 0);
+      }
+      // Source has closed: imported streams/resources must belong to the target.
+      target.save(merged);
+    }
+    try (PDDocument reopened = PdfDocuments.open(merged)) {
+      assertEquals(3, reopened.getNumberOfPages());
+      assertEquals(expected, a.reader.pe.text(reopened, 0));
+      assertEquals(90, reopened.getPage(0).getRotation());
+      assertEquals("Imported note", reopened.getPage(0).getAnnotations().get(0).getContents());
+      PdfPages.blank(reopened, 0);
+      assertEquals(4, reopened.getNumberOfPages());
+      assertEquals(
+          reopened.getPage(0).getMediaBox().getWidth(),
+          reopened.getPage(1).getMediaBox().getWidth(),
+          .01f);
+      reopened.save(new File(output, "blanked.pdf"));
+    }
+    File selected = new File(output, "selected.pdf");
+    PdfPages.export(new File(output, "blanked.pdf"), selected, new int[] {2, 0});
+    try (PDDocument document = PdfDocuments.open(selected)) {
+      assertEquals(2, document.getNumberOfPages());
+      assertEquals(expected, a.reader.pe.text(document, 1));
+    }
+    try (Pages pages = new Pages(selected, true)) {
+      pages.read(1).recycle();
+    }
+  }
+
+  @Test
+  public void desktopBlankPageUiAndLetteringCbrExport() throws Exception {
+    String id = pdf("desktop-tools.pdf");
+    read(id, 0);
+    main(() -> a.reader.pe.menu());
+    click("Insertar página en blanco");
+    waitFor(() -> a.reader.count == 4 && a.reader.index == 1);
+    assertTrue(a.reader.pe.draft(id).isFile());
+    a.reader.pe.active = null;
+    read(id, 0);
+    File cbz = new File(output, "workshop.cbz"),
+        cbr = new File(output, "workshop.cbr"),
+        unpacked = new File(output, "workshop-roundtrip.cbz");
+    a.reader.ht.export(cbz);
+    a.reader.ht.exportComic(cbr, true);
+    ComicArchive.unpack(cbr, unpacked);
+    try (Pages left = new Pages(cbz, false);
+        Pages right = new Pages(unpacked, false)) {
+      assertEquals(left.size(), right.size());
+      for (int n = 0; n < left.size(); n++) {
+        ByteArrayOutputStream x = new ByteArrayOutputStream(), y = new ByteArrayOutputStream();
+        left.original(n, x);
+        right.original(n, y);
+        assertArrayEquals(x.toByteArray(), y.toByteArray());
+      }
+    }
+  }
 }

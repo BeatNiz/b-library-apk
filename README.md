@@ -64,7 +64,7 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.6.1.apk` y `B-Library-Pink-Floyd-0.6.1.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.0.apk` y `B-Library-Pink-Floyd-0.7.0.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 
@@ -75,3 +75,7 @@ Para mantener las traducciones, edita `app/src/main/res/values*/strings.xml`. Us
 ## Estabilidad y seguridad en 0.6.1
 
 La revisión incorpora límites de entrada y JSON, presupuestos de streams PDF, descarte de cargas obsoletas y decodificación TIFF/CBR en un servicio aislado. Las dependencias Bouncy Castle se resuelven a 1.87. [El informe](verification/security-2026-11-21.txt) detalla pruebas y límites: siguen pendientes la sustitución de los decodificadores nativos antiguos y mayor aislamiento de PDF. Los resultados de la revisión no equivalen a una certificación de seguridad.
+
+## Novedades 0.7.0
+
+El editor PDF permite insertar páginas de otro PDF de la biblioteca, añadir páginas en blanco y exportar selecciones como `1,3-5` conservando el texto. El taller exporta CBZ o CBR. [La revisión del escritorio](verification/desktop-update-0.7.0.txt) explica las adaptaciones y las novedades que quedan pendientes.

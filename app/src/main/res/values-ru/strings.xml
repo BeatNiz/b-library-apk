@@ -392,4 +392,11 @@
     <string name="msg_0389" formatted="false">"Сохраняйте сцены с названиями и метками. Их можно искать, редактировать и обрабатывать группами."</string>
     <string name="msg_0391">"Файл превышает безопасный предел размера."</string>
     <string name="msg_0392">"Не удалось открыть документ."</string>
+    <string name="msg_0393">"Вставить страницы из другого PDF"</string>
+    <string name="msg_0394">"Вставить пустую страницу"</string>
+    <string name="msg_0395">"Экспортировать страницы PDF"</string>
+    <string name="msg_0396">"Страницы (например: 1,3-5)"</string>
+    <string name="msg_0397">"Добавьте другой PDF в библиотеку, чтобы вставить его страницы."</string>
+    <string name="msg_0398">"Вставить перед страницей (1–%1$d)"</string>
+    <string name="msg_0399">"Экспортировать комикс"</string>
 </resources>

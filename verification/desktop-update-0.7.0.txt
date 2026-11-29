@@ -1,0 +1,44 @@
+B-Library Android 0.7.0 — actualización del escritorio, 2026-11-28
+Comparación: escritorio 6882f763873be4f2669d49bb1a61e40ffc747477 → b8e0705.
+Commits nuevos revisados: 0592caa, 24f7ae8, b8e0705.
+
+Integrado en las dos ediciones Android, con instalación solicitada de Astro Skull:
+- Editor PDF: insertar páginas de otro PDF ya añadido a la biblioteca.
+  Selección 1,3-5, orden indicado, duplicados eliminados, posición 1..N+1.
+  Importación al borrador privado; el original no se sobrescribe.
+- Página en blanco tras la actual, conservando tamaño, recorte y orientación.
+- Exportación de páginas seleccionadas a PDF, conservando texto y anotaciones.
+  Los recursos y streams de las páginas se copian al documento destino antes
+  de cerrar el origen; no se rasteriza el texto.
+- Taller: exportar CBZ o CBR (RAR5 almacenado), usando la composición existente
+  y conservando bytes de páginas sin modificar. Cancelación y temporales
+  privados; no se modifica el documento de origen.
+- Traducción de los nuevos controles a los seis idiomas existentes.
+
+Decisiones de adaptación:
+- Puebla FC y sus recursos no se incorporan: se solicitó Astro Skull.
+- Los iconos/asociaciones de Explorer, perfil portable y empaquetado EXE son
+  específicos de Windows. Android mantiene selector SAF y datos privados.
+- Recargar carpeta en Android puede hacerse importando de nuevo la misma
+  carpeta: la ruta existente omite documentos ya vinculados. No se añade
+  acceso global al almacenamiento ni observadores permanentes.
+- La extracción general de ZIP/RAR/7Z queda pendiente. No se habilitan más
+  analizadores en el wrapper antiguo ni escritura arbitraria fuera del SAF.
+- Las mejoras de carga del escritorio se evaluaron contra la cola de portadas
+  Android y el descarte de cargas obsoletas incorporados en 0.6.1. El lector
+  y los decodificadores nativos mantienen las restricciones existentes.
+
+Limitaciones que permanecen: aislamiento completo de PDF, actualización de
+los decodificadores nativos antiguos, extracción general de paquetes. No se
+anuncia equivalencia total con todas las funciones nuevas del escritorio.
+
+Validación previa a distribución:
+- Astro: 39/39 pruebas instrumentadas aprobadas en Android API 36.1 x86_64,
+  emulador BLibrary alojado en work/avds del repositorio (271.042 s).
+- Dos pruebas nuevas específicas aprobadas por separado (12.657 s).
+  La primera ejecución de UI se interrumpió por el bloqueo de pantalla del
+  emulador; se desbloqueó y se repitió antes de ejecutar la batería completa.
+- Lint release Astro/Pink Floyd: 0 errores, 29 advertencias por edición.
+- Traducciones: 399 mensajes completos en seis idiomas; argumentos verificados.
+- No se ejecutan pruebas destructivas en los dispositivos físicos.
+Logs locales ignorados: work/port070-*.log.

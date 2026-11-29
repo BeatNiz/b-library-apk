@@ -153,7 +153,7 @@ final class Workshop {
       a.t("Deshacer"),
       a.t("Guardar proyecto .bht"),
       a.t("Abrir proyecto .bht"),
-      a.t("Exportar cómic CBZ"),
+      a.t("Exportar cómic"),
       a.t("Rehacer"),
       a.t("Grosor del pincel"),
       a.t("Zoom y ajuste"),
@@ -239,7 +239,16 @@ final class Workshop {
               a.files.pick(Transfers.PROJECT, "*/*", false);
               break;
             case 10:
-              a.files.export(a.t("Rotulación.cbz"), "application/octet-stream", this::export);
+              a.menu(
+                  a.t("Exportar cómic"),
+                  new String[] {"CBZ", "CBR"},
+                  format ->
+                      a.files.export(
+                          format == 0
+                              ? a.t("Rotulación.cbz")
+                              : a.t("Rotulación.cbz").replace(".cbz", ".cbr"),
+                          "application/octet-stream",
+                          f -> exportComic(f, format == 1)));
               break;
             case 12:
               a.ask(
@@ -517,6 +526,34 @@ final class Workshop {
                   store(data.optJSONObject("layers"));
                   r.show(r.id, data.optInt("page"));
                 }));
+  }
+
+  void exportComic(File file, boolean rar) throws Exception {
+    if (!rar) {
+      export(file);
+      return;
+    }
+    File staged = File.createTempFile("lettering-", ".cbz", a.getCacheDir());
+    File page = File.createTempFile("lettering-page-", ".tmp", a.getCacheDir());
+    try {
+      export(staged);
+      try (Pages pages = new Pages(staged, false);
+          OutputStream out = new FileOutputStream(file)) {
+        ComicArchive.start(out);
+        for (int n = 0; n < pages.size(); n++) {
+          Operation.check();
+          try (OutputStream image = new FileOutputStream(page)) {
+            pages.original(n, image);
+          }
+          ComicArchive.entry(
+              out, String.format(Locale.ROOT, "%06d%s", n + 1, pages.extension(n)), page);
+        }
+        ComicArchive.finish(out);
+      }
+    } finally {
+      staged.delete();
+      page.delete();
+    }
   }
 
   void export(File file) throws Exception {

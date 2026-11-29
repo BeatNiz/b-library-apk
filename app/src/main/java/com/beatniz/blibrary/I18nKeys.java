@@ -797,6 +797,20 @@ final class I18nKeys {
         return R.string.msg_0391;
       case "No se pudo abrir el documento.":
         return R.string.msg_0392;
+      case "Insertar páginas de otro PDF":
+        return R.string.msg_0393;
+      case "Insertar página en blanco":
+        return R.string.msg_0394;
+      case "Exportar páginas PDF":
+        return R.string.msg_0395;
+      case "Páginas (ejemplo: 1,3-5)":
+        return R.string.msg_0396;
+      case "Añade otro PDF a la biblioteca para insertar sus páginas.":
+        return R.string.msg_0397;
+      case "Insertar antes de la página (1–%1$d)":
+        return R.string.msg_0398;
+      case "Exportar cómic":
+        return R.string.msg_0399;
       default:
         return 0;
     }

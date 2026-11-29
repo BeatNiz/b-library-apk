@@ -38,7 +38,7 @@ HT,"Rotular, ajustar y editar texto/capas",Workshop; PageView.drawEdits,AuditTes
 HT,Fuentes incluidas y TTF/OTF importadas,WorkshopFonts,AuditTest.desktopVersionsListingAndCustomFonts,"Comic Neue, Bangers y Kalam del original; fuentes de Windows deben importarse con su licencia."
 HT,Deshacer y rehacer modificaciones,Workshop.history,AuditTest.letteringUndoRedoProjectAndExport,Historial de hasta 50 estados por documento durante la sesión; incluye edición y borrado.
 HT,Guardar/abrir proyecto .bht v1,Workshop.saveProject; load,AuditTest.letteringUndoRedoProjectAndExport,Validación de capas; prueba inversa con read_project del escritorio.
-HT,Exportar CBZ y preservar originales sin editar,Workshop.export,AuditTest.letteringUndoRedoProjectAndExport; PortTest.tiffAndDesktopLetteringProjectExport,Páginas editadas en PNG; PDF rasterizado; cómics sin editar conservan bytes.
+HT,Exportar CBZ/CBR y preservar originales sin editar,Workshop.export,AuditTest.letteringUndoRedoProjectAndExport; PortTest.tiffAndDesktopLetteringProjectExport,Páginas editadas en PNG; PDF rasterizado; cómics sin editar conservan bytes.
 PDF,Índice y salto al destino,PdfTools.chapters,AuditTest.pdfOutlineSelectionAndAnnotationRemoval,Índice de prueba con destino a página 2.
 PDF,Buscar y recorrer coincidencias,PdfTools.search,AuditTest.pdfEditSearchAnnotationsAndSaveReopens,Coincidencias y resaltado en Android 15+; versiones anteriores recorren páginas con texto coincidente.
 PDF,Copiar página y selección,PdfTools.text; area,AuditTest.pdfEditSearchAnnotationsAndSaveReopens; pdfOutlineSelectionAndAnnotationRemoval,Requiere capa de texto; salida comprobada en portapapeles.
@@ -56,3 +56,6 @@ HT,Vista previa mientras se dibuja,PageView.onDraw,AuditTest.brushWidthAndTouchT
 HT,Editar texto tocando una capa,Workshop.editTextAt,AuditTest.brushWidthAndTouchTextEditingRoundTrip,Elige la capa superior que contiene el punto; conserva deshacer y rehacer.
 Lectura,Zoom numérico y conservación al cambiar página,Reader.zoomMenu,AuditTest.numericZoomAndMangaKeyboardNavigation,25–1200 % sobre el ajuste elegido; página completa y ancho restablecen 100 %.
 Lectura,Teclado externo y gestos durante edición,MainActivity.onKeyDown; PageView.onTouchEvent,AuditTest.numericZoomAndMangaKeyboardNavigation; pinchWithActiveToolNeverCreatesAnEdit,Ctrl+O/F/G/Z y Ctrl+Mayús+Z; más/menos; Esc; Re Pág y Av Pág independientes de manga; el pellizco cancela el trazo provisional.
+PDF,"Insertar páginas de otro PDF y página en blanco",PdfPages; PdfTools,AuditTest.desktopPdfPageOperationsRetainTextAfterSourceCloses; desktopBlankPageUiAndLetteringCbrExport,"PDF de origen previamente importado a la biblioteca; borrador privado. Referencia escritorio b8e0705."
+PDF,Exportar selección de páginas sin rasterizar,PdfPages.export,AuditTest.desktopPdfPageOperationsRetainTextAfterSourceCloses,"Rangos 1,3-5; orden y deduplicación; recursos y anotaciones copiados."
+HT,Exportar rotulación CBR,Workshop.exportComic,AuditTest.desktopBlankPageUiAndLetteringCbrExport,RAR5 almacenado verificado al reabrir con libarchive aislado.
