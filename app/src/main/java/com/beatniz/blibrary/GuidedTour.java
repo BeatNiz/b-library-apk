@@ -122,7 +122,7 @@ final class GuidedTour {
             shade.addRoundRect(rect, 10, 10, Path.Direction.CW);
             paint.setColor(0xd9000000);
             canvas.drawPath(shade, paint);
-            paint.setColor(a.prism() ? 0xffdedede : MainActivity.AMBER);
+            paint.setColor(a.accent());
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(a.dp(2));
             canvas.drawRoundRect(rect, 10, 10, paint);
@@ -146,7 +146,7 @@ final class GuidedTour {
     LinearLayout card = new LinearLayout(a);
     card.setOrientation(LinearLayout.VERTICAL);
     card.setPadding(a.dp(16), a.dp(12), a.dp(16), a.dp(12));
-    card.setBackgroundColor(a.prism() ? 0xff181818 : 0xff191f28);
+    card.setBackgroundColor(a.panelColor());
     card.addView(
         a.label(a.t("Tutorial · ") + (step + 1) + " / " + targets.size(), 18, MainActivity.AMBER));
     card.addView(a.label(messages.get(step), 16, MainActivity.PAPER));

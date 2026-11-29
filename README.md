@@ -2,7 +2,9 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Ediciones 0.6.0
+## Ediciones 0.7.1
+
+**0.7.1** añade **Puebla FC**, con el escudo y la franja azul y blanca del escritorio, superficies azules y diálogos propios. Usa el paquete independiente `com.beatniz.blibrary.puebla`. Astro Skull, Pink Floyd y Puebla FC comparten todas las funciones y los seis idiomas, pueden instalarse juntas y mantienen bibliotecas privadas independientes. Las tres apariencias también están disponibles en Ajustes. Los SVG originales se conservan en `tools/assets/puebla`; `python tools/render_puebla_assets.py` reproduce sus PNG con PySide6. Validación: `verification/editions-0.7.1.txt`.
 
 Actualización **0.6.0**: enlace a BeatNiz discreto, sin fondo sólido, con área táctil de 48 dp. **Más → Ajustes → Idioma** permite elegir Español (México), English (UK), Português (Brasil), 日本語, 简体中文 y Русский. El cambio es inmediato y se guarda por edición; no modifica nombres, notas, etiquetas ni los valores internos del catálogo. Los 390 mensajes de biblioteca, lector, talleres, diálogos y errores propios usan recursos Android. Los selectores, proveedores externos y la impresión del sistema siguen el idioma de Android. La fecha de finalización se presenta según el idioma elegido. Validación y firma: `verification/release-0.6.0.txt`.
 
@@ -53,9 +55,9 @@ La validación de 0.3.0 se realiza en un emulador Android 16. La impresión medi
 Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación declara Android 6.0 (API 23) como mínimo. Configura `JAVA_HOME` y `ANDROID_HOME`. Gradle descarga las dependencias de Google, Maven Central y el módulo TIFF de JitPack.
 
 ```powershell
-.\gradlew.bat assembleAstroDebug assemblePinkFloydDebug lintAstroDebug lintPinkFloydDebug
-.\gradlew.bat assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest
-.\gradlew.bat connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest
+.\gradlew.bat assembleAstroDebug assemblePinkFloydDebug assemblePueblaDebug lintAstroDebug lintPinkFloydDebug lintPueblaDebug
+.\gradlew.bat assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest assemblePueblaDebugAndroidTest
+.\gradlew.bat connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest connectedPueblaDebugAndroidTest
 ```
 
 Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración para el emulador; la distribución al teléfono se genera con el procedimiento de release siguiente.
@@ -64,7 +66,7 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las dos variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.0.apk` y `B-Library-Pink-Floyd-0.7.0.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.1.apk`, `B-Library-Pink-Floyd-0.7.1.apk` y `B-Library-Puebla-FC-0.7.1.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 

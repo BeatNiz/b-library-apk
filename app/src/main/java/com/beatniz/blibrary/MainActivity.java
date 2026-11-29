@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
 
   public void onCreate(Bundle state) {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
-    setTheme(prism() ? R.style.PrismTheme : R.style.AstroTheme);
+    setTheme(puebla() ? R.style.PueblaTheme : prism() ? R.style.PrismTheme : R.style.AstroTheme);
     super.onCreate(state);
     if (!Authorship.valid(Authorship.LABEL, Authorship.PROFILE)) {
       new AppDialogs(this)
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
     root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
-    root.setBackgroundColor(prism() ? android.graphics.Color.BLACK : INK);
+    root.setBackgroundColor(puebla() ? 0xff091a2d : prism() ? android.graphics.Color.BLACK : INK);
     root.setOnApplyWindowInsetsListener(
         (v, i) -> {
           v.setPadding(
@@ -216,13 +216,33 @@ public class MainActivity extends Activity {
     v.setText(text);
     v.setTextSize(size);
     v.setTextColor(
-        prism() ? (color == AMBER ? 0xffdedede : color == PAPER ? 0xfff3f3f3 : color) : color);
+        color == AMBER
+            ? accent()
+            : puebla() && color == PAPER
+                ? 0xfff1f9ff
+                : prism() && color == PAPER ? 0xfff3f3f3 : color);
     v.setPadding(0, dp(5), 0, dp(5));
     return v;
   }
 
   boolean prism() {
-    return shelf.getBoolean("prism", BuildConfig.PINK_FLOYD);
+    return !puebla() && shelf.getBoolean("prism", BuildConfig.PINK_FLOYD);
+  }
+
+  boolean puebla() {
+    return shelf.getBoolean("puebla", BuildConfig.PUEBLA);
+  }
+
+  int accent() {
+    return puebla() ? 0xff93d4ff : prism() ? 0xffdedede : AMBER;
+  }
+
+  int panelColor() {
+    return puebla() ? 0xff10253b : prism() ? 0xff181818 : 0xff191f28;
+  }
+
+  int brandIcon() {
+    return puebla() ? R.drawable.puebla_crest : prism() ? R.drawable.prism_icon : R.drawable.mark;
   }
 
   Button button(String title, Runnable action) {
@@ -238,8 +258,7 @@ public class MainActivity extends Activity {
 
   Button primary(String title, Runnable action) {
     Button b = button(title, action);
-    b.setBackgroundTintList(
-        android.content.res.ColorStateList.valueOf(prism() ? 0xffdedede : AMBER));
+    b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent()));
     b.setTextColor(INK);
     return b;
   }

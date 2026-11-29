@@ -1,0 +1,41 @@
+B-Library Android 0.7.1 — tres ediciones, 2026-11-28
+VersionCode: 11. Android mínimo: API 23; objetivo: API 35.
+
+Ediciones de distribución:
+- Astro Skull: com.beatniz.blibrary; conserva su identidad y actualización.
+- Pink Floyd: com.beatniz.blibrary.pinkfloyd; conserva su identidad.
+- Puebla FC: com.beatniz.blibrary.puebla; paquete nuevo e independiente.
+Todas comparten el código funcional, los seis idiomas y las novedades 0.7.0.
+Cada paquete conserva su biblioteca privada. El selector de apariencia
+incluye los tres temas; cambiar la apariencia no transfiere bibliotecas.
+
+Puebla FC usa crest.svg y hero.svg de assets/puebla del escritorio b8e0705.
+Los SVG copiados son idénticos por SHA-256. Los PNG se renderizan mediante
+tools/render_puebla_assets.py (PySide6); no se redibuja el escudo.
+La paleta azul se aplica a biblioteca, botones, diálogos y tutorial.
+
+Validación previa a firma:
+- Puebla: 39/39 pruebas instrumentadas, 240.493 s, emulador API 36.1 x86_64.
+  Incluye biblioteca, lector, PDF, CBZ/CBR, talleres, respaldos, movimientos,
+  impresión PDF, seis idiomas y las comprobaciones de seguridad existentes.
+- Astro: prueba de edición/tema/herramientas aprobada, 8.374 s.
+- Pink Floyd: misma prueba aprobada, 8.665 s.
+- Lint release de las tres ediciones: 0 errores, 29 advertencias por edición.
+- Traducciones: 399 mensajes, seis catálogos completos y argumentos válidos.
+- Revisión visual de la biblioteca Puebla y sus recursos originales.
+- Cambio real mediante Ajustes entre Astro, Pink Floyd y Puebla, comprobando
+  la ilustración visible después de recrear la pantalla en cada selección.
+- No se ejecutan pruebas ni instalaciones en teléfonos personales en esta
+  entrega. Las pruebas instrumentadas se limitan al emulador desechable.
+
+Distribución: tools/build_release.ps1 genera las tres release, alinea a
+16 KB y firma con la identidad existente y su linaje de actualización.
+Antes de entregar se verifican certificado, paquete, versión, ausencia
+de debuggable, metadatos del commit y SHA-256 de las copias finales.
+Certificado de producción SHA-256:
+23b958a8f0639a7e122f5eca3a23657f5eb1996ecdfae66b1b0e1bc0bc344e60
+Android 9+ usa producción; Android 6–8 mantiene el firmante heredado.
+Logs y comprobantes locales: work/editions071-*.
+
+Esta edición visual no elimina las limitaciones documentadas en
+desktop-update-0.7.0.txt y security-2026-11-21.txt.

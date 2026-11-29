@@ -29,12 +29,12 @@ function Invoke-Checked([string]$File, [string[]]$Arguments) {
 }
 Push-Location -LiteralPath $repo
 try {
-    Invoke-Checked '.\gradlew.bat' @(':app:assembleAstroRelease', ':app:assemblePinkFloydRelease', '--console=plain')
+    Invoke-Checked '.\gradlew.bat' @(':app:assembleAstroRelease', ':app:assemblePinkFloydRelease', ':app:assemblePueblaRelease', '--console=plain')
     $config = Get-Content -LiteralPath (Join-Path $repo 'app\build.gradle') -Raw
     $version = [regex]::Match($config, "versionName '([^']+)'").Groups[1].Value
     if (-not $version) { throw 'Missing versionName' }
     $env:BLIBRARY_RELEASE_PASSWORD = (Get-Content -LiteralPath $password -Raw).Trim()
-    foreach ($edition in @(@('astro', 'B-Library'), @('pinkFloyd', 'B-Library-Pink-Floyd'))) {
+    foreach ($edition in @(@('astro', 'B-Library'), @('pinkFloyd', 'B-Library-Pink-Floyd'), @('puebla', 'B-Library-Puebla-FC'))) {
         $flavor = $edition[0]
         $unsigned = Join-Path $repo "app\build\outputs\apk\$flavor\release\app-$flavor-release-unsigned.apk"
         $aligned = Join-Path $repo "work\aligned-$flavor.apk"

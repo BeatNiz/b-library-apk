@@ -7,8 +7,9 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode 10
-        versionName '0.7.0'
+        versionCode 11
+        versionName '0.7.1'
+        buildConfigField 'boolean', 'PUEBLA', 'false'
     }
     buildFeatures { buildConfig true }
     flavorDimensions 'edition'
@@ -18,6 +19,14 @@ android {
             buildConfigField 'boolean', 'PINK_FLOYD', 'false'
             resValue 'string', 'app_name', 'B-Library'
             manifestPlaceholders = [appIcon: '@drawable/mark', appTheme: '@style/AstroTheme']
+        }
+        puebla {
+            dimension 'edition'
+            applicationIdSuffix '.puebla'
+            buildConfigField 'boolean', 'PINK_FLOYD', 'false'
+            buildConfigField 'boolean', 'PUEBLA', 'true'
+            resValue 'string', 'app_name', 'B-Library Puebla FC'
+            manifestPlaceholders = [appIcon: '@drawable/puebla_crest', appTheme: '@style/PueblaTheme']
         }
         pinkFloyd {
             dimension 'edition'

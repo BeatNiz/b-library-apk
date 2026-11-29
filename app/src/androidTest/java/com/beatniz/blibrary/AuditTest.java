@@ -455,10 +455,14 @@ public class AuditTest {
   @Test
   public void editionsKeepSameToolsAndUseTheirDefaultTheme() throws Exception {
     assertEquals(BuildConfig.PINK_FLOYD, a.prism());
+    assertEquals(BuildConfig.PUEBLA, a.puebla());
     assertEquals(
-        BuildConfig.PINK_FLOYD ? "B-Library Pink Floyd" : "B-Library",
+        BuildConfig.PUEBLA
+            ? "B-Library Puebla FC"
+            : BuildConfig.PINK_FLOYD ? "B-Library Pink Floyd" : "B-Library",
         a.getString(R.string.app_name));
-    screenshot(BuildConfig.PINK_FLOYD ? "pink-floyd" : "astro-skull");
+    screenshot(
+        BuildConfig.PUEBLA ? "puebla" : BuildConfig.PINK_FLOYD ? "pink-floyd" : "astro-skull");
     main(() -> a.collection.actions());
     click("Conversor de imágenes");
     click("Cerrar");

@@ -85,7 +85,7 @@ final class CollectionScreen {
     LinearLayout head = new LinearLayout(a);
     head.setGravity(Gravity.CENTER_VERTICAL);
     ImageView mark = new ImageView(a);
-    mark.setImageResource(a.prism() ? R.drawable.prism_icon : R.drawable.mark);
+    mark.setImageResource(a.brandIcon());
     head.addView(mark, a.dp(36), a.dp(36));
     TextView heading = a.label("B-Library", 23, MainActivity.PAPER);
     if (a.prism())
@@ -112,8 +112,14 @@ final class CollectionScreen {
     head.addView(author, new LinearLayout.LayoutParams(-2, a.dp(48)));
     a.root.addView(head);
     ImageView art = new ImageView(a);
-    art.setImageResource(a.prism() ? R.drawable.prism : R.drawable.astro_skull);
-    art.setContentDescription(a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
+    art.setImageResource(
+        a.puebla()
+            ? R.drawable.puebla_hero
+            : a.prism() ? R.drawable.prism : R.drawable.astro_skull);
+    art.setContentDescription(
+        a.puebla()
+            ? "Puebla FC · La Franja"
+            : a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
     art.setScaleType(a.prism() ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
     if (a.getResources().getConfiguration().screenHeightDp >= 500)
       a.root.addView(art, -1, a.dp(a.prism() ? 72 : 56));
@@ -153,7 +159,7 @@ final class CollectionScreen {
                 show();
               });
       chip.setSelected(scope.equals(name));
-      if (scope.equals(name)) chip.setTextColor(a.prism() ? 0xffdedede : MainActivity.AMBER);
+      if (scope.equals(name)) chip.setTextColor(a.accent());
       chip.setContentDescription(a.t(name) + (scope.equals(name) ? a.t(", seleccionado") : ""));
       quick.addView(chip);
     }
@@ -289,7 +295,7 @@ final class CollectionScreen {
         ImageView cover = new ImageView(a);
         tile.addView(cover, -1, a.dp(200 / columns + 46));
         cover.setContentDescription(a.title(id));
-        cover.setImageResource(a.prism() ? R.drawable.prism_icon : R.drawable.mark);
+        cover.setImageResource(a.brandIcon());
         cover.setOnClickListener(v -> a.read(id, a.page(id)));
         cover.setOnLongClickListener(
             v -> {
@@ -611,9 +617,9 @@ final class CollectionScreen {
             case 13:
               a.menu(
                   a.t("Apariencia"),
-                  new String[] {"Astro Skull", a.t("Prisma · Pink Floyd")},
+                  new String[] {"Astro Skull", a.t("Prisma · Pink Floyd"), "Puebla FC"},
                   n -> {
-                    a.shelf.edit().putBoolean("prism", n == 1).apply();
+                    a.shelf.edit().putBoolean("prism", n == 1).putBoolean("puebla", n == 2).apply();
                     a.recreate();
                   });
               break;

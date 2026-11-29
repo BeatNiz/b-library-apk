@@ -30,7 +30,7 @@ final class AppDialogs extends AlertDialog.Builder {
     row.setGravity(Gravity.CENTER_VERTICAL);
     row.setPadding(a.dp(24), a.dp(24), a.dp(24), a.dp(12));
     ImageView icon = new ImageView(a);
-    icon.setImageResource(a.prism() ? R.drawable.prism_icon : R.drawable.mark);
+    icon.setImageResource(a.brandIcon());
     icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     row.addView(icon, new LinearLayout.LayoutParams(a.dp(32), a.dp(32)));
     TextView label = a.label(title.toString(), 21, MainActivity.PAPER);
@@ -49,9 +49,9 @@ final class AppDialogs extends AlertDialog.Builder {
     card.setGravity(Gravity.CENTER_VERTICAL);
     card.setPadding(a.dp(16), a.dp(8), a.dp(8), a.dp(8));
     GradientDrawable background = new GradientDrawable();
-    background.setColor(a.prism() ? 0xff181818 : 0xff191f28);
+    background.setColor(a.panelColor());
     background.setCornerRadius(a.dp(16));
-    background.setStroke(a.dp(1), a.prism() ? 0xff666666 : 0xffaa7838);
+    background.setStroke(a.dp(1), a.puebla() ? 0xff689bc1 : a.prism() ? 0xff666666 : 0xffaa7838);
     card.setBackground(background);
     TextView text = a.label(message, 16, MainActivity.PAPER);
     text.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);

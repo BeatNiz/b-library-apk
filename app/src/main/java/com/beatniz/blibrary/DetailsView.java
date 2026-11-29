@@ -113,7 +113,7 @@ final class DetailsView {
     LinearLayout row = new LinearLayout(a);
     row.setGravity(Gravity.CENTER_VERTICAL);
     for (int n = 0; n < chosen.length; n++) if (chosen[n]) cell(row, value(a, id, n), false);
-    row.setBackgroundColor(a.prism() ? 0xff101010 : 0xff191f28);
+    row.setBackgroundColor(a.panelColor());
     row.setContentDescription(a.t("Ficha de %1$s", a.title(id)));
     row.setOnClickListener(v -> a.read(id, a.page(id)));
     row.setOnLongClickListener(

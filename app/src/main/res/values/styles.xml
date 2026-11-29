@@ -45,4 +45,24 @@
         <item name="android:textColorSecondary">#cccccc</item>
         <item name="android:colorButtonNormal">#202020</item>
     </style>
+    <style name="PueblaTheme" parent="AstroTheme">
+        <item name="android:alertDialogTheme">@style/PueblaDialog</item>
+        <item name="android:dialogTheme">@style/PueblaDialog</item>
+        <item name="android:colorAccent">#93d4ff</item>
+        <item name="android:colorButtonNormal">#203c58</item>
+        <item name="android:colorBackground">#091a2d</item>
+        <item name="android:windowBackground">#091a2d</item>
+        <item name="android:statusBarColor">#091a2d</item>
+        <item name="android:navigationBarColor">#091a2d</item>
+        <item name="android:textColorPrimary">#f1f9ff</item>
+        <item name="android:textColorSecondary">#c3d8e9</item>
+    </style>
+    <style name="PueblaDialog" parent="AstroDialog">
+        <item name="android:windowBackground">@drawable/dialog_puebla</item>
+        <item name="android:colorBackground">#10253b</item>
+        <item name="android:colorAccent">#93d4ff</item>
+        <item name="android:textColorPrimary">#f1f9ff</item>
+        <item name="android:textColorSecondary">#c3d8e9</item>
+        <item name="android:colorButtonNormal">#203c58</item>
+    </style>
 </resources>
