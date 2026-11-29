@@ -2,7 +2,11 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Ediciones 0.7.2
+## Versión completa 0.7.3
+
+El APK base `B-Library-0.7.3.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions astro`.
+
+## Ediciones anteriores
 
 **0.7.2** corrige el banner Astro Skull: muestra la ilustración completa con altura proporcional y un máximo de 160 dp en tabletas, sin recortar el rostro.
 
@@ -68,7 +72,7 @@ El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarc
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.2.apk`, `B-Library-Pink-Floyd-0.7.2.apk` y `B-Library-Puebla-FC-0.7.2.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las tres variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-0.7.3.apk`, `B-Library-Pink-Floyd-0.7.3.apk` y `B-Library-Puebla-FC-0.7.3.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 

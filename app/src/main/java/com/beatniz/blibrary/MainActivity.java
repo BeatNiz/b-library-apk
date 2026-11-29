@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
   }
 
   boolean puebla() {
-    return shelf.getBoolean("puebla", BuildConfig.PUEBLA);
+    return BuildConfig.PUEBLA && shelf.getBoolean("puebla", true);
   }
 
   int accent() {

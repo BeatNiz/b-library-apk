@@ -2,7 +2,9 @@ param(
     [string]$ReleaseJavaHome = $env:JAVA_HOME,
     [string]$ReleaseAndroidHome = $env:ANDROID_HOME,
     [string]$SigningDirectory = (Join-Path $env:USERPROFILE '.android\b-library-release'),
-    [string]$OutputDirectory = ''
+    [string]$OutputDirectory = '',
+    [ValidateSet('astro', 'pinkFloyd', 'puebla')]
+    [string[]]$Editions = @('astro', 'pinkFloyd', 'puebla')
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -29,13 +31,15 @@ function Invoke-Checked([string]$File, [string[]]$Arguments) {
 }
 Push-Location -LiteralPath $repo
 try {
-    Invoke-Checked '.\gradlew.bat' @(':app:assembleAstroRelease', ':app:assemblePinkFloydRelease', ':app:assemblePueblaRelease', '--console=plain')
+    $tasks = @($Editions | Select-Object -Unique | ForEach-Object { ":app:assemble$($_.Substring(0, 1).ToUpper() + $_.Substring(1))Release" })
+    Invoke-Checked '.\gradlew.bat' ($tasks + @('--console=plain'))
     $config = Get-Content -LiteralPath (Join-Path $repo 'app\build.gradle') -Raw
     $version = [regex]::Match($config, "versionName '([^']+)'").Groups[1].Value
     if (-not $version) { throw 'Missing versionName' }
     $env:BLIBRARY_RELEASE_PASSWORD = (Get-Content -LiteralPath $password -Raw).Trim()
     foreach ($edition in @(@('astro', 'B-Library'), @('pinkFloyd', 'B-Library-Pink-Floyd'), @('puebla', 'B-Library-Puebla-FC'))) {
         $flavor = $edition[0]
+        if ($flavor -notin $Editions) { continue }
         $unsigned = Join-Path $repo "app\build\outputs\apk\$flavor\release\app-$flavor-release-unsigned.apk"
         $aligned = Join-Path $repo "work\aligned-$flavor.apk"
         $apk = Join-Path $output "$($edition[1])-$version.apk"

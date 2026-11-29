@@ -622,7 +622,9 @@ final class CollectionScreen {
             case 13:
               a.menu(
                   a.t("Apariencia"),
-                  new String[] {"Astro Skull", a.t("Prisma · Pink Floyd"), "Puebla FC"},
+                  BuildConfig.PUEBLA
+                      ? new String[] {"Astro Skull", a.t("Prisma · Pink Floyd"), "Puebla FC"}
+                      : new String[] {"Astro Skull", a.t("Prisma · Pink Floyd")},
                   n -> {
                     a.shelf.edit().putBoolean("prism", n == 1).putBoolean("puebla", n == 2).apply();
                     a.recreate();
