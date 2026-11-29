@@ -120,9 +120,14 @@ final class CollectionScreen {
         a.puebla()
             ? "Puebla FC · La Franja"
             : a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
-    art.setScaleType(a.prism() ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
-    if (a.getResources().getConfiguration().screenHeightDp >= 500)
-      a.root.addView(art, -1, a.dp(a.prism() ? 72 : 56));
+    boolean astro = !a.prism() && !a.puebla();
+    art.setScaleType(a.puebla() ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+    if (astro) {
+      // Keep the full illustration visible; a fixed-height crop cuts through the face.
+      art.setAdjustViewBounds(true);
+      art.setMaxHeight(a.dp(160));
+    }
+    if (!compact) a.root.addView(art, -1, astro ? -2 : a.dp(a.prism() ? 72 : 56));
     LinearLayout tools = new LinearLayout(a);
     a.root.addView(tools);
     a.equal(tools, a.primary(a.t("Añadir"), () -> a.files.pick(Transfers.BOOKS, "*/*", true)));
