@@ -11,6 +11,7 @@ import java.util.*;
 
 final class CollectionScreen {
   final MainActivity a;
+  final SmartCollections smart;
   EditText search;
   String query = "", scope = "Todos", folder = "", format = "";
   final String[] scopes = {
@@ -51,6 +52,7 @@ final class CollectionScreen {
 
   CollectionScreen(MainActivity a) {
     this.a = a;
+    smart = new SmartCollections(a);
   }
 
   List<String> ids() {
@@ -88,9 +90,7 @@ final class CollectionScreen {
     mark.setImageResource(a.brandIcon());
     head.addView(mark, a.dp(36), a.dp(36));
     TextView heading = a.label("B-Library", 23, MainActivity.PAPER);
-    if (a.prism())
-      heading.setTypeface(
-          android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD_ITALIC));
+    heading.setTypeface(BrandTypeface.title(a));
     head.addView(heading, new LinearLayout.LayoutParams(0, -2, 1));
     Button author = new Button(a, null, android.R.attr.borderlessButtonStyle);
     author.setText(Authorship.LABEL);
@@ -113,21 +113,25 @@ final class CollectionScreen {
     a.root.addView(head);
     ImageView art = new ImageView(a);
     art.setImageResource(
-        a.puebla()
-            ? R.drawable.puebla_hero
-            : a.prism() ? R.drawable.prism : R.drawable.astro_skull);
+        a.flcl()
+            ? R.drawable.flcl_hero
+            : a.puebla()
+                ? R.drawable.puebla_hero
+                : a.prism() ? R.drawable.prism : R.drawable.astro_skull);
     art.setContentDescription(
-        a.puebla()
-            ? "Puebla FC · La Franja"
-            : a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
-    boolean astro = !a.prism() && !a.puebla();
+        a.flcl()
+            ? "FLCL"
+            : a.puebla()
+                ? "Puebla FC · La Franja"
+                : a.prism() ? a.t("Prisma · Pink Floyd") : "Astro Skull");
+    boolean astro = !a.prism() && !a.puebla() && !a.flcl();
     art.setScaleType(a.puebla() ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
     if (astro) {
       // Keep the full illustration visible; a fixed-height crop cuts through the face.
       art.setAdjustViewBounds(true);
       art.setMaxHeight(a.dp(160));
     }
-    if (!compact) a.root.addView(art, -1, astro ? -2 : a.dp(a.prism() ? 72 : 56));
+    if (!compact) a.root.addView(art, -1, astro ? -2 : a.dp(a.flcl() ? 100 : a.prism() ? 72 : 56));
     LinearLayout tools = new LinearLayout(a);
     a.root.addView(tools);
     a.equal(tools, a.primary(a.t("Añadir"), () -> a.files.pick(Transfers.BOOKS, "*/*", true)));
@@ -194,6 +198,7 @@ final class CollectionScreen {
             a.t("Biblioteca"),
             () -> {
               scope = "Todos";
+              smart.criteria = new org.json.JSONObject();
               folder = "";
               format = "";
               query = "";
@@ -233,6 +238,18 @@ final class CollectionScreen {
       resume.setEllipsize(android.text.TextUtils.TruncateAt.END);
       rows.addView(resume);
     }
+    if (scope.equals("Todos")
+        && query.isEmpty()
+        && folder.isEmpty()
+        && format.isEmpty()
+        && smart.criteria.length() == 0) {
+      String recommended = recommended();
+      if (recommended != null)
+        rows.addView(
+            a.button(
+                a.t("Siguiente por leer") + "\n" + a.title(recommended),
+                () -> a.read(recommended, a.page(recommended))));
+    }
     if (scope.equals("Historial"))
       Collections.sort(
           books,
@@ -251,6 +268,7 @@ final class CollectionScreen {
     LinearLayout tiles = null;
     int columns = a.shelf.getInt("columns", 2), column = 0;
     for (String id : books) {
+      if (!smart.matches(id)) continue;
       boolean fav = a.shelf.getBoolean("fav." + id, false);
       String dir = a.get("folder", id);
       if (!folder.isEmpty() && !dir.equals(folder) && !dir.startsWith(folder + "/")) continue;
@@ -297,7 +315,7 @@ final class CollectionScreen {
         LinearLayout tile = new LinearLayout(a);
         tile.setOrientation(LinearLayout.VERTICAL);
         tiles.addView(tile, new LinearLayout.LayoutParams(0, -2, 1));
-        ImageView cover = new ImageView(a);
+        ImageView cover = new PageThumbnail(a, id, 0);
         tile.addView(cover, -1, a.dp(200 / columns + 46));
         cover.setContentDescription(a.title(id));
         cover.setImageResource(a.brandIcon());
@@ -310,7 +328,6 @@ final class CollectionScreen {
         tile.addView(row);
         tile.addView(manage, new LinearLayout.LayoutParams(-1, a.dp(48)));
         column++;
-        loadCover(id, cover);
       }
     }
     if (columns > 0 && tiles != null && column % columns != 0) {
@@ -330,7 +347,7 @@ final class CollectionScreen {
           a.label(
               books.isEmpty()
                   ? a.t(
-                      "Añade un PDF, CBZ o CBR. Tu página se guardará para continuar cuando"
+                      "Añade libros, cómics o PDF. Tu página se guardará para continuar cuando"
                           + " quieras.")
                   : a.t("Prueba otra búsqueda o quita los filtros para ver tu colección."),
               16,
@@ -414,7 +431,14 @@ final class CollectionScreen {
   void filters() {
     a.menu(
         a.t("Filtrar colección"),
-        new String[] {a.t("Vista o estado"), a.t("Carpeta"), a.t("Formato"), a.t("Quitar filtros")},
+        new String[] {
+          a.t("Vista o estado"),
+          a.t("Carpeta"),
+          a.t("Formato"),
+          a.t("Quitar filtros"),
+          a.t("Ficha bibliográfica"),
+          a.t("Colecciones inteligentes")
+        },
         i -> {
           if (i == 0)
             a.menu(
@@ -446,7 +470,9 @@ final class CollectionScreen {
                 });
           }
           if (i == 2) {
-            String[] f = {a.t("Todos"), "PDF", "CBZ", "CBR"};
+            String[] f = new String[BookFormats.ALL.length + 1];
+            f[0] = a.t("Todos");
+            System.arraycopy(BookFormats.ALL, 0, f, 1, BookFormats.ALL.length);
             a.menu(
                 a.t("Formato"),
                 f,
@@ -455,7 +481,16 @@ final class CollectionScreen {
                   populate();
                 });
           }
+          if (i == 4) {
+            try {
+              smart.edit("", smart.current(), false);
+            } catch (Exception e) {
+              a.fail(e);
+            }
+          }
+          if (i == 5) smart.menu();
           if (i == 3) {
+            smart.criteria = new org.json.JSONObject();
             folder = "";
             format = "";
             query = "";
@@ -477,7 +512,7 @@ final class CollectionScreen {
         },
         n -> {
           if (n == 0) actions(new int[] {8, 9, 10, 12});
-          if (n == 1) actions(new int[] {2, 4, 5, 6});
+          if (n == 1) actions(new int[] {2, 16, 4, 5, 6});
           if (n == 2) actions(a.t("Ajustes"), new int[] {15, 11, 13, 14});
           if (n == 3) a.tutorial();
           if (n == 4) a.reader.scenes(null);
@@ -488,9 +523,16 @@ final class CollectionScreen {
     a.menu(
         a.t("Herramientas"),
         new String[] {
-          a.t("Rotular un documento"), a.t("Editar un PDF"), a.t("Conversor de imágenes")
+          a.t("Rotular un documento"),
+          a.t("Editar un PDF"),
+          a.t("Conversor de imágenes"),
+          a.t("Extraer ZIP, RAR o 7Z")
         },
         n -> {
+          if (n == 3) {
+            a.files.archive();
+            return;
+          }
           if (n == 2) {
             a.files.converter();
             return;
@@ -546,9 +588,10 @@ final class CollectionScreen {
       a.t("Centralizar archivos…"),
       a.t("Vista de biblioteca"),
       a.t("Gestionar historial"),
-      a.t("Apariencia"),
+      a.t("Temas"),
       a.t("Marcas de carpetas"),
-      a.t("Idioma")
+      a.t("Idioma"),
+      a.t("Extraer ZIP, RAR o 7Z")
     };
     String[] choices = new String[selection.length];
     for (int n = 0; n < selection.length; n++) choices[n] = items[selection[n]];
@@ -558,6 +601,9 @@ final class CollectionScreen {
         selected -> {
           int i = selection[selected];
           switch (i) {
+            case 16:
+              a.files.archive();
+              break;
             case 0:
               String last = a.shelf.getString("last", "");
               if (a.shelf.contains("title." + last)) a.read(last, a.page(last));
@@ -621,12 +667,15 @@ final class CollectionScreen {
               break;
             case 13:
               a.menu(
-                  a.t("Apariencia"),
-                  BuildConfig.PUEBLA
-                      ? new String[] {"Astro Skull", a.t("Prisma · Pink Floyd"), "Puebla FC"}
-                      : new String[] {"Astro Skull", a.t("Prisma · Pink Floyd")},
+                  a.t("Temas"),
+                  new String[] {"Astro Skull", a.t("Prisma · Pink Floyd"), "Puebla FC", "FLCL"},
                   n -> {
-                    a.shelf.edit().putBoolean("prism", n == 1).putBoolean("puebla", n == 2).apply();
+                    a.shelf
+                        .edit()
+                        .putBoolean("prism", n == 1)
+                        .putBoolean("puebla", n == 2)
+                        .putBoolean("flcl", n == 3)
+                        .apply();
                     a.recreate();
                   });
               break;
@@ -800,6 +849,9 @@ final class CollectionScreen {
     AlertDialog dialog =
         new AppDialogs(a)
             .setTitle(a.t("Ficha bibliográfica"))
+            .setNeutralButton(
+                a.t("Comparar con el archivo"),
+                (d, w) -> EmbeddedMetadata.compare(a, id, inputs, type, types))
             .setView(scroll)
             .setPositiveButton(a.t("Guardar"), null)
             .setNegativeButton(a.t("Cancelar"), null)
@@ -824,7 +876,11 @@ final class CollectionScreen {
                               ? ""
                               : types[type.getSelectedItemPosition()],
                           inputs[7].getText().toString().trim())) return;
-                      SharedPreferences.Editor e = a.shelf.edit().putInt("page." + id, page);
+                      SharedPreferences.Editor e =
+                          a.shelf
+                              .edit()
+                              .putInt("page." + id, page)
+                              .putBoolean("metadataRead." + id, true);
                       String selectedState = LibraryData.states[status.getSelectedItemPosition()];
                       if (!selectedState.equals(state(id))) a.organize.state(e, id, selectedState);
                       for (int n = 0; n < fields.length; n++) {
@@ -838,6 +894,9 @@ final class CollectionScreen {
                       dialog.dismiss();
                     }));
     dialog.show();
+    dialog
+        .getButton(AlertDialog.BUTTON_NEUTRAL)
+        .setOnClickListener(v -> EmbeddedMetadata.compare(a, id, inputs, type, types));
   }
 
   String next(String id) {
@@ -852,5 +911,24 @@ final class CollectionScreen {
     Collections.sort(books, a.organize::compare);
     int n = books.indexOf(id) + 1;
     return n > 0 && n < books.size() ? books.get(n) : null;
+  }
+
+  String recommended() {
+    List<String> completed = new ArrayList<>();
+    for (String id : ids()) if (state(id).equals("Terminado")) completed.add(id);
+    Collections.sort(
+        completed,
+        (x, y) ->
+            Long.compare(
+                a.shelf.getLong("completed." + y, 0), a.shelf.getLong("completed." + x, 0)));
+    for (String id : completed) {
+      String candidate = next(id);
+      int steps = 0;
+      while (candidate != null
+          && state(candidate).equals("Terminado")
+          && ++steps <= completed.size()) candidate = next(candidate);
+      if (candidate != null && a.file(candidate).exists()) return candidate;
+    }
+    return null;
   }
 }

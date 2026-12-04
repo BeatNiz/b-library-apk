@@ -33,32 +33,83 @@ final class Workshop {
     return new JSONObject(a.shelf.getString(key(), "{}"));
   }
 
+  JSONObject meta() {
+    try {
+      return new JSONObject(a.shelf.getString("workshopMeta." + r.id, "{}"));
+    } catch (Exception e) {
+      return new JSONObject();
+    }
+  }
+
+  JSONObject styles() throws JSONException {
+    JSONObject value = meta().optJSONObject("styles");
+    return value == null ? WorkshopText.defaults() : value;
+  }
+
+  String direction() {
+    return meta().optString("direction", "ltr");
+  }
+
+  String snapshot() {
+    try {
+      return new JSONObject().put("layers", layers()).put("meta", meta()).toString();
+    } catch (Exception e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
   void store(JSONObject data) {
-    String previous = a.shelf.getString(key(), "{}");
-    if (previous.equals(data.toString())) return;
-    ArrayDeque<String> history = stack(undo);
-    history.push(previous);
-    while (history.size() > 50) history.removeLast();
-    redo.remove(r.id);
-    a.shelf.edit().putString(key(), data.toString()).apply();
+    store(data, meta());
+  }
+
+  void store(JSONObject data, JSONObject metadata) {
+    try {
+      String next = new JSONObject().put("layers", data).put("meta", metadata).toString(),
+          previous = snapshot();
+      if (previous.equals(next)) return;
+      ArrayDeque<String> history = stack(undo);
+      history.push(previous);
+      while (history.size() > 50) history.removeLast();
+      redo.remove(r.id);
+      a.shelf
+          .edit()
+          .putString(key(), data.toString())
+          .putString("workshopMeta." + r.id, metadata.toString())
+          .apply();
+    } catch (Exception e) {
+      a.fail(e);
+    }
   }
 
   boolean history(boolean forward) {
     Map<String, ArrayDeque<String>> from = forward ? redo : undo, to = forward ? undo : redo;
     ArrayDeque<String> history = from.get(r.id);
     if (history == null || history.isEmpty()) return false;
-    stack(to).push(a.shelf.getString(key(), "{}"));
-    a.shelf.edit().putString(key(), history.pop()).apply();
-    return true;
+    try {
+      JSONObject old = new JSONObject(history.peek());
+      stack(to).push(snapshot());
+      history.pop();
+      a.shelf
+          .edit()
+          .putString(key(), old.getJSONObject("layers").toString())
+          .putString("workshopMeta." + r.id, old.getJSONObject("meta").toString())
+          .apply();
+      return true;
+    } catch (Exception e) {
+      a.fail(e);
+      return false;
+    }
   }
 
   JSONObject projectData() throws Exception {
     return new JSONObject()
-        .put("version", 1)
+        .put("version", 3)
         .put("page", r.index)
         .put("pages", r.count)
         .put("source", a.get("title", r.id))
-        .put("layers", layers());
+        .put("layers", layers())
+        .put("styles", styles())
+        .put("direction", direction());
   }
 
   ArrayDeque<String> stack(Map<String, ArrayDeque<String>> map) {
@@ -77,11 +128,13 @@ final class Workshop {
   }
 
   void validateProject(JSONObject data) throws Exception {
-    if (data.getInt("version") != 1
+    if (data.getInt("version") < 1
+        || data.getInt("version") > 3
         || data.getInt("pages") != r.count
         || data.getInt("page") < 0
         || data.getInt("page") >= r.count)
       throw new UiException("El proyecto no coincide con las páginas del libro.");
+    WorkshopText.validateProject(data);
     JSONObject all = data.getJSONObject("layers");
     int layers = 0, points = 0;
     for (Iterator<String> it = all.keys(); it.hasNext(); ) {
@@ -132,7 +185,7 @@ final class Workshop {
   }
 
   void open() {
-    openMenu(new int[] {0, 1, 2, 3, 15, 16, 17, 13, 14});
+    openMenu(new int[] {0, 1, 2, 3, 18, 19, 15, 16, 17, 13, 14});
   }
 
   void openMenu(int[] selection) {
@@ -160,7 +213,9 @@ final class Workshop {
       a.t("Desactivar herramienta"),
       a.t("Ajustes del taller"),
       a.t("Capas y cambios"),
-      a.t("Proyecto y exportación")
+      a.t("Proyecto y exportación"),
+      a.t("Estilos del proyecto"),
+      a.t("Guion de traducción")
     };
     String[] choices = new String[selection.length];
     for (int n = 0; n < choices.length; n++) choices[n] = ops[selection[n]];
@@ -174,6 +229,12 @@ final class Workshop {
             return;
           }
           switch (i) {
+            case 18:
+              new WorkshopText(this).styles();
+              break;
+            case 19:
+              new WorkshopScript(this).show();
+              break;
             case 15:
               openMenu(new int[] {4, 5, 12});
               break;
@@ -356,14 +417,17 @@ final class Workshop {
                       layer.put("font", font).put("size", maxFont).put("text", text);
                   }
                   items.put(layer);
+                  if (mode.equals("Rotular")) {
+                    new WorkshopText(this).edit(all, items, items.length() - 1);
+                    return;
+                  }
                   store(all);
                   preview();
                 } catch (Exception e) {
                   a.fail(e);
                 }
               };
-          if (mode.equals("Rotular")) a.ask(a.t("Texto de la rotulación"), "", apply);
-          else apply.accept("");
+          apply.accept("");
         };
   }
 
@@ -397,6 +461,11 @@ final class Workshop {
                 .put("y", b.getDouble(1) / h)
                 .put("xx", (b.getDouble(0) + b.getDouble(2)) / w)
                 .put("yy", (b.getDouble(1) + b.getDouble(3)) / h)
+                .put("auto_fit", layer.optBoolean("auto_fit", true))
+                .put("align", layer.optString("align", "center"))
+                .put("spacing", layer.optInt("spacing", 100))
+                .put("outline", layer.optDouble("outline", 0) / h)
+                .put("outline_color", layer.optString("outline_color", "#ffffff"))
                 .put("text", layer.optString("text"))
                 .put("font", layer.optString("font"))
                 .put("size", layer.optDouble("size", 48) / h)
@@ -469,6 +538,10 @@ final class Workshop {
 
   void editLayer(JSONObject all, JSONArray list, int i) {
     JSONObject l = list.optJSONObject(i);
+    if ("text".equals(l.optString("kind"))) {
+      new WorkshopText(this).actions(all, list, i);
+      return;
+    }
     String[] opts =
         "text".equals(l.optString("kind"))
             ? new String[] {
@@ -523,7 +596,20 @@ final class Workshop {
             a.confirm(
                 a.t("¿Aplicar el proyecto de %1$s al libro abierto?", data.optString("source")),
                 () -> {
-                  store(data.optJSONObject("layers"));
+                  try {
+                    store(
+                        data.optJSONObject("layers"),
+                        new JSONObject()
+                            .put(
+                                "styles",
+                                data.optJSONObject("styles") == null
+                                    ? WorkshopText.defaults()
+                                    : data.getJSONObject("styles"))
+                            .put("direction", data.optString("direction", "ltr")));
+                  } catch (Exception e) {
+                    a.fail(e);
+                    return;
+                  }
                   r.show(r.id, data.optInt("page"));
                 }));
   }
@@ -558,7 +644,7 @@ final class Workshop {
 
   void export(File file) throws Exception {
     JSONObject all = layers();
-    boolean pdf = r.id.endsWith(".pdf");
+    boolean pdf = BookFormats.pdfPages(r.id);
     try (Pages pages = new Pages(a.file(r.id), pdf);
         ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(file))) {
       for (int i = 0; i < pages.size(); i++) {

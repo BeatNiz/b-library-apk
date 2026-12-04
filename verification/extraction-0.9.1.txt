@@ -1,0 +1,47 @@
+B-Library Completa 0.9.1 (18) — extracción, 2026-12-04
+
+Implementación:
+- Talleres → Extraer ZIP, RAR o 7Z; también Más → Importar y respaldar.
+- Selectores nativos de archivo y carpeta SAF. Estado conservado durante el selector.
+- ZIP, RAR4, RAR5 y 7Z en servicio aislado con descriptores, sin permisos de la app.
+- Extracción de archivos regulares y subcarpetas; directorios vacíos conservados.
+- Carpeta de salida nueva, con numeración si existe. Original sin modificaciones.
+- Validación previa de rutas, enlaces, duplicados, conflictos y límites de recursos.
+- Comprobación de tamaño/CRC de cada salida reabierta. Cancelación y limpieza del
+  archivo en curso; se conservan los ya completos. Errores de proveedor informados.
+- Botón opcional para importar los documentos compatibles desde sus URI de destino.
+- Seis idiomas completos, 490 mensajes. Se conserva firma dibujada editable, todos
+  los temas y las novedades de escritorio documentadas en desktop-update-0.9.0.txt.
+
+Validación:
+- Emulador desechable BLibrary API 36.1 x86_64; ninguna colección física modificada.
+- Batería completa: 56/56 pruebas, 317.295 segundos.
+- Nuevos casos ArchiveTest: ZIP/RAR4/RAR5/7Z y contenido byte por byte; directorios
+  vacíos; nombres repetidos entre extracciones sin sobrescribir; UID aislado.
+- 13 archivos malformados/peligrosos rechazados sin crear salida: traversal,
+  rutas absolutas/Windows, enlaces, duplicados, NFC, conflictos, CRC dañado y cifrado.
+- Límites de tamaño individual, total y cantidad de entradas comprobados.
+- Cancelación durante la escritura y proveedor que trunca la salida: archivo en
+  curso retirado y anterior conservado.
+- Flujo UI nativo, resultados de selectores simulados por Instrumentation con un
+  proveedor SAF real de prueba, importación opcional y apertura de TXT extraído.
+- La primera captura encontró un directorio del emulador con UID de la instalación
+  anterior. Se retiró sólo ese directorio de pruebas; la pasada final es satisfactoria.
+- Lint completeRelease: 0 errores, 46 advertencias existentes; Android mínimo 23.
+- check_i18n.py y git diff --check correctos.
+
+Límites:
+- Sin contraseñas ni volúmenes divididos. No se ejecuta el contenido ni se extraen
+  recursivamente comprimidos anidados. Hasta 20 000 entradas/directorios, 32 niveles,
+  1 GiB por archivo, 4 GiB expandidos y 4 GiB de entrada, sujetos al espacio libre.
+- Se requiere espacio temporal para entrada y ZIP normalizado. Fallos de proveedor
+  o cierre abrupto del proceso pueden requerir revisar la carpeta de destino.
+- Proveedores externos y versiones/dispositivos Android distintos del emulador no
+  se certifican con esta pasada. No se solicitó instalación física en esta entrega.
+
+Distribución:
+- Sólo flavor complete; paquete com.beatniz.blibrary.
+- build_release.ps1 firma con el linaje existente y verifica firma y alineación 16 KB.
+- Entrega estable: F:\Beat Docs\Proyectos-EXE-APK\APK's\B-Library\B-Library-Completa.apk
+- Comprobaciones del APK de este commit y prueba de actualización se registran en
+  work/archive-release-verification.json y work/archive-release-smoke.json.

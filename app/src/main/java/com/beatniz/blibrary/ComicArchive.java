@@ -26,6 +26,8 @@ final class ComicArchive {
     try (ZipOutputStream zip = new ZipOutputStream(target)) {
       Archive.readSupportFormatRar(archive);
       Archive.readSupportFormatRar5(archive);
+      Archive.readSupportFormatTar(archive);
+      Archive.readSupportFormat7zip(archive);
       Archive.readOpenFd(archive, source, 65536);
       ByteBuffer buffer = ByteBuffer.allocate(65536);
       long total = 0, entry;
@@ -35,7 +37,8 @@ final class ComicArchive {
         if (++scanned > InputLimits.ENTRIES)
           throw new UiException("El cómic supera el límite de importación.");
         String path = ArchiveEntry.pathnameUtf8(entry);
-        if (path == null || !image(path)) continue;
+        if (path == null
+            || (!image(path) && !path.toLowerCase(Locale.ROOT).endsWith("comicinfo.xml"))) continue;
         if (ArchiveEntry.isDataEncrypted(entry)) throw new UiException("El cómic está cifrado.");
         zip.putNextEntry(new ZipEntry(path));
         long size = 0;

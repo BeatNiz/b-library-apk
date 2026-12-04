@@ -65,4 +65,20 @@
         <item name="android:textColorSecondary">#c3d8e9</item>
         <item name="android:colorButtonNormal">#203c58</item>
     </style>
+    <style name="FlclTheme" parent="AstroTheme">
+        <item name="android:alertDialogTheme">@style/FlclDialog</item>
+        <item name="android:dialogTheme">@style/FlclDialog</item>
+        <item name="android:colorAccent">#ffa58b</item>
+        <item name="android:colorButtonNormal">#29464a</item>
+        <item name="android:colorBackground">#142024</item>
+        <item name="android:windowBackground">#142024</item>
+        <item name="android:statusBarColor">#142024</item>
+        <item name="android:navigationBarColor">#142024</item>
+    </style>
+    <style name="FlclDialog" parent="AstroDialog">
+        <item name="android:windowBackground">@drawable/dialog_flcl</item>
+        <item name="android:colorBackground">#1d3338</item>
+        <item name="android:colorAccent">#ffa58b</item>
+        <item name="android:colorButtonNormal">#29464a</item>
+    </style>
 </resources>

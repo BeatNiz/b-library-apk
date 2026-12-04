@@ -2,13 +2,28 @@
 
 Port nativo de la biblioteca y los talleres de BeatNiz para teléfonos y tabletas. Referencia de escritorio: [B-Library, commit 6882f76](https://github.com/BeatNiz/b-library/tree/6882f763873be4f2669d49bb1a61e40ffc747477). La ilustración, el emblema Astro Skull, el prisma y las tres fuentes del taller proceden del proyecto original.
 
-## Cuatro ediciones 0.7.5
+## Edición Completa 0.9.1
 
-Las cuatro ediciones comparten todas las funciones. **Completa** conserva `com.beatniz.blibrary`, la firma y los datos de la instalación existente; usa Astro Skull por defecto, Pink Floyd opcional y excluye Puebla FC. **Astro Skull** pasa a un paquete independiente `com.beatniz.blibrary.astro`. Pink Floyd (`.pinkfloyd`) y Puebla FC (`.puebla`) mantienen sus paquetes. Las cuatro pueden coexistir y cada paquete tiene su biblioteca privada. La compilación interna de Completa se llama `complete`; para actualizar la app base se debe elegir este flavor.
+Se distribuye una sola edición **Completa**, con todas las funciones y los seis idiomas. Conserva el paquete `com.beatniz.blibrary` y la firma de producción para actualizar la instalación base sin borrar la biblioteca. **Astro Skull** es el tema inicial; **Más → Ajustes → Temas** permite cambiar a **Pink Floyd**, **Puebla FC** o **FLCL**. Los antiguos paquetes independientes ya no se compilan. Sus bibliotecas no se fusionan automáticamente: para trasladarlas se puede exportar e importar un respaldo.
+
+### Integración del escritorio de diciembre
+
+Referencia revisada: escritorio `b8e0705` → `1e9f300`. Se conservan la firma dibujada, el selector de Android, la centralización, los seis idiomas y los datos de la edición base.
+
+- **Abrir con:** los proveedores Android pueden ofrecer B-Library para los MIME de PDF, libros electrónicos y cómics. Se importa una copia privada, se abre directamente el lector y se reanuda la página al volver a abrir la misma URI. La elección de aplicación predeterminada la controla Android.
+- **Lectura:** PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 y TXT. Los libros electrónicos se preparan localmente con paginación fija; se conservan los originales. EPUB admite texto e ilustraciones locales sin ejecutar scripts ni cargar recursos externos. No reproduce todo el CSS editorial ni abre contenido protegido con DRM.
+- **Biblioteca:** metadatos de ComicInfo.xml, EPUB y FB2; comparación antes de reemplazar fichas; filtros por tipo, serie, autoría y editorial; colecciones inteligentes guardadas; recomendación del siguiente tomo pendiente; portadas diferidas y miniaturas de escenas. Los respaldos `.blibrary` usan v6 y admiten v1–v6.
+- **PDF:** selección múltiple para girar, mover, retirar o exportar páginas; recorte de márgenes y división de páginas dobles con vista previa y orden manga; deshacer/rehacer hasta 12 ediciones, limitado a 256 MB de instantáneas privadas por sesión. Cuadros de texto editables, formularios AcroForm y OCR local en español, inglés, portugués, japonés, chino simplificado y ruso. El OCR permite indicar páginas, omite las que ya tienen texto y se puede cancelar antes de sustituir el borrador. No envía documentos a servicios externos.
+- **Rotulación HT:** vista previa del globo, ajuste automático opcional y aviso de desbordamiento, cambio de área, estilos de diálogo/narrador/grito vinculados al proyecto, alineación, interlineado y contorno. Los cambios de estilo actualizan los globos vinculados y se pueden deshacer. El guion de página admite sentido de lectura, orden manual y estado revisado. Los proyectos `.bht` usan v3 y admiten v1–v3.
+- **Apariencia:** FLCL y las tipografías de cabecera del escritorio se suman a Astro Skull, Pink Floyd y Puebla FC en **Más → Ajustes → Temas**. Astro Skull sigue siendo el valor inicial de instalaciones nuevas.
+
+Los controles de página son nativos y utilizan selección y posición de destino; no dependen de arrastrar filas con ratón. Talleres permite extraer ZIP/RAR/7Z con el selector de destino de Android; CBT y CB7 también se leen como cómics. Los formularios XFA y las firmas criptográficas no se implementan. La disponibilidad de caracteres en campos de formularios depende de las fuentes del PDF. El OCR puede cometer errores y conviene revisar su texto antes de usarlo. [Registro de integración y pruebas](verification/desktop-update-0.9.0.txt).
+
+### Firmas dibujadas en PDF
+
+En **Herramientas → Editor PDF → Dibujar firma**, dibuja con el dedo o lápiz; puedes deshacer trazos, borrarlos, elegir tinta negra o azul y ajustar su grosor. Pulsa **Colocar firma** y arrastra un recuadro sobre la página. La firma conserva sus proporciones y se muestra antes de confirmar: **Reubicar** ajusta posición y tamaño, **Editar firma** vuelve al lienzo y **Aplicar** la añade al borrador. Desde **Anotaciones**, las firmas creadas aquí pueden editarse, reubicarse o quitarse. **Guardar copia PDF** exporta el resultado; también se incluye al imprimir. El original no se modifica. Es una firma visual, no una firma digital con certificado. [Pruebas y alcance de esta versión](verification/signature-complete-0.8.0.txt).
 
 **0.7.4:** **Más → Organizar libros → Centralizar archivos…** permite elegir una ubicación con el selector de Android. Después, el diálogo nativo **Centralizar aquí** ofrece CBR, CBZ y PDF con casillas independientes y recuentos. **Centralizar** mueve únicamente los originales de los formatos marcados a una carpeta **B-Library**, que se crea o reutiliza en la ubicación elegida. Conserva las subcarpetas de la biblioteca y respeta la selección de títulos o carpeta activa. Si eliges directamente una carpeta llamada B-Library, se utiliza sin crear otra dentro. **Exportar copias** mantiene la alternativa de copiar sin mover originales. No se busca ni mueve contenido ajeno a la biblioteca.
-
-El APK base `B-Library-Completa-0.7.5.apk` reúne todas las funciones y los seis idiomas con **Astro Skull por defecto** y **Pink Floyd** como alternativa en **Más → Ajustes → Apariencia**. Puebla FC queda excluido de esta versión completa, incluso si se había seleccionado en una versión anterior. El paquete `com.beatniz.blibrary` y la firma se mantienen para actualizar conservando la biblioteca. Para generar únicamente este APK firmado: `./tools/build_release.ps1 -Editions complete`.
 
 ## Ediciones anteriores
 
@@ -52,9 +67,19 @@ El listado de la colección se exporta en UTF-8 con vista previa y selección de
 
 El taller recuerda fuente, tamaño y tinta y dispone de deshacer y rehacer hasta 50 cambios por documento durante la sesión, incluyendo modificaciones y eliminaciones de capas. Los proyectos se validan antes de aplicarse. La exportación y la centralización se pueden cancelar; los archivos ya completados se conservan y se retira la salida incompleta. Los formatos `.blibrary`, `.bht`, `.cbz` y `.cbr` anuncian su tipo al selector para evitar que Android añada extensiones como `.json`.
 
+## Extraer archivos comprimidos
+
+En **Talleres → Extraer ZIP, RAR o 7Z** (también en **Más → Importar y respaldar**), elige el comprimido y una carpeta mediante los selectores nativos de Android. Se crea una subcarpeta con el nombre del archivo; si ya existe, se utiliza un nombre numerado. Se conserva el comprimido original y no se sobrescriben los archivos existentes. Se extraen todos los archivos regulares y sus subcarpetas, incluidas las vacías. Al terminar puedes añadir a la biblioteca los documentos compatibles con la app.
+
+ZIP, RAR4, RAR5 y 7Z se decodifican en el servicio aislado, sin acceso al catálogo ni permisos de la aplicación. Se rechazan enlaces, rutas absolutas, escapes `..`, nombres repetidos (incluyendo diferencias sólo de mayúsculas o normalización Unicode), conflictos archivo/carpeta y archivos dañados. El contenido se valida antes de crear el destino. Límites: 20 000 entradas/directorios, 32 niveles, 1 GiB por archivo, 4 GiB de contenido total y 4 GiB de entrada, sujetos al espacio disponible. Se necesita espacio temporal en la aplicación para el comprimido y el contenido descomprimido.
+
+La extracción es cancelable. Los archivos completos se conservan; el archivo en curso se elimina cuando el proveedor lo permite. Cada salida se reabre y comprueba por tamaño y CRC antes de declararla terminada. Un diálogo informa de cancelaciones, errores o de una eliminación que el proveedor haya rechazado. No se admiten archivos con contraseña ni comprimidos divididos en varios volúmenes. No se ejecuta el contenido extraído ni se expanden automáticamente otros comprimidos anidados.
+
 ## Revisión de equivalencia
 
-[La matriz de 57 funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. La revisión combina las 43 pruebas aprobadas del escritorio de referencia, 28 pruebas instrumentadas por edición (incluido el recorrido de los seis idiomas), recorridos con el selector real de Android y apertura de los archivos generados. Los `.blibrary` y `.bht` producidos por Android también se validan con `read_backup` y `read_project` del escritorio. Las muestras v1–v4 de las pruebas proceden de su exportador. [El registro de resultados](verification/parity-0.4.0.txt) recoge el entorno, las comprobaciones y su alcance.
+En 0.9.1, la batería completa pasa **56/56 pruebas** en el emulador Android 16, incluyendo cuatro casos nuevos de extracción. [Registro de extracción](verification/extraction-0.9.1.txt).
+
+[La matriz de funciones](verification/parity.csv) relaciona las funciones del escritorio con su implementación Android, pruebas y adaptaciones. En 0.9.0 se verifican 52 casos distintos: una batería de 51 pruebas y una pasada final de ocho comprobaciones de integración, siete de ellas repetidas tras los últimos ajustes. Los `.blibrary` v6 y `.bht` v3 producidos por Android también se validan con `read_backup` y `read_project` del escritorio. [El registro actual](verification/desktop-update-0.9.0.txt) recoge el entorno, resultados y límites; los informes anteriores conservan la validación histórica.
 
 La batería Android cubre importación, biblioteca, filtros, carpetas, selección, lectura, escenas, historial, rotulación, edición PDF, conversión, respaldos, impresión PDF y recuperación de movimientos interrumpidos. Se comprueban los documentos reabiertos, el contenido, los píxeles, la orientación, las fuentes, las páginas y los metadatos. `AuditTest` solo admite un emulador desechable y limpia su catálogo de prueba; no debe ejecutarse sobre una colección personal.
 
@@ -62,21 +87,21 @@ La validación de 0.3.0 se realiza en un emulador Android 16. La impresión medi
 
 ## Compilar y probar
 
-Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación declara Android 6.0 (API 23) como mínimo. Configura `JAVA_HOME` y `ANDROID_HOME`. Gradle descarga las dependencias de Google, Maven Central y el módulo TIFF de JitPack.
+Se requieren JDK 17, Android SDK Platform 35 y Build Tools 35.0.0. La aplicación declara Android 6.0 (API 23) como mínimo. Configura `JAVA_HOME` y `ANDROID_HOME`. Gradle descarga las dependencias de Google, Maven Central y los módulos TIFF y Tesseract4Android de JitPack.
 
 ```powershell
-.\gradlew.bat assembleCompleteDebug lintCompleteDebug assembleAstroDebug assemblePinkFloydDebug assemblePueblaDebug lintAstroDebug lintPinkFloydDebug lintPueblaDebug
-.\gradlew.bat assembleCompleteDebugAndroidTest assembleAstroDebugAndroidTest assemblePinkFloydDebugAndroidTest assemblePueblaDebugAndroidTest
-.\gradlew.bat connectedCompleteDebugAndroidTest connectedAstroDebugAndroidTest connectedPinkFloydDebugAndroidTest connectedPueblaDebugAndroidTest
+.\gradlew.bat assembleCompleteDebug lintCompleteDebug
+.\gradlew.bat assembleCompleteDebugAndroidTest
+.\gradlew.bat connectedCompleteDebugAndroidTest
 ```
 
-Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. Los APK se generan en `app/build/outputs/apk/astro/debug/app-astro-debug.apk` y `app/build/outputs/apk/pinkFloyd/debug/app-pinkFloyd-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración para el emulador; la distribución al teléfono se genera con el procedimiento de release siguiente.
+Las pruebas instrumentadas deben ejecutarse en un emulador de prueba. Si hay varios dispositivos, establece `ANDROID_SERIAL` al del emulador. El APK de pruebas se genera en `app/build/outputs/apk/complete/debug/app-complete-debug.apk`. Para actualizar sin borrar datos, utiliza `adb -s SERIAL install -r RUTA_APK`. Estos APK son compilaciones de depuración para el emulador; la distribución al teléfono se genera con el procedimiento de release siguiente.
 
-El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarchive-android), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) y [TiffDecoder](https://github.com/T8RIN/TiffDecoder). Las licencias OFL de las fuentes se incluyen con los archivos en `app/src/main/assets/fonts`.
+El proyecto utiliza [libarchive para Android](https://github.com/zhanghai/libarchive-android), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) y [TiffDecoder](https://github.com/T8RIN/TiffDecoder). El OCR emplea [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android) y los seis modelos `tessdata_fast` 4.1.0, incluidos para funcionar sin conexión; su licencia Apache 2.0 y la procedencia con hashes están en `assets/tessdata`. Las licencias OFL de las fuentes se incluyen con los archivos en `app/src/main/assets/fonts`.
 
 ## Firmar las versiones de distribución
 
-Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera las cuatro variantes release sin `debuggable`, las alinea a 16 KB, las firma y verifica. Las salidas quedan en `work/release/`: `B-Library-Completa-0.7.5.apk`, `B-Library-Astro-Skull-0.7.5.apk`, `B-Library-Pink-Floyd-0.7.5.apk` y `B-Library-Puebla-FC-0.7.5.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
+Ejecuta `./tools/build_release.ps1` con JDK 17 y el SDK configurados. Genera únicamente Completa release sin `debuggable`, la alinea a 16 KB, la firma y verifica. La salida queda en `work/release/B-Library-Completa-0.9.1.apk`. El script acepta `-SigningDirectory` y `-OutputDirectory` y no elimina otras entregas automáticamente.
 
 La clave de producción reside fuera de Git, en `%USERPROFILE%\.android\b-library-release` (`release.p12`, `store.pass`, `release.lineage`). Guarda una copia privada de esos tres archivos y de la clave heredada `%USERPROFILE%\.android\debug.keystore`; son necesarios para las futuras actualizaciones. La contraseña se pasa a las herramientas mediante una variable de entorno temporal y no se registra. No se regeneran claves en cada compilación.
 

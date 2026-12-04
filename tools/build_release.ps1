@@ -3,8 +3,8 @@ param(
     [string]$ReleaseAndroidHome = $env:ANDROID_HOME,
     [string]$SigningDirectory = (Join-Path $env:USERPROFILE '.android\b-library-release'),
     [string]$OutputDirectory = '',
-    [ValidateSet('complete', 'astro', 'pinkFloyd', 'puebla')]
-    [string[]]$Editions = @('complete', 'astro', 'pinkFloyd', 'puebla')
+    [ValidateSet('complete')]
+    [string[]]$Editions = @('complete')
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -37,7 +37,7 @@ try {
     $version = [regex]::Match($config, "versionName '([^']+)'").Groups[1].Value
     if (-not $version) { throw 'Missing versionName' }
     $env:BLIBRARY_RELEASE_PASSWORD = (Get-Content -LiteralPath $password -Raw).Trim()
-    foreach ($edition in @(@('complete', 'B-Library-Completa'), @('astro', 'B-Library-Astro-Skull'), @('pinkFloyd', 'B-Library-Pink-Floyd'), @('puebla', 'B-Library-Puebla-FC'))) {
+    foreach ($edition in (,@('complete', 'B-Library-Completa'))) {
         $flavor = $edition[0]
         if ($flavor -notin $Editions) { continue }
         $unsigned = Join-Path $repo "app\build\outputs\apk\$flavor\release\app-$flavor-release-unsigned.apk"

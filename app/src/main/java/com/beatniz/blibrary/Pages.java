@@ -17,6 +17,8 @@ final class Pages implements Closeable {
 
   Pages(File file, boolean isPdf) throws IOException {
     try {
+      isPdf = isPdf || BookFormats.ebook(file.getName());
+      file = BookFormats.readable(file);
       if (isPdf) {
         ParcelFileDescriptor fd =
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);

@@ -2,6 +2,8 @@ package com.beatniz.blibrary;
 
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
+import android.view.*;
+import android.widget.*;
 import java.util.*;
 import org.json.*;
 
@@ -61,10 +63,36 @@ final class ScenesScreen {
     List<String> keys = keys();
     String[] names = new String[keys.size()];
     for (int i = 0; i < names.length; i++) names[i] = name(keys.get(i));
+    BaseAdapter adapter =
+        new BaseAdapter() {
+          public int getCount() {
+            return keys.size();
+          }
+
+          public Object getItem(int i) {
+            return keys.get(i);
+          }
+
+          public long getItemId(int i) {
+            return i;
+          }
+
+          public View getView(int n, View old, ViewGroup parent) {
+            String key = keys.get(n), id = key.substring(5, key.lastIndexOf('.'));
+            int page = Integer.parseInt(key.substring(key.lastIndexOf('.') + 1));
+            LinearLayout row = new LinearLayout(a);
+            row.setPadding(a.dp(16), a.dp(8), a.dp(16), a.dp(8));
+            row.addView(
+                new PageThumbnail(a, id, page), new LinearLayout.LayoutParams(a.dp(70), a.dp(90)));
+            row.addView(
+                a.label(names[n], 16, MainActivity.PAPER), new LinearLayout.LayoutParams(0, -2, 1));
+            return row;
+          }
+        };
     new AppDialogs(a)
         .setTitle(a.t("Escenas") + (tag.isEmpty() ? "" : " · " + tag))
-        .setItems(
-            names,
+        .setAdapter(
+            adapter,
             (d, n) -> {
               String key = keys.get(n), id = key.substring(5, key.lastIndexOf('.'));
               int page = Integer.parseInt(key.substring(key.lastIndexOf('.') + 1));

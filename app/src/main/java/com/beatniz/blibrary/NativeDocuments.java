@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * One bounded request per isolated process. Only explicitly opened descriptors cross the boundary.
  */
 final class NativeDocuments {
-  static final int TIFF = 1, RAR = 2;
+  static final int TIFF = 1, RAR = 2, ARCHIVE = 3;
 
   // Application context only: no Activity or View survives a configuration change here.
   @android.annotation.SuppressLint("StaticFieldLeak")
@@ -121,6 +121,9 @@ final class NativeDocuments {
           if (SystemClock.elapsedRealtime() >= deadline) break;
         }
         Operation.check();
+        if (kind == ARCHIVE && (result[0] == null || result[0].containsKey("archiveError")))
+          throw ArchiveExtraction.error(
+              result[0] == null ? ArchiveExtraction.INVALID : result[0].getInt("archiveError"));
         if (result[0] == null) throw new UiException("No se pudo abrir el documento.");
         return result[0];
       } catch (InterruptedException error) {

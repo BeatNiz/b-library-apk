@@ -7,8 +7,8 @@ android {
         minSdk 23
         targetSdk 35
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        versionCode 15
-        versionName '0.7.5'
+        versionCode 18
+        versionName '0.9.1'
         buildConfigField 'boolean', 'PUEBLA', 'false'
         buildConfigField 'boolean', 'COMPLETE', 'false'
     }
@@ -22,33 +22,12 @@ android {
             resValue 'string', 'app_name', 'B-Library Completa'
             manifestPlaceholders = [appIcon: '@drawable/mark', appTheme: '@style/AstroTheme']
         }
-        astro {
-            dimension 'edition'
-            applicationIdSuffix '.astro'
-            buildConfigField 'boolean', 'PINK_FLOYD', 'false'
-            resValue 'string', 'app_name', 'B-Library Astro Skull'
-            manifestPlaceholders = [appIcon: '@drawable/mark', appTheme: '@style/AstroTheme']
-        }
-        puebla {
-            dimension 'edition'
-            applicationIdSuffix '.puebla'
-            buildConfigField 'boolean', 'PINK_FLOYD', 'false'
-            buildConfigField 'boolean', 'PUEBLA', 'true'
-            resValue 'string', 'app_name', 'B-Library Puebla FC'
-            manifestPlaceholders = [appIcon: '@drawable/puebla_crest', appTheme: '@style/PueblaTheme']
-        }
-        pinkFloyd {
-            dimension 'edition'
-            applicationIdSuffix '.pinkfloyd'
-            buildConfigField 'boolean', 'PINK_FLOYD', 'true'
-            resValue 'string', 'app_name', 'B-Library Pink Floyd'
-            manifestPlaceholders = [appIcon: '@drawable/prism_icon', appTheme: '@style/PrismTheme']
-        }
     }
 }
 dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.9.0'
     implementation 'me.zhanghai.android.libarchive:library:1.1.6'
     implementation 'com.github.T8RIN:TiffDecoder:1.0.6'
     implementation 'com.tom-roush:pdfbox-android:2.0.27.0'

@@ -404,4 +404,90 @@
     <string name="msg_0402">"Choose the formats in your library. A B-Library folder will be created or reused in this location. Originals will be moved after the copy is verified. Your library will remain available."</string>
     <string name="msg_0403">"Selected files: %1$d"</string>
     <string name="msg_0404">"%1$s · %2$d"</string>
+    <string name="msg_0405" formatted="false">"Draw signature"</string>
+    <string name="msg_0406" formatted="false">"Draw your signature. You can undo strokes and adjust the ink."</string>
+    <string name="msg_0407" formatted="false">"Signature canvas"</string>
+    <string name="msg_0408" formatted="false">"Clear signature"</string>
+    <string name="msg_0409" formatted="false">"Black"</string>
+    <string name="msg_0410" formatted="false">"Blue"</string>
+    <string name="msg_0411" formatted="false">"Place signature"</string>
+    <string name="msg_0412" formatted="false">"Draw a signature before continuing."</string>
+    <string name="msg_0413" formatted="false">"Drag a box to place the signature. It will fit inside the box."</string>
+    <string name="msg_0414" formatted="false">"Signature"</string>
+    <string name="msg_0415" formatted="false">"Check the signature on the page before applying it to the draft."</string>
+    <string name="msg_0416" formatted="false">"Reposition"</string>
+    <string name="msg_0417" formatted="false">"Edit signature"</string>
+    <string name="msg_0418" formatted="false">"Themes"</string>
+    <string name="ui_0419">"Fit text to balloon"</string>
+    <string name="ui_0420">"Alignment"</string>
+    <string name="ui_0421">"Drag the new balloon box"</string>
+    <string name="ui_0422">"Search"</string>
+    <string name="ui_0423">"Smart collections"</string>
+    <string name="ui_0424">"Place text"</string>
+    <string name="ui_0425">"Compare with file"</string>
+    <string name="ui_0426">"PDF text box"</string>
+    <string name="ui_0427">"Text overflows the balloon. Enlarge the area or enable automatic fitting."</string>
+    <string name="ui_0428">"Style"</string>
+    <string name="ui_0429">"Project styles"</string>
+    <string name="ui_0430">"Invalid text formatting."</string>
+    <string name="ui_0431">"Translation script"</string>
+    <string name="ui_0432">"Use selected values"</string>
+    <string name="ui_0433">"No editable form fields."</string>
+    <string name="ui_0434">"No bibliographic differences."</string>
+    <string name="ui_0435">"Name"</string>
+    <string name="ui_0436">"New smart collection"</string>
+    <string name="ui_0437">"Manga order (right to left)"</string>
+    <string name="ui_0438">"Organise pages"</string>
+    <string name="ui_0439">"Page %1$d"</string>
+    <string name="ui_0440">"Recognises scanned pages offline. Skips pages that already contain text."</string>
+    <string name="ui_0441">"Recognise text (OCR)"</string>
+    <string name="ui_0442">"Crop or split pages"</string>
+    <string name="ui_0443">"Fill in form"</string>
+    <string name="ui_0444">"Reset automatic order"</string>
+    <string name="ui_0445">"Check the text, size and colour."</string>
+    <string name="ui_0446">"Check the position and text before applying."</string>
+    <string name="ui_0447">"Reading direction"</string>
+    <string name="ui_0448">"Next to read"</string>
+    <string name="ui_0449">"Font size"</string>
+    <string name="ui_0450">"Translation preview"</string>
+    <string name="ui_0451">"A collection with that name already exists."</string>
+    <string name="ui_0452">"Remove selected pages from the draft?"</string>
+    <string name="ui_0453">"Crop margins"</string>
+    <string name="ui_0454">"Split double page"</string>
+    <string name="ui_0455">"Left"</string>
+    <string name="ui_0456">"Right"</string>
+    <string name="ui_0457">"Top"</string>
+    <string name="ui_0458">"Bottom"</string>
+    <string name="ui_0459">"Split position"</string>
+    <string name="ui_0460">"Centre"</string>
+    <string name="ui_0461">"Dialogue"</string>
+    <string name="ui_0462">"Narrator"</string>
+    <string name="ui_0463">"Shout"</string>
+    <string name="ui_0464">"Resize balloon"</string>
+    <string name="ui_0465">"Reviewed / pending"</string>
+    <string name="ui_0466">"Left to right"</string>
+    <string name="ui_0467">"Right to left"</string>
+    <string name="ui_0468">"Line spacing (60–200 %)"</string>
+    <string name="ui_0469">"Outline width (0–12)"</string>
+    <string name="ui_0470">"Outline colour"</string>
+    <string name="ui_0471">"Custom"</string>
+    <string name="ui_0472">"Select PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 or TXT."</string>
+    <string name="ui_0473">"Add books, comics or PDFs. Your page is saved so you can resume anytime."</string>
+    <string name="ui_0474">"Add documents with the Android picker: PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 and TXT."</string>
+    <string name="archive_00">"The archive contains unsafe paths, links or duplicate entries."</string>
+    <string name="archive_01">"Extracting password-protected archives is not available."</string>
+    <string name="archive_02">"The archive exceeds the extraction limits."</string>
+    <string name="archive_03">"Could not read the archive. Check that it is a complete ZIP, RAR or 7Z file without a password."</string>
+    <string name="archive_04">"The archive is empty."</string>
+    <string name="archive_05">"Extraction complete"</string>
+    <string name="archive_06">"Extraction cancelled"</string>
+    <string name="archive_07">"Extraction incomplete"</string>
+    <string name="archive_08">"Files extracted: %1$d\nFolder: %2$s\nThe original archive is preserved."</string>
+    <string name="archive_09">"The provider could not remove the incomplete file. Check it in the destination folder."</string>
+    <string name="archive_10">"Add documents to library"</string>
+    <string name="archive_11">"Extract ZIP, RAR or 7Z"</string>
+    <string name="archive_12">"Choose an archive, then a destination folder. A new subfolder will be created without overwriting files. The original is preserved. Passwords and split archives are not supported."</string>
+    <string name="archive_13">"Choose file"</string>
+    <string name="archive_14">"Choose extraction destination"</string>
+    <string name="archive_15">"Select the folder for the extracted content."</string>
 </resources>

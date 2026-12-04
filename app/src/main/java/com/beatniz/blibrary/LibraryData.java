@@ -9,7 +9,7 @@ import org.json.*;
 
 final class LibraryData {
   static final String[] tables = {
-    "shelves", "library_files", "recent", "reading_modes", "bookmarks"
+    "shelves", "library_files", "recent", "reading_modes", "bookmarks", "smart_collections"
   };
   static final String[] states = {"Sin empezar", "En lectura", "Terminado"};
 
@@ -84,12 +84,31 @@ final class LibraryData {
                       a.shelf.contains("dirCompleted." + dir)
                           ? a.shelf.getLong("dirCompleted." + dir, 0)
                           : JSONObject.NULL));
+    JSONObject smart = a.collection.smart.saved();
+    for (Iterator<String> names = smart.keys(); names.hasNext(); ) {
+      String name = names.next();
+      JSONObject rule = smart.getJSONObject(name);
+      String format = rule.optString("format");
+      int state = Arrays.asList(states).indexOf(rule.optString("state"));
+      t.getJSONArray("smart_collections")
+          .put(
+              new JSONArray()
+                  .put(name)
+                  .put(rule.optString("query"))
+                  .put(rule.optString("type"))
+                  .put(format.isEmpty() ? "" : "." + format.toLowerCase(Locale.ROOT))
+                  .put(state)
+                  .put(rule.optBoolean("favorite") ? 1 : 0)
+                  .put(rule.optString("series"))
+                  .put(rule.optString("authors"))
+                  .put(rule.optString("publisher")));
+    }
     try (Writer out =
         new OutputStreamWriter(new FileOutputStream(target), StandardCharsets.UTF_8)) {
       out.write(
           new JSONObject()
               .put("format", "B-Library")
-              .put("version", 4)
+              .put("version", 6)
               .put("tables", t)
               .put("android_ids", android)
               .toString());
@@ -126,9 +145,10 @@ final class LibraryData {
     checkIdle(a);
     JSONObject backup = new JSONObject(json(a, uri));
     int version = backup.getInt("version");
-    if (!"B-Library".equals(backup.getString("format")) || version < 1 || version > 4)
+    if (!"B-Library".equals(backup.getString("format")) || version < 1 || version > 6)
       throw new UiException("Copia .blibrary incompatible.");
     JSONObject t = backup.getJSONObject("tables");
+    if (version < 5) t.put("smart_collections", new JSONArray());
     for (String k : tables)
       if (t.getJSONArray(k).length() > InputLimits.ENTRIES)
         throw new UiException("Archivo de metadatos demasiado grande.");
@@ -146,7 +166,7 @@ final class LibraryData {
               .put("fav", r.getInt(2) != 0)
               .put("state", states[r.getInt(3)]);
       if (!r.isNull(4)) m.put("order", r.getInt(4));
-      if (version == 4 && !r.isNull(17)) m.put("completed", r.getLong(17));
+      if (version >= 4 && !r.isNull(17)) m.put("completed", r.getLong(17));
       for (int f = 0; f < 12; f++)
         m.put(CollectionScreen.fields[f], version == 1 ? "" : r.getString(5 + f));
       metadata.put(path, m);
@@ -177,6 +197,43 @@ final class LibraryData {
                   .put("tags", row.getString(3))
                   .toString());
       }
+    }
+    JSONObject smartRules = replace ? new JSONObject() : a.collection.smart.saved();
+    JSONArray collections = t.getJSONArray("smart_collections");
+    for (int n = 0; n < collections.length(); n++) {
+      JSONArray row = collections.getJSONArray(n);
+      if (row.length() != 9 && !(version == 5 && row.length() == 6))
+        throw new UiException("Copia .blibrary incompatible.");
+      for (int i = 0; i < row.length(); i++)
+        if (i != 4
+            && i != 5
+            && (!(row.get(i) instanceof String) || row.getString(i).indexOf(0) >= 0))
+          throw new UiException("Copia .blibrary incompatible.");
+      if (!(row.get(4) instanceof Integer)
+          || !(row.get(5) instanceof Integer)
+          || !Arrays.asList("", "Cómic", "Manga", "Libro", "Otro").contains(row.getString(2)))
+        throw new UiException("Copia .blibrary incompatible.");
+      String name = row.getString(0), format = row.getString(3);
+      int state = row.getInt(4), favorite = row.getInt(5);
+      if (name.trim().isEmpty()
+          || name.length() > 120
+          || state < -1
+          || state > 2
+          || favorite < 0
+          || favorite > 1
+          || (!format.isEmpty() && BookFormats.extension("book" + format).isEmpty()))
+        throw new UiException("Copia .blibrary incompatible.");
+      smartRules.put(
+          name,
+          new JSONObject()
+              .put("query", row.getString(1))
+              .put("type", row.getString(2))
+              .put("format", format.replace(".", "").toUpperCase(Locale.ROOT))
+              .put("state", state < 0 ? "Todos" : states[state])
+              .put("favorite", favorite == 1)
+              .put("series", row.optString(6))
+              .put("authors", row.optString(7))
+              .put("publisher", row.optString(8)));
     }
     JSONObject ids = backup.optJSONObject("android_ids");
     List<String> local = a.collection.ids();
@@ -228,7 +285,10 @@ final class LibraryData {
         String original = basename(path);
         int dot = original.lastIndexOf('.');
         if (dot < 0
-            || !original.substring(dot).toLowerCase(Locale.ROOT).matches("[.](pdf|cbz|cbr)"))
+            || !original
+                .substring(dot)
+                .toLowerCase(Locale.ROOT)
+                .matches("[.](pdf|cbz|cbr|cbt|cb7|epub|fb2|txt)"))
           throw new UiException("Formato desconocido en la copia.");
         id =
             UUID.nameUUIDFromBytes(path.getBytes(StandardCharsets.UTF_8))
@@ -243,6 +303,7 @@ final class LibraryData {
         last = id;
       }
     }
+    editor.putString("smartCollections", smartRules.toString());
     if (last != null) editor.putString("last", last);
     editor.apply();
     return a.t(
@@ -267,6 +328,7 @@ final class LibraryData {
   private static void apply(MainActivity a, SharedPreferences.Editor e, String id, Object value)
       throws Exception {
     JSONObject m = (JSONObject) value;
+    e.putBoolean("metadataRead." + id, true);
     for (String key : a.shelf.getAll().keySet())
       if (key.startsWith("mark." + id + ".")) e.remove(key);
     e.remove("page." + id)

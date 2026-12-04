@@ -16,6 +16,8 @@ final class PageView extends View {
   final ScaleGestureDetector pinch;
   final GestureDetector gesture;
   Bitmap page;
+  Bitmap signaturePreview;
+  RectF signatureBox;
   float zoom = 1, dx, dy, startX, startY;
   boolean widthFit, toolGestureCancelled;
   Touch tool;
@@ -131,6 +133,17 @@ final class PageView extends View {
             marker);
     }
     if (edits != null) drawEdits(c, page.getWidth(), page.getHeight(), edits);
+    if (signaturePreview != null && signatureBox != null) {
+      c.drawBitmap(
+          signaturePreview,
+          null,
+          new RectF(
+              signatureBox.left * page.getWidth(),
+              signatureBox.top * page.getHeight(),
+              signatureBox.right * page.getWidth(),
+              signatureBox.bottom * page.getHeight()),
+          paint);
+    }
     if (tool != null && stroke != null && !stroke.isEmpty() && previewMode != null) {
       previewPaint.setColor(previewColor);
       previewPaint.setStrokeWidth(Math.max(1, previewThickness * page.getWidth()));
@@ -184,13 +197,33 @@ final class PageView extends View {
           do {
             layout =
                 new android.text.StaticLayout(
-                    text, tp, box, android.text.Layout.Alignment.ALIGN_CENTER, 1, 0, false);
-            if (layout.getHeight() <= Math.max(1, Math.abs(yy - y)) || tp.getTextSize() <= 1) break;
+                    text,
+                    tp,
+                    box,
+                    e.optString("align", "center").equals("left")
+                        ? android.text.Layout.Alignment.ALIGN_NORMAL
+                        : e.optString("align", "center").equals("right")
+                            ? android.text.Layout.Alignment.ALIGN_OPPOSITE
+                            : android.text.Layout.Alignment.ALIGN_CENTER,
+                    e.optInt("spacing", 100) / 100f,
+                    0,
+                    false);
+            if (!e.optBoolean("auto_fit", true)
+                || layout.getHeight() <= Math.max(1, Math.abs(yy - y))
+                || tp.getTextSize() <= 1) break;
             tp.setTextSize(tp.getTextSize() * .9f);
           } while (true);
           c.save();
           c.clipRect(l, t, l + box, t + Math.abs(yy - y));
           c.translate(l, t + Math.max(0, (Math.abs(yy - y) - layout.getHeight()) / 2));
+          if (e.optDouble("outline", 0) > 0) {
+            tp.setStyle(Paint.Style.STROKE);
+            tp.setStrokeWidth((float) e.optDouble("outline") * h * 2);
+            tp.setColor(Color.parseColor(e.optString("outline_color", "#ffffff")));
+            layout.draw(c);
+            tp.setStyle(Paint.Style.FILL);
+            tp.setColor(e.optInt("color", Color.BLACK));
+          }
           layout.draw(c);
           c.restore();
           break;

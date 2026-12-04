@@ -57,12 +57,25 @@ public final class NativeDocumentService extends Service {
       } else if (kind == NativeDocuments.RAR) {
         ComicArchive.unpackDescriptor(
             input.getFd(), new ParcelFileDescriptor.AutoCloseOutputStream(output));
+      } else if (kind == NativeDocuments.ARCHIVE) {
+        ArchiveExtraction.decode(
+            input.getFd(), new ParcelFileDescriptor.AutoCloseOutputStream(output));
       } else throw new java.io.IOException("Unsupported operation");
       response.what = 1;
       result.putInt("decoderUid", android.os.Process.myUid());
       response.setData(result);
     } catch (Exception | OutOfMemoryError | StackOverflowError ignored) {
       // A corrupt native input must never surface an internal path or take down the UI process.
+      if (kind == NativeDocuments.ARCHIVE) {
+        Bundle result = new Bundle();
+        result.putInt(
+            "archiveError",
+            ignored instanceof ArchiveExtraction.Rejected
+                ? ((ArchiveExtraction.Rejected) ignored).reason
+                : ArchiveExtraction.INVALID);
+        response.what = 1;
+        response.setData(result);
+      }
     }
     try {
       reply.send(response);

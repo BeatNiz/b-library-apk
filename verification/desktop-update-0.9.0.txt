@@ -1,0 +1,83 @@
+B-Library Completa 0.9.0 — integración del escritorio, 2026-12-04
+Repositorio Android: F:\Beat Docs\Proyectos-EXE-APK\B-Library-APK
+Escritorio revisado: b8e0705 → d26aacd; actualización adicional 1e9f300.
+El escritorio se consulta sin modificar sus fuentes.
+
+Se integra: EPUB/FB2/TXT/CBT/CB7; FLCL y fuentes; recomendación de siguiente
+lectura; miniaturas diferidas; metadatos incrustados y comparación; filtros y
+colecciones inteligentes; copias v6; páginas PDF múltiples; recorte/división;
+historial 12/256 MB; OCR local; cuadros de texto; AcroForm; vista previa y
+estilos HT vinculados; guion de traducción; proyectos HT v3; Abrir con Android.
+Se conserva la firma dibujada editable, selector SAF, movimientos, impresión,
+seis idiomas, paquete base y firmante de producción. Sólo flavor complete.
+
+Adaptaciones y límites:
+- Los ebooks se convierten localmente para lectura con paginación fija. No se
+  implementa DRM, JavaScript ni carga remota; CSS editorial completo no se replica.
+- Los gestos de Android y diálogos nativos sustituyen controles de escritorio.
+  Las páginas múltiples se mueven por posición, sin drag-and-drop de filas.
+- OCR Tesseract4Android 4.9.0 + tessdata_fast 4.1.0 (spa/eng/por/jpn/chi_sim/rus).
+  Los modelos se incluyen en el APK; procedencia y SHA-256 en assets/tessdata.
+  Reconocimiento real automatizado: inglés. Capa de búsqueda Unicode comprobada
+  con japonés y ruso. La precisión de OCR de cada idioma requiere muestras reales.
+- OCR/PDF se procesan en la app; RAR/TAR/7Z y TIFF mantienen servicio aislado.
+  Permanece la limitación de aislamiento completo de PDF y OCR nativo.
+- Fuentes de formulario pueden limitar caracteres; no XFA ni firma criptográfica.
+- Extracción general de paquetes ZIP/RAR/7Z sigue pendiente; no confundir con
+  lectura de cómics CBT/CB7. Asociaciones Windows/registro no se trasladan.
+- Abrir con depende de MIME/URI anunciados por el proveedor Android. No se
+  modifica la aplicación predeterminada del dispositivo ni se descarga contenido.
+- Impresora física y todos los proveedores/versiones Android no quedan certificados.
+
+Validación realizada:
+- Emulador desechable BLibrary API 36.1 x86_64, alojado en work/avds.
+- Batería completa: 51/51 pruebas, 285.498 segundos. Incluye las siete pruebas
+  nuevas iniciales y las 44 comprobaciones existentes de lectura, seguridad,
+  idiomas, firma dibujada, impresión, conversión y movimientos de archivos.
+- Logcat de crashes tras esa ejecución: vacío.
+- Lint de distribución: 0 errores, 46 advertencias. El aviso TLS corresponde
+  a Bouncy Castle, dependencia previa; la aplicación no solicita INTERNET.
+- Seis catálogos completos: 474 mensajes; argumentos de formato verificados.
+- Los lectores del escritorio 1e9f300 aceptan el .blibrary v6 (tres libros,
+  colección inteligente) y .bht v3 (estilos y guion) exportados por Android.
+- Inspección visual: FLCL, cuadros de texto, formulario cumplimentado, guion
+  y recorte. Firma dibujada y tinta impresa verificadas también por píxeles.
+- Modelos OCR: se comprueba inicialización de los seis idiomas, cancelación,
+  reconocimiento inglés, texto Unicode japonés/ruso y píxeles visibles intactos.
+- Bibliotecas nativas arm64-v8a/x86_64: segmentos LOAD alineados a 16 KB.
+
+APK de distribución ya verificado:
+- Paquete com.beatniz.blibrary; versión 0.9.0; versionCode 17; no debuggable.
+- Firma v3 válida; certificado SHA-256:
+  23b958a8f0639a7e122f5eca3a23657f5eb1996ecdfae66b1b0e1bc0bc344e60
+- Zipalign 16 KB correcto; cuatro temas y seis modelos OCR presentes.
+- SHA-256 de los modelos coincide con la procedencia incluida en el APK.
+- APK 58,959,447 bytes; SHA-256:
+  21416dde0eba1ef0a9947822bccdd2648ecd20e39b2943ad636676b04c2298b0
+
+Validación final y entrega:
+- Ocho pruebas de integración finales: 8/8, 47.566 segundos. Incluyen el nuevo
+  Abrir con (importación directa, reanudación, no duplicados y rechazo de URI
+  remota/privada), la selección nativa de tipo y validaciones finales.
+  En total se verifican 52 casos distintos; siete se repiten en la pasada final.
+- Una instalación se interrumpió por un fallo de Bluetooth/ContextHub del
+  system_server del emulador. Se conservó el diagnóstico y se repitió con el
+  sistema recuperado. Las pruebas de la app terminaron sin crashes.
+- Actualización del APK debug probado al release firmado mediante install -r
+  en el emulador: mantiene appId 10227 y su libro de prueba; biblioteca visible.
+  run-as denegado tras actualizar: la entrega no es depurable.
+- Entrega única: F:\Beat Docs\Proyectos-EXE-APK\APK's\B-Library\B-Library-Completa.apk
+  Contenido verificado por SHA-256 antes de retirar la entrega 0.8.0.
+- No se modifica el catálogo de Samsung ni Lenovo durante esta validación.
+- No se realizan commit ni push en esta intervención.
+
+Registros reproducibles locales (ignorados por Git): work/desktop-*.log,
+work/desktop-release-verification.json y work/desktop-release-smoke.json.
+Pruebas de código: IntegrationTest, AuditTest, PortTest, SecurityTest y
+DeviceFlowsTest. La matriz parity.csv recoge las adaptaciones por función.
+
+
+
+Limpieza terminada: Gradle clean; retirada de staging firmado y APK alineado.
+La carpeta de entrega contiene únicamente B-Library-Completa.apk (0.9.0).
+Se conservan fuentes, claves externas y respaldos únicos anteriores.

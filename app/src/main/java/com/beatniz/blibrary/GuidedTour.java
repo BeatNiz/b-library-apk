@@ -41,7 +41,9 @@ final class GuidedTour {
     if (a.current == null) {
       add(
           find(a.root, a.t("Añadir")),
-          a.t("Añade uno o varios PDF, CBZ o CBR con el selector de Android."));
+          a.t(
+              "Añade documentos con el selector de Android: PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 y"
+                  + " TXT."));
       add(
           find(a.root, a.t("Filtros")),
           a.t("Combina carpeta, formato, favoritos y estado de lectura."));

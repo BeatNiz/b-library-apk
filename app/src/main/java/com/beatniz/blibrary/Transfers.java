@@ -27,7 +27,9 @@ final class Transfers {
       DEST = 7,
       LOCATE = 8,
       IMAGE_TREE = 9,
-      FONT = 10;
+      FONT = 10,
+      ARCHIVE = 11,
+      ARCHIVE_DEST = 12;
   final MainActivity a;
   File staged;
   ArrayList<Uri> queue = new ArrayList<>();
@@ -35,6 +37,7 @@ final class Transfers {
 
   String exportFolder = "", locate = "";
   boolean recursive = true;
+  Uri archiveSource;
 
   Transfers(MainActivity a, Bundle b) {
     this.a = a;
@@ -45,6 +48,7 @@ final class Transfers {
       locate = b.getString("locate", "");
       recursive = b.getBoolean("recursive", true);
       selected = b.getStringArrayList("selected");
+      archiveSource = b.getParcelable("archiveSource");
     }
     if (b != null && b.containsKey("stage"))
       staged = new File(a.getCacheDir(), b.getString("stage"));
@@ -56,6 +60,7 @@ final class Transfers {
     b.putString("locate", locate);
     b.putBoolean("recursive", recursive);
     b.putStringArrayList("selected", selected);
+    b.putParcelable("archiveSource", archiveSource);
     if (staged != null) b.putString("stage", staged.getName());
   }
 
@@ -68,6 +73,19 @@ final class Transfers {
 
   void destination() {
     a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), DEST);
+  }
+
+  void archive() {
+    new AppDialogs(a)
+        .setTitle(a.t("Extraer ZIP, RAR o 7Z"))
+        .setMessage(
+            a.t(
+                "Elige un comprimido y después una carpeta de destino. Se creará una subcarpeta"
+                    + " nueva, sin sobrescribir archivos. El original se conserva. No se admiten"
+                    + " contraseñas ni archivos divididos en partes."))
+        .setPositiveButton(a.t("Elegir archivo"), (d, w) -> pick(ARCHIVE, "*/*", false))
+        .setNegativeButton(a.t("Cancelar"), null)
+        .show();
   }
 
   void imageFolder() {
@@ -113,6 +131,8 @@ final class Transfers {
         || req == LOCATE
         || req == DEST
         || req == IMAGES
+        || req == ARCHIVE
+        || req == ARCHIVE_DEST
         || req == IMAGE_TREE) {
       int grants =
           data.getFlags()
@@ -155,6 +175,28 @@ final class Transfers {
       return;
     }
     if (uri == null) return;
+    if (req == ARCHIVE) {
+      archiveSource = uri;
+      new AppDialogs(a)
+          .setTitle(a.t("Elegir destino de extracción"))
+          .setMessage(a.t("Selecciona la carpeta donde guardar el contenido extraído."))
+          .setPositiveButton(
+              a.t("Continuar"),
+              (d, w) ->
+                  a.startActivityForResult(
+                      new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), ARCHIVE_DEST))
+          .setNegativeButton(a.t("Cancelar"), (d, w) -> archiveSource = null)
+          .show();
+      return;
+    }
+    if (req == ARCHIVE_DEST && archiveSource != null) {
+      Uri source = archiveSource;
+      archiveSource = null;
+      a.cancellable(
+          () -> ArchiveExtraction.run(a, source, uri, a.name(source)),
+          result -> ArchiveExtraction.showResult(a, result));
+      return;
+    }
     if (req == IMAGE_TREE) {
       a.job(
           () -> {
@@ -252,7 +294,7 @@ final class Transfers {
   }
 
   void centralizeDialog(Uri tree, String dir, List<String> selection) {
-    String[] formats = {"CBR", "CBZ", "PDF"};
+    String[] formats = BookFormats.ALL;
     List<String> scope = new ArrayList<>();
     for (String id : selection)
       if (Organize.below(a.get("folder", id), dir) && !scope.contains(id)) scope.add(id);
@@ -566,7 +608,8 @@ final class Transfers {
         try {
           if (DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2)))
             n += walk(tree, key, folder.isEmpty() ? name : folder + "/" + name, seen, errors);
-          else if (name.toLowerCase(Locale.ROOT).matches(".*\\.(pdf|cbz|cbr)")) {
+          else if (name.toLowerCase(Locale.ROOT)
+              .matches(".*\\.(pdf|cbz|cbr|cbt|cb7|epub|fb2|txt)")) {
             importOne(DocumentsContract.buildDocumentUriUsingTree(tree, key), name, folder, "");
             n++;
           }
@@ -585,16 +628,11 @@ final class Transfers {
   void importOne(Uri uri, String name, String folder, String password, String existing)
       throws Exception {
     String lower = name.toLowerCase(Locale.ROOT);
-    String ext =
-        lower.endsWith(".cbr")
-            ? ".cbr"
-            : lower.endsWith(".cbz")
-                ? ".cbz"
-                : lower.endsWith(".pdf")
-                        || "application/pdf".equals(a.getContentResolver().getType(uri))
-                    ? ".pdf"
-                    : "";
-    if (ext.isEmpty()) throw new UiException("Selecciona un PDF, CBZ o CBR.");
+    String ext = BookFormats.extension(name);
+    if (ext.isEmpty()) ext = BookFormats.mimeExtension(a.getContentResolver().getType(uri));
+    if (ext.isEmpty())
+      throw new UiException("Selecciona PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 o TXT.");
+    if (BookFormats.extension(name).isEmpty()) name += ext;
     String id = UUID.nameUUIDFromBytes(uri.toString().getBytes(StandardCharsets.UTF_8)) + ext;
     if (existing != null) {
       if (!existing.endsWith(ext))
@@ -609,10 +647,16 @@ final class Transfers {
             same = DocumentMoves.same(Uri.parse(linked), uri);
           } catch (IllegalArgumentException ignored) {
           }
-        if (same && a.file(key).isFile()) return;
+        if (same && a.file(key).isFile()) {
+          EmbeddedMetadata.fill(a, key);
+          return;
+        }
       }
     }
-    if (existing == null && a.shelf.contains("title." + id) && a.file(id).isFile()) return;
+    if (existing == null && a.shelf.contains("title." + id) && a.file(id).isFile()) {
+      EmbeddedMetadata.fill(a, id);
+      return;
+    }
     if (existing == null && !a.file(id).exists()) {
       String missing = null;
       for (String key : a.collection.ids())
@@ -634,9 +678,14 @@ final class Transfers {
         InputLimits.copy(in, out, InputLimits.DOCUMENT);
       }
       File ready = raw;
-      if (ext.equals(".cbr")) {
+      if (ext.equals(".cbr") || ext.equals(".cbt") || ext.equals(".cb7")) {
         decoded = File.createTempFile("pages-", ".zip", a.getCacheDir());
         ComicArchive.unpack(raw, decoded);
+        ready = decoded;
+      }
+      if (BookFormats.ebook(name)) {
+        decoded = File.createTempFile("ebook-", ".pdf", a.getCacheDir());
+        Ebooks.convert(raw, name, decoded);
         ready = decoded;
       }
       if (ext.equals(".pdf")) {
@@ -649,19 +698,23 @@ final class Transfers {
           }
         }
       }
-      try (Pages pages = new Pages(ready, ext.equals(".pdf"))) {
+      try (Pages pages = new Pages(ready, ext.equals(".pdf") || BookFormats.ebook(name))) {
         pages.read(0).recycle();
       }
-      if (!ready.renameTo(a.file(id))) throw new UiException("No se pudo guardar la copia.");
+      File stored =
+          BookFormats.ebook(name) || ext.equals(".cbt") || ext.equals(".cb7") ? raw : ready;
+      if (!stored.renameTo(a.file(id))) throw new UiException("No se pudo guardar la copia.");
       new File(a.getCacheDir(), "cover-" + id + ".jpg").delete();
       SharedPreferences.Editor e =
           a.shelf.edit().putString("title." + id, name).putString("uri." + id, uri.toString());
       if (existing != null) {
         e.remove("move." + id);
         a.reader.pe.draft(id).delete();
+        a.reader.pe.history.clear(id);
       }
       if (!folder.isEmpty()) e.putString("folder." + id, folder);
       e.apply();
+      EmbeddedMetadata.fill(a, id);
     } finally {
       raw.delete();
       if (decoded != null) decoded.delete();

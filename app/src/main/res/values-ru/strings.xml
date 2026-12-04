@@ -404,4 +404,90 @@
     <string name="msg_0402">"Выберите форматы файлов в библиотеке. В этом месте будет создана или использована существующая папка B-Library. Оригиналы будут перемещены после проверки копий. Библиотека останется доступной."</string>
     <string name="msg_0403">"Выбрано файлов: %1$d"</string>
     <string name="msg_0404">"%1$s · %2$d"</string>
+    <string name="msg_0405" formatted="false">"Нарисовать подпись"</string>
+    <string name="msg_0406" formatted="false">"Нарисуйте подпись. Можно отменять штрихи и настраивать чернила."</string>
+    <string name="msg_0407" formatted="false">"Поле для подписи"</string>
+    <string name="msg_0408" formatted="false">"Удалить подпись"</string>
+    <string name="msg_0409" formatted="false">"Чёрный"</string>
+    <string name="msg_0410" formatted="false">"Синий"</string>
+    <string name="msg_0411" formatted="false">"Разместить подпись"</string>
+    <string name="msg_0412" formatted="false">"Прежде чем продолжить, нарисуйте подпись."</string>
+    <string name="msg_0413" formatted="false">"Обведите область для подписи. Её размер будет подогнан под эту область."</string>
+    <string name="msg_0414" formatted="false">"Подпись"</string>
+    <string name="msg_0415" formatted="false">"Проверьте подпись на странице перед добавлением в черновик."</string>
+    <string name="msg_0416" formatted="false">"Переместить"</string>
+    <string name="msg_0417" formatted="false">"Изменить подпись"</string>
+    <string name="msg_0418" formatted="false">"Темы"</string>
+    <string name="ui_0419">"Подгонять текст под облачко"</string>
+    <string name="ui_0420">"Выравнивание"</string>
+    <string name="ui_0421">"Нарисуйте новую рамку облачка"</string>
+    <string name="ui_0422">"Поиск"</string>
+    <string name="ui_0423">"Умные коллекции"</string>
+    <string name="ui_0424">"Разместить текст"</string>
+    <string name="ui_0425">"Сравнить с файлом"</string>
+    <string name="ui_0426">"Текстовое поле PDF"</string>
+    <string name="ui_0427">"Текст выходит за рамку. Увеличьте область или включите автоподгонку."</string>
+    <string name="ui_0428">"Стиль"</string>
+    <string name="ui_0429">"Стили проекта"</string>
+    <string name="ui_0430">"Недопустимый формат текста."</string>
+    <string name="ui_0431">"Сценарий перевода"</string>
+    <string name="ui_0432">"Применить выбранные значения"</string>
+    <string name="ui_0433">"Нет редактируемых полей формы."</string>
+    <string name="ui_0434">"Библиографических различий нет."</string>
+    <string name="ui_0435">"Название"</string>
+    <string name="ui_0436">"Новая умная коллекция"</string>
+    <string name="ui_0437">"Порядок манги (справа налево)"</string>
+    <string name="ui_0438">"Управление страницами"</string>
+    <string name="ui_0439">"Стр. %1$d"</string>
+    <string name="ui_0440">"Распознаёт сканы без интернета. Пропускает страницы, уже содержащие текст."</string>
+    <string name="ui_0441">"Распознать текст (OCR)"</string>
+    <string name="ui_0442">"Обрезать или разделить страницы"</string>
+    <string name="ui_0443">"Заполнить форму"</string>
+    <string name="ui_0444">"Восстановить автоматический порядок"</string>
+    <string name="ui_0445">"Проверьте текст, размер и цвет."</string>
+    <string name="ui_0446">"Проверьте положение и текст перед применением."</string>
+    <string name="ui_0447">"Направление чтения"</string>
+    <string name="ui_0448">"Читать дальше"</string>
+    <string name="ui_0449">"Размер шрифта"</string>
+    <string name="ui_0450">"Предпросмотр перевода"</string>
+    <string name="ui_0451">"Коллекция с таким названием уже существует."</string>
+    <string name="ui_0452">"Удалить выбранные страницы из черновика?"</string>
+    <string name="ui_0453">"Обрезать поля"</string>
+    <string name="ui_0454">"Разделить разворот"</string>
+    <string name="ui_0455">"Слева"</string>
+    <string name="ui_0456">"Справа"</string>
+    <string name="ui_0457">"Сверху"</string>
+    <string name="ui_0458">"Снизу"</string>
+    <string name="ui_0459">"Положение разделения"</string>
+    <string name="ui_0460">"По центру"</string>
+    <string name="ui_0461">"Диалог"</string>
+    <string name="ui_0462">"Рассказчик"</string>
+    <string name="ui_0463">"Крик"</string>
+    <string name="ui_0464">"Изменить размер облачка"</string>
+    <string name="ui_0465">"Проверено / не проверено"</string>
+    <string name="ui_0466">"Слева направо"</string>
+    <string name="ui_0467">"Справа налево"</string>
+    <string name="ui_0468">"Межстрочный интервал (60–200 %)"</string>
+    <string name="ui_0469">"Толщина обводки (0–12)"</string>
+    <string name="ui_0470">"Цвет обводки"</string>
+    <string name="ui_0471">"Свой стиль"</string>
+    <string name="ui_0472">"Выберите PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 или TXT."</string>
+    <string name="ui_0473">"Добавляйте книги, комиксы и PDF. Страница сохраняется для продолжения чтения."</string>
+    <string name="ui_0474">"Добавляйте документы через выбор файлов Android: PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 и TXT."</string>
+    <string name="archive_00">"Архив содержит недопустимые пути, ссылки или повторяющиеся элементы."</string>
+    <string name="archive_01">"Извлечение архивов с паролем недоступно."</string>
+    <string name="archive_02">"Архив превышает ограничения на извлечение."</string>
+    <string name="archive_03">"Не удалось прочитать архив. Убедитесь, что это полный файл ZIP, RAR или 7Z без пароля."</string>
+    <string name="archive_04">"Архив пуст."</string>
+    <string name="archive_05">"Извлечение завершено"</string>
+    <string name="archive_06">"Извлечение отменено"</string>
+    <string name="archive_07">"Извлечение не завершено"</string>
+    <string name="archive_08">"Извлечено файлов: %1$d\nПапка: %2$s\nИсходный архив сохранён."</string>
+    <string name="archive_09">"Поставщик файлов не разрешил удалить неполный файл. Проверьте папку назначения."</string>
+    <string name="archive_10">"Добавить документы в библиотеку"</string>
+    <string name="archive_11">"Извлечь ZIP, RAR или 7Z"</string>
+    <string name="archive_12">"Выберите архив, затем папку назначения. Будет создана новая подпапка без перезаписи файлов. Исходный архив сохранится. Пароли и многотомные архивы не поддерживаются."</string>
+    <string name="archive_13">"Выбрать файл"</string>
+    <string name="archive_14">"Выбрать место извлечения"</string>
+    <string name="archive_15">"Выберите папку для извлечённых файлов."</string>
 </resources>

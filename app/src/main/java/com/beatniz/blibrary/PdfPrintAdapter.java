@@ -87,13 +87,9 @@ final class PdfPrintAdapter extends PrintDocumentAdapter {
           }
         }
         if (!requested) continue;
-        PDPage original = source.getPage(index);
-        PDPage page = output.importPage(original);
-        // importPage doesn't copy values inherited from the source page tree.
-        page.setResources(original.getResources());
-        page.setMediaBox(original.getMediaBox());
-        page.setCropBox(original.getCropBox());
-        page.setRotation(original.getRotation());
+        // Preserve separate ink layers and their editing records as well as
+        // inherited page resources, crop boxes and rotation.
+        PdfPages.insert(output, source, new int[] {index}, output.getNumberOfPages());
         if (start < 0) start = index;
         else if (index != last + 1) {
           written.add(new PageRange(start, last));

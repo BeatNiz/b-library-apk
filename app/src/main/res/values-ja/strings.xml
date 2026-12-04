@@ -404,4 +404,90 @@
     <string name="msg_0402">"ライブラリの形式を選択してください。この場所に B-Library フォルダーを作成するか、既存のフォルダーを使用します。コピーを検証した後に元のファイルを移動します。ライブラリは引き続き利用できます。"</string>
     <string name="msg_0403">"選択したファイル：%1$d"</string>
     <string name="msg_0404">"%1$s · %2$d"</string>
+    <string name="msg_0405" formatted="false">"署名を描く"</string>
+    <string name="msg_0406" formatted="false">"署名を描いてください。線を取り消したり、インクを調整したりできます。"</string>
+    <string name="msg_0407" formatted="false">"署名キャンバス"</string>
+    <string name="msg_0408" formatted="false">"署名を消去"</string>
+    <string name="msg_0409" formatted="false">"黒"</string>
+    <string name="msg_0410" formatted="false">"青"</string>
+    <string name="msg_0411" formatted="false">"署名を配置"</string>
+    <string name="msg_0412" formatted="false">"続行する前に署名を描いてください。"</string>
+    <string name="msg_0413" formatted="false">"枠をドラッグして署名を配置してください。署名の大きさは枠に合わせて調整されます。"</string>
+    <string name="msg_0414" formatted="false">"署名"</string>
+    <string name="msg_0415" formatted="false">"下書きに適用する前に、ページ上の署名を確認してください。"</string>
+    <string name="msg_0416" formatted="false">"配置し直す"</string>
+    <string name="msg_0417" formatted="false">"署名を編集"</string>
+    <string name="msg_0418" formatted="false">"テーマ"</string>
+    <string name="ui_0419">"吹き出しに文字を合わせる"</string>
+    <string name="ui_0420">"配置"</string>
+    <string name="ui_0421">"新しい吹き出しの枠をドラッグ"</string>
+    <string name="ui_0422">"検索"</string>
+    <string name="ui_0423">"スマートコレクション"</string>
+    <string name="ui_0424">"テキストを配置"</string>
+    <string name="ui_0425">"ファイルと比較"</string>
+    <string name="ui_0426">"PDFテキストボックス"</string>
+    <string name="ui_0427">"文字が枠からはみ出しています。枠を広げるか自動調整を有効にしてください。"</string>
+    <string name="ui_0428">"スタイル"</string>
+    <string name="ui_0429">"プロジェクトのスタイル"</string>
+    <string name="ui_0430">"文字書式が無効です。"</string>
+    <string name="ui_0431">"翻訳台本"</string>
+    <string name="ui_0432">"選択した値を反映"</string>
+    <string name="ui_0433">"編集可能なフォーム項目がありません。"</string>
+    <string name="ui_0434">"書誌情報に相違はありません。"</string>
+    <string name="ui_0435">"名前"</string>
+    <string name="ui_0436">"新規スマートコレクション"</string>
+    <string name="ui_0437">"漫画順（右から左）"</string>
+    <string name="ui_0438">"ページを整理"</string>
+    <string name="ui_0439">"%1$d ページ"</string>
+    <string name="ui_0440">"スキャンしたページをオフラインで認識します。文字があるページはスキップします。"</string>
+    <string name="ui_0441">"文字認識（OCR）"</string>
+    <string name="ui_0442">"ページを切り抜き・分割"</string>
+    <string name="ui_0443">"フォームに入力"</string>
+    <string name="ui_0444">"自動順序に戻す"</string>
+    <string name="ui_0445">"文字・サイズ・色を確認してください。"</string>
+    <string name="ui_0446">"適用前に位置と文字を確認してください。"</string>
+    <string name="ui_0447">"読む方向"</string>
+    <string name="ui_0448">"次に読む本"</string>
+    <string name="ui_0449">"文字サイズ"</string>
+    <string name="ui_0450">"翻訳プレビュー"</string>
+    <string name="ui_0451">"同名のコレクションが存在します。"</string>
+    <string name="ui_0452">"選択したページを下書きから削除しますか？"</string>
+    <string name="ui_0453">"余白を切り抜き"</string>
+    <string name="ui_0454">"見開きを分割"</string>
+    <string name="ui_0455">"左"</string>
+    <string name="ui_0456">"右"</string>
+    <string name="ui_0457">"上"</string>
+    <string name="ui_0458">"下"</string>
+    <string name="ui_0459">"分割位置"</string>
+    <string name="ui_0460">"中央"</string>
+    <string name="ui_0461">"会話"</string>
+    <string name="ui_0462">"ナレーター"</string>
+    <string name="ui_0463">"叫び"</string>
+    <string name="ui_0464">"吹き出しのサイズ変更"</string>
+    <string name="ui_0465">"確認済み／未確認"</string>
+    <string name="ui_0466">"左から右"</string>
+    <string name="ui_0467">"右から左"</string>
+    <string name="ui_0468">"行間（60–200 %）"</string>
+    <string name="ui_0469">"縁取りの太さ（0–12）"</string>
+    <string name="ui_0470">"縁取りの色"</string>
+    <string name="ui_0471">"カスタム"</string>
+    <string name="ui_0472">"PDF・CBZ・CBR・CBT・CB7・EPUB・FB2・TXTを選択してください。"</string>
+    <string name="ui_0473">"本・漫画・PDFを追加。ページは保存され、いつでも再開できます。"</string>
+    <string name="ui_0474">"Androidの選択画面でPDF・CBZ・CBR・CBT・CB7・EPUB・FB2・TXTを追加できます。"</string>
+    <string name="archive_00">"圧縮ファイルに許可されていないパス、リンク、重複項目があります。"</string>
+    <string name="archive_01">"パスワード付き圧縮ファイルの展開には対応していません。"</string>
+    <string name="archive_02">"圧縮ファイルが展開の制限を超えています。"</string>
+    <string name="archive_03">"圧縮ファイルを読み込めませんでした。パスワードのない完全なZIP、RAR、7Zファイルか確認してください。"</string>
+    <string name="archive_04">"圧縮ファイルは空です。"</string>
+    <string name="archive_05">"展開完了"</string>
+    <string name="archive_06">"展開をキャンセルしました"</string>
+    <string name="archive_07">"展開未完了"</string>
+    <string name="archive_08">"展開したファイル: %1$d\nフォルダー: %2$s\n元の圧縮ファイルは保持されます。"</string>
+    <string name="archive_09">"プロバイダーが未完了のファイルの削除を許可しませんでした。保存先フォルダーを確認してください。"</string>
+    <string name="archive_10">"ライブラリに文書を追加"</string>
+    <string name="archive_11">"ZIP・RAR・7Zを展開"</string>
+    <string name="archive_12">"圧縮ファイルと保存先フォルダーを選択してください。新しいサブフォルダーを作成し、既存のファイルは上書きしません。元のファイルは保持されます。パスワードや分割圧縮ファイルには対応していません。"</string>
+    <string name="archive_13">"ファイルを選択"</string>
+    <string name="archive_14">"展開先を選択"</string>
+    <string name="archive_15">"展開した内容の保存先フォルダーを選択してください。"</string>
 </resources>

@@ -329,7 +329,7 @@ public class AuditTest {
     click("Rotular");
     main(() -> a.reader.view.tool.point(.1f, .1f, .4f, .3f, Color.WHITE));
     input("BeatNiz");
-    click("ACEPTAR");
+    click("Guardar");
     assertEquals(2, a.reader.ht.layers().getJSONArray("0").length());
     String initial = a.reader.ht.layers().toString();
     main(() -> a.reader.ht.open());
@@ -338,7 +338,7 @@ public class AuditTest {
     click("2. Rotular BeatNiz");
     click("Editar texto");
     input("Astro Skull");
-    click("ACEPTAR");
+    click("Guardar");
     assertTrue(a.reader.ht.layers().toString().contains("Astro Skull"));
     main(() -> a.reader.ht.open());
     click("Capas y cambios");
@@ -1150,7 +1150,7 @@ public class AuditTest {
         });
     click("Editar texto");
     input("Corregido");
-    click("Aceptar");
+    click("Guardar");
     assertEquals(
         "Corregido", a.reader.ht.layers().getJSONArray("0").getJSONObject(1).getString("text"));
     main(
@@ -1486,6 +1486,228 @@ public class AuditTest {
         right.original(n, y);
         assertArrayEquals(x.toByteArray(), y.toByteArray());
       }
+    }
+  }
+
+  AccessibilityNodeInfo signatureCanvas(AccessibilityNodeInfo node) {
+    if (node == null) return null;
+    if ("Lienzo de firma"
+        .contentEquals(node.getContentDescription() == null ? "" : node.getContentDescription()))
+      return node;
+    for (int n = 0; n < node.getChildCount(); n++) {
+      AccessibilityNodeInfo found = signatureCanvas(node.getChild(n));
+      if (found != null) return found;
+    }
+    return null;
+  }
+
+  void inkGesture() throws Exception {
+    final AccessibilityNodeInfo[] canvas = {null};
+    waitFor(
+        () ->
+            (canvas[0] = signatureCanvas(instr.getUiAutomation().getRootInActiveWindow())) != null);
+    Rect bounds = new Rect();
+    canvas[0].getBoundsInScreen(bounds);
+    long start = SystemClock.uptimeMillis();
+    for (int n = 0; n < 25; n++) {
+      int action = n == 0 ? 0 : n == 24 ? 1 : 2;
+      float x = bounds.left + bounds.width() * (.1f + n * .03f);
+      float y = bounds.top + bounds.height() * (.5f + .2f * (float) Math.sin(n * .5));
+      android.view.MotionEvent e =
+          android.view.MotionEvent.obtain(start, start + n * 16, action, x, y, 0);
+      assertTrue(instr.getUiAutomation().injectInputEvent(e, true));
+      e.recycle();
+    }
+  }
+
+  @Test
+  public void signatureNativeDrawingEditingPlacementAndRemoval() throws Exception {
+    String id = pdf("Signature-flow.pdf");
+    read(id, 0);
+    byte[] original = java.nio.file.Files.readAllBytes(a.file(id).toPath());
+    menuPdf();
+    click("Dibujar firma");
+    click("Colocar firma");
+    assertNotNull(signatureCanvas(instr.getUiAutomation().getRootInActiveWindow()));
+    main(a::dismissNotice);
+    inkGesture();
+    click("Deshacer");
+    inkGesture();
+    click("Borrar firma");
+    inkGesture();
+    click("Azul");
+    screenshot("signature-pad");
+    click("Colocar firma");
+    main(() -> a.reader.view.tool.point(.2f, .3f, .8f, .5f, 0));
+    waitFor(() -> a.reader.view.signaturePreview != null);
+    screenshot("signature-preview");
+    click("Reubicar");
+    main(() -> a.reader.view.tool.point(.15f, .2f, .65f, .35f, 0));
+    click("Editar firma");
+    inkGesture();
+    click("Colocar firma");
+    main(() -> a.reader.view.tool.point(.15f, .2f, .65f, .35f, 0));
+    click("Aplicar");
+    waitFor(() -> a.reader.pe.draft(id).exists() && a.reader.view.page != null);
+    try (PDDocument d = PdfDocuments.open(a.reader.pe.draft(id))) {
+      assertEquals(1, d.getPage(0).getAnnotations().size());
+      assertTrue(d.getPage(0).getAnnotations().get(0).isHidden());
+      assertTrue(a.reader.pe.text(d, 0).contains("test 1"));
+    }
+    main(() -> a.reader.pe.annotationActions(0, 0));
+    click("Editar firma");
+    click("Colocar firma");
+    main(() -> a.reader.view.tool.point(.4f, .6f, .9f, .8f, 0));
+    click("Aplicar");
+    MainActivity.worker.submit(() -> {}).get(20, TimeUnit.SECONDS);
+    waitFor(() -> a.reader.view.page != null);
+    File copy = new File(output, "signature-export.pdf");
+    try (InputStream in = new FileInputStream(a.reader.pe.draft(id));
+        OutputStream out = new FileOutputStream(copy)) {
+      Transfers.copy(in, out);
+    }
+    try (PDDocument d = PdfDocuments.open(copy)) {
+      assertEquals(1, d.getPage(0).getAnnotations().size());
+    }
+    ByteArrayOutputStream printed = new ByteArrayOutputStream();
+    PdfPrintAdapter.write(
+        copy,
+        printed,
+        new android.print.PageRange[] {new android.print.PageRange(0, 0)},
+        new CancellationSignal());
+    try (PDDocument d = PDDocument.load(printed.toByteArray())) {
+      assertEquals(1, d.getPage(0).getAnnotations().size());
+      assertNotNull(d.getPage(0).getAnnotations().get(0).getNormalAppearanceStream());
+    }
+    assertArrayEquals(original, java.nio.file.Files.readAllBytes(a.file(id).toPath()));
+    screenshot("signature-applied");
+    main(() -> a.reader.pe.annotationActions(0, 0));
+    click("Borrar firma");
+    click("CONTINUAR");
+    MainActivity.worker.submit(() -> {}).get(20, TimeUnit.SECONDS);
+    try (PDDocument d = PdfDocuments.open(a.reader.pe.draft(id));
+        PDDocument untouched = PdfDocuments.open(a.file(id))) {
+      assertTrue(d.getPage(0).getAnnotations().isEmpty());
+      Iterator<com.tom_roush.pdfbox.pdmodel.common.PDStream> beforeStreams =
+          untouched.getPage(0).getContentStreams();
+      Iterator<com.tom_roush.pdfbox.pdmodel.common.PDStream> afterStreams =
+          d.getPage(0).getContentStreams();
+      while (beforeStreams.hasNext()) {
+        assertTrue(afterStreams.hasNext());
+        ByteArrayOutputStream before = new ByteArrayOutputStream(),
+            after = new ByteArrayOutputStream();
+        try (InputStream originalContents = beforeStreams.next().createInputStream();
+            InputStream editedContents = afterStreams.next().createInputStream()) {
+          Transfers.copy(originalContents, before);
+          Transfers.copy(editedContents, after);
+        }
+        assertArrayEquals(before.toByteArray(), after.toByteArray());
+      }
+      assertFalse("Removing the signature must remove its visible ink", afterStreams.hasNext());
+    }
+  }
+
+  @Test
+  public void signatureRotationCropAndPrintedPixels() throws Exception {
+    PdfSignature signature = new PdfSignature(a.reader.pe);
+    signature.color = 0xff164bba;
+    signature.strokes.add(
+        Arrays.asList(new float[] {100, 100}, new float[] {200, 400}, new float[] {800, 150}));
+    RectF box = new RectF(.2f, .25f, .8f, .55f);
+    for (int rotation : new int[] {0, 90, 180, 270}) {
+      File saved = new File(output, "signature-rotation-" + rotation + ".pdf");
+      try (PDDocument doc = new PDDocument()) {
+        PDPage page = new PDPage(new com.tom_roush.pdfbox.pdmodel.common.PDRectangle(500, 700));
+        page.setCropBox(new com.tom_roush.pdfbox.pdmodel.common.PDRectangle(30, 50, 400, 600));
+        page.setRotation(rotation);
+        doc.addPage(page);
+        page.getAnnotations().add(signature.annotation(doc, page, box));
+        doc.save(saved);
+      }
+      File printedCopy = new File(output, "signature-print-" + rotation + ".pdf");
+      try (OutputStream out = new FileOutputStream(printedCopy)) {
+        PdfPrintAdapter.write(
+            saved,
+            out,
+            new android.print.PageRange[] {android.print.PageRange.ALL_PAGES},
+            new CancellationSignal());
+      }
+      try (ParcelFileDescriptor fd =
+              ParcelFileDescriptor.open(printedCopy, ParcelFileDescriptor.MODE_READ_ONLY);
+          android.graphics.pdf.PdfRenderer renderer = new android.graphics.pdf.PdfRenderer(fd);
+          android.graphics.pdf.PdfRenderer.Page page = renderer.openPage(0)) {
+        for (int mode :
+            new int[] {
+              android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY,
+              android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT
+            }) {
+          Bitmap bitmap =
+              Bitmap.createBitmap(page.getWidth(), page.getHeight(), Bitmap.Config.ARGB_8888);
+          bitmap.eraseColor(Color.WHITE);
+          page.render(bitmap, null, null, mode);
+          int count = 0;
+          int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
+          bitmap.getPixels(
+              pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
+          for (int y = 0; y < bitmap.getHeight(); y++)
+            for (int x = 0; x < bitmap.getWidth(); x++) {
+              int c = pixels[y * bitmap.getWidth() + x];
+              if (Color.blue(c) > Color.red(c) + 50) {
+                count++;
+                assertTrue(
+                    "x rotation " + rotation,
+                    x >= box.left * bitmap.getWidth() - 2
+                        && x <= box.right * bitmap.getWidth() + 2);
+                assertTrue(
+                    "y rotation " + rotation,
+                    y >= box.top * bitmap.getHeight() - 2
+                        && y <= box.bottom * bitmap.getHeight() + 2);
+              }
+            }
+          assertTrue("Visible ink rotation " + rotation + " mode " + mode, count > 50);
+          bitmap.recycle();
+        }
+      }
+      try (PDDocument doc = PdfDocuments.open(printedCopy)) {
+        PdfSignature loaded = new PdfSignature(a.reader.pe);
+        loaded.load(
+            doc.getPage(0).getAnnotations().get(0).getCOSObject().getString(PdfSignature.KEY), 0);
+        assertEquals(3, loaded.strokes.get(0).size());
+        assertEquals(signature.color, loaded.color);
+        PdfSignature.remove(doc.getPage(0), 0);
+        assertFalse(
+            "Signature content must be removable after reopening", doc.getPage(0).hasContents());
+      }
+    }
+  }
+
+  @Test
+  public void completeThemesMenuRetainsLibrary() throws Exception {
+    String id = pdf("Themes.pdf");
+    String[] themes = {"Prisma · Pink Floyd", "Puebla FC", "FLCL", "Astro Skull"};
+    for (int n = 0; n < themes.length; n++) {
+      main(a::library);
+      click("Más");
+      click("Ajustes");
+      click("Temas");
+      for (String theme : themes)
+        assertNotNull(find(instr.getUiAutomation().getRootInActiveWindow(), theme, false));
+      Instrumentation.ActivityMonitor monitor =
+          instr.addMonitor(MainActivity.class.getName(), null, false);
+      try {
+        click(themes[n]);
+        Activity recreated = instr.waitForMonitorWithTimeout(monitor, 10000);
+        assertTrue(recreated instanceof MainActivity);
+        a = (MainActivity) recreated;
+      } finally {
+        instr.removeMonitor(monitor);
+      }
+      instr.waitForIdleSync();
+      assertEquals(n == 0, a.prism());
+      assertEquals(n == 1, a.puebla());
+      assertEquals(n == 2, a.flcl());
+      assertTrue(a.file(id).exists());
+      screenshot("complete-theme-" + n);
     }
   }
 }

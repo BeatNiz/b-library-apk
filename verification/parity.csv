@@ -1,7 +1,7 @@
 ﻿area,funcion_escritorio,implementacion_android,verificacion,adaptacion_o_alcance
 Identidad,Autoría y enlace de BeatNiz,Authorship; CollectionScreen,AuditTest.desktopVersionsListingAndCustomFonts,Comprobación SHA-256 del crédito y destino. La firma APK sustituye las propiedades PE de Windows.
 Identidad,Astro Skull,MainActivity; resources,AuditTest.editionsKeepSameToolsAndUseTheirDefaultTheme,Ilustración y emblema del original.
-Identidad,Pink Floyd,productFlavors; PrismTheme; prism_icon,AuditTest.editionsKeepSameToolsAndUseTheirDefaultTheme,"Paquete independiente; negro/grafito, texto gris, título serif y prisma. Mismas clases funcionales."
+Identidad,Pink Floyd,MainActivity; PrismTheme; BrandTypeface,AuditTest.completeThemesMenuRetainsLibrary,Tema dentro de Completa; negro/grafito y prisma. Comparte biblioteca y funciones.
 Ayuda,Tutorial de biblioteca y lector,GuidedTour,AuditTest.libraryReadScenesSeriesAndDetails; sceneSelectionFullscreenAndResume,Resalta controles reales; siguiente/anterior/omitir; no ejecuta sus acciones.
 Biblioteca,Importar PDF y evitar duplicados,Transfers.importOne,AuditTest.libraryReadScenesSeriesAndDetails; relinkDropsOldDraftAndRetainsMetadata,Selector Android; copia privada sin conexión.
 Biblioteca,CBZ y CBR comprimido RAR4/RAR5,ComicArchive; Pages,PortTest.compressedRarAndStoredRarReadInNaturalOrder,CBR se convierte internamente a ZIP para acceso aleatorio.
@@ -25,7 +25,7 @@ Archivos,Centralizar originales y exportar copias,Organize.centralize,AuditTest.
 Archivos,Reintentar movimiento tras interrupción,DocumentMoves,DeviceFlowsTest.moveRetriesDeletionWithoutDuplicatingAndRecoversAfterDeletion; interruptedCopyIsRemovedBeforeRetry,Registro persistente antes de borrar; no duplica; protege original si cambia el destino.
 Archivos,Cancelar conversiones/exportaciones/centralización,Operation; Transfers; Organize,AuditTest.cancellationAndPendingMovesProtectFiles,Descarta la salida incompleta; conserva operaciones individuales ya finalizadas.
 Intercambio,Listado jerárquico UTF-8 y campos elegidos,Transfers.listingText; previewList,AuditTest.desktopVersionsListingAndCustomFonts,"Vista previa completa desplazable, fechas y sangría de subcarpetas."
-Intercambio,Respaldo y restauración v1–v4,LibraryData,AuditTest.desktopVersionsListingAndCustomFonts; backupRestoresFoldersScenesModesAndMissingLinks,Fixtures generados por escritorio; Android exporta esquema v4. Validación inversa con read_backup del escritorio.
+Intercambio,Respaldo y restauración v1–v6,LibraryData,AuditTest.desktopVersionsListingAndCustomFonts; backupRestoresFoldersScenesModesAndMissingLinks,Fixtures históricos v1–v4; Android exporta v6 con colecciones inteligentes. Validación inversa con read_backup del escritorio.
 Intercambio,Combinar/reemplazar y recuperar documentos faltantes,LibraryData; Transfers,AuditTest.backupRestoresFoldersScenesModesAndMissingLinks,Los documentos se transfieren por separado; coincidencia por nombre único o localización manual.
 Lectura,"Página, miniaturas y reanudación",Reader,AuditTest.libraryReadScenesSeriesAndDetails; sceneSelectionFullscreenAndResume,Página guardada por libro y contador táctil.
 Lectura,Manga y doble página,Reader.show; move,AuditTest.libraryReadScenesSeriesAndDetails,Portada sola; pares desde 2–3; preferencias persistentes.
@@ -37,7 +37,7 @@ HT,"Cubrir área, pincel y tomar color",Workshop; PageView,AuditTest.letteringUn
 HT,"Rotular, ajustar y editar texto/capas",Workshop; PageView.drawEdits,AuditTest.letteringUndoRedoProjectAndExport,Fuente/tamaño/tinta editables; texto limitado al recuadro.
 HT,Fuentes incluidas y TTF/OTF importadas,WorkshopFonts,AuditTest.desktopVersionsListingAndCustomFonts,"Comic Neue, Bangers y Kalam del original; fuentes de Windows deben importarse con su licencia."
 HT,Deshacer y rehacer modificaciones,Workshop.history,AuditTest.letteringUndoRedoProjectAndExport,Historial de hasta 50 estados por documento durante la sesión; incluye edición y borrado.
-HT,Guardar/abrir proyecto .bht v1,Workshop.saveProject; load,AuditTest.letteringUndoRedoProjectAndExport,Validación de capas; prueba inversa con read_project del escritorio.
+HT,Guardar/abrir proyecto .bht v1–v3,Workshop.saveProject; load,AuditTest.letteringUndoRedoProjectAndExport,Android exporta v3 con estilos y sentido de lectura; validación de capas y prueba inversa con read_project del escritorio.
 HT,Exportar CBZ/CBR y preservar originales sin editar,Workshop.export,AuditTest.letteringUndoRedoProjectAndExport; PortTest.tiffAndDesktopLetteringProjectExport,Páginas editadas en PNG; PDF rasterizado; cómics sin editar conservan bytes.
 PDF,Índice y salto al destino,PdfTools.chapters,AuditTest.pdfOutlineSelectionAndAnnotationRemoval,Índice de prueba con destino a página 2.
 PDF,Buscar y recorrer coincidencias,PdfTools.search,AuditTest.pdfEditSearchAnnotationsAndSaveReopens,Coincidencias y resaltado en Android 15+; versiones anteriores recorren páginas con texto coincidente.
@@ -50,12 +50,31 @@ Conversor,Añadir imágenes/carpetas y reordenar/quitar,Transfers.imageWalk; ima
 Conversor,PNG/JPEG/JFIF/WebP/BMP/GIF/TIFF/AVIF,ImagePages; Pages,AuditTest.mixedImageFormatsConvertAndHonorOrientation; PortTest.tiffAndDesktopLetteringProjectExport,Primer fotograma; orientación EXIF; AVIF depende del sistema. Probado en Android 16.
 Conversor,Crear PDF/CBZ/CBR,Transfers.writeImages,AuditTest.mixedImageFormatsConvertAndHonorOrientation; PortTest.convertImageSequenceToAllFormats,Resultados reabiertos; orden/píxeles/orientación; transparencia sobre blanco en PDF; CBR RAR5 almacenado.
 Plataforma,Arrastrar desde Explorer y migración local B-Reader,Transfers; LibraryData,Adaptación de plataforma revisada,Se sustituye por selector Android e importación .blibrary; Android no accede al perfil LOCALAPPDATA de Windows.
-Plataforma,Colección compartida entre ediciones,applicationId,AuditTest.editionsKeepSameToolsAndUseTheirDefaultTheme,Dos paquetes instalables juntos con datos privados independientes; intercambio mediante archivos y .blibrary.
+Plataforma,Biblioteca compartida entre temas,applicationId,AuditTest.completeThemesMenuRetainsLibrary,Una edición Completa y cuatro temas comparten los mismos datos. Los paquetes independientes históricos requieren intercambio mediante .blibrary.
 HT,Grosor de pincel 1–512 píxeles,Workshop.brushWidth,AuditTest.brushWidthAndTouchTextEditingRoundTrip,Se recuerda y se guarda en cada trazo del proyecto .bht.
 HT,Vista previa mientras se dibuja,PageView.onDraw,AuditTest.brushWidthAndTouchTextEditingRoundTrip,Trazo y recuadro visibles sobre las capas anteriores antes de confirmar.
 HT,Editar texto tocando una capa,Workshop.editTextAt,AuditTest.brushWidthAndTouchTextEditingRoundTrip,Elige la capa superior que contiene el punto; conserva deshacer y rehacer.
 Lectura,Zoom numérico y conservación al cambiar página,Reader.zoomMenu,AuditTest.numericZoomAndMangaKeyboardNavigation,25–1200 % sobre el ajuste elegido; página completa y ancho restablecen 100 %.
 Lectura,Teclado externo y gestos durante edición,MainActivity.onKeyDown; PageView.onTouchEvent,AuditTest.numericZoomAndMangaKeyboardNavigation; pinchWithActiveToolNeverCreatesAnEdit,Ctrl+O/F/G/Z y Ctrl+Mayús+Z; más/menos; Esc; Re Pág y Av Pág independientes de manga; el pellizco cancela el trazo provisional.
-PDF,"Insertar páginas de otro PDF y página en blanco",PdfPages; PdfTools,AuditTest.desktopPdfPageOperationsRetainTextAfterSourceCloses; desktopBlankPageUiAndLetteringCbrExport,"PDF de origen previamente importado a la biblioteca; borrador privado. Referencia escritorio b8e0705."
+PDF,Insertar páginas de otro PDF y página en blanco,PdfPages; PdfTools,AuditTest.desktopPdfPageOperationsRetainTextAfterSourceCloses; desktopBlankPageUiAndLetteringCbrExport,PDF de origen previamente importado a la biblioteca; borrador privado. Referencia escritorio b8e0705.
 PDF,Exportar selección de páginas sin rasterizar,PdfPages.export,AuditTest.desktopPdfPageOperationsRetainTextAfterSourceCloses,"Rangos 1,3-5; orden y deduplicación; recursos y anotaciones copiados."
 HT,Exportar rotulación CBR,Workshop.exportComic,AuditTest.desktopBlankPageUiAndLetteringCbrExport,RAR5 almacenado verificado al reabrir con libarchive aislado.
+Lectura,EPUB FB2 TXT,Ebooks; BookXml; BookFormats,IntegrationTest.newFormatsMetadataAndSecureXml,Paginación fija local; originales conservados; sin DRM ni CSS editorial completo.
+Lectura,CBT CB7,ComicArchive; NativeDocumentService,IntegrationTest.newFormatsMetadataAndSecureXml,Decodificación aislada y copia ZIP privada para acceso a páginas.
+Lectura,Abrir desde explorador,IncomingDocument; manifest ACTION_VIEW,IntegrationTest.openWithIntentImportsAndResumesWithoutDuplicates,Abrir con Android; sólo contenido local y permisos del proveedor; sin modificar preferencias del sistema.
+Biblioteca,Metadatos incrustados y comparación,EmbeddedMetadata,IntegrationTest.newFormatsMetadataAndSecureXml,ComicInfo XML y metadatos EPUB/FB2; sólo completa campos vacíos automáticamente.
+Biblioteca,Colecciones inteligentes y filtros bibliográficos,SmartCollections; LibraryData v6,IntegrationTest.smartCollectionsBackupV6AndRecommendation,Compatibilidad de copias v1–v6; reglas guardadas localmente.
+Biblioteca,Siguiente tomo pendiente,CollectionScreen.recommended,IntegrationTest.smartCollectionsBackupV6AndRecommendation,Serie y orden de tomos; salta terminados.
+Biblioteca,Miniaturas de escenas y portadas diferidas,PageThumbnail; ScenesScreen,AuditTest.sceneSelectionFullscreenAndResume,Carga al dibujar filas visibles y caché por documento/página.
+PDF,Selección múltiple y reordenación,PdfOrganiser,IntegrationTest.pdfBulkCropHistoryAndEditableText,Selección nativa y posición de destino en lugar de arrastrar filas con ratón.
+PDF,Recorte y división de páginas dobles,PdfOrganiser,IntegrationTest.pdfBulkCropHistoryAndEditableText,CropBox conserva texto y recursos; vista previa y orden manga.
+PDF,Deshacer y rehacer,PdfHistory,IntegrationTest.nativePdfTextFormAndUndoFlow,Hasta 12 ediciones y 256 MB por sesión; original intacto.
+PDF,OCR local,PdfOcr; Tesseract4Android,IntegrationTest.ocrOfflineInvisibleUnicodeAndFormFields; cancelledOcrKeepsOriginalAndAllLanguagesInitialise,Seis modelos offline; selección de páginas; omite texto existente; capa invisible Unicode.
+PDF,Cuadros de texto editables,PdfText,IntegrationTest.pdfBulkCropHistoryAndEditableText; nativePdfTextFormAndUndoFlow,Contenido vectorial con registro editable; reubicación y eliminación.
+PDF,Formularios,PdfForms,IntegrationTest.nativePdfTextFormAndUndoFlow,AcroForm texto/casillas/opciones; no XFA ni firmas con certificado.
+PDF,Firma dibujada propia de Android,PdfSignature,AuditTest.signatureNativeDrawingEditingPlacementAndRemoval; signatureRotationCropAndPrintedPixels,Dibujo y edición conservados; guardado e impresión con vectores.
+HT,Vista previa ajuste y tamaño de globo,WorkshopText; PageView,AuditTest.brushWidthAndTouchTextEditingRoundTrip; IntegrationTest.letteringStylesScriptAndV3RoundTrip,Vista previa nativa; ajuste automático opcional y aviso de desbordamiento.
+HT,Estilos vinculados y guion de traducción,WorkshopText; WorkshopScript,IntegrationTest.letteringStylesScriptAndV3RoundTrip,Estilos de proyecto; orden manual/geométrico; revisión; proyectos v1–v3.
+Identidad,FLCL y fuentes de temas,BrandTypeface; FlclTheme,AuditTest.completeThemesMenuRetainsLibrary,Cuatro temas dentro de Completa; Astro Skull inicial.
+Extracción,ZIP RAR4 RAR5 7Z y subcarpetas,ArchiveExtraction; NativeDocumentService; Transfers,ArchiveTest.zipRar7zExtractToSafAndNeverOverwrite; ArchiveTest.nativeExtractionPickerFlowAndOptionalLibraryImport,Selector SAF y carpeta nueva; original preservado; añadir documentos compatibles opcional.
+Extracción,Validación y cancelación,ArchiveExtraction,ArchiveTest.unsafeCorruptEncryptedArchivesRejectedBeforeWriting; ArchiveTest.interruptedExtractionRetainsCompleteFilesAndRemovesIncomplete,Sin enlaces ni escapes ni sobrescritura; límites de recursos; archivo incompleto retirado; contraseña y multivolumen no admitidos.

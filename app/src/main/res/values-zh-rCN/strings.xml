@@ -404,4 +404,90 @@
     <string name="msg_0402">"选择书库中的文件格式。将在此位置创建或使用已有的 B-Library 文件夹。验证副本后才会移动原文件。书库仍可正常使用。"</string>
     <string name="msg_0403">"已选择文件：%1$d"</string>
     <string name="msg_0404">"%1$s · %2$d"</string>
+    <string name="msg_0405" formatted="false">"绘制签名"</string>
+    <string name="msg_0406" formatted="false">"请绘制签名。您可以撤销笔画并调整墨迹。"</string>
+    <string name="msg_0407" formatted="false">"签名画布"</string>
+    <string name="msg_0408" formatted="false">"清除签名"</string>
+    <string name="msg_0409" formatted="false">"黑色"</string>
+    <string name="msg_0410" formatted="false">"蓝色"</string>
+    <string name="msg_0411" formatted="false">"放置签名"</string>
+    <string name="msg_0412" formatted="false">"请先绘制签名再继续。"</string>
+    <string name="msg_0413" formatted="false">"拖出一个矩形来放置签名。签名大小将适应矩形。"</string>
+    <string name="msg_0414" formatted="false">"签名"</string>
+    <string name="msg_0415" formatted="false">"应用到草稿前，请检查页面上的签名。"</string>
+    <string name="msg_0416" formatted="false">"重新定位"</string>
+    <string name="msg_0417" formatted="false">"编辑签名"</string>
+    <string name="msg_0418" formatted="false">"主题"</string>
+    <string name="ui_0419">"文字适应气泡"</string>
+    <string name="ui_0420">"对齐"</string>
+    <string name="ui_0421">"拖动新的气泡边框"</string>
+    <string name="ui_0422">"搜索"</string>
+    <string name="ui_0423">"智能收藏集"</string>
+    <string name="ui_0424">"放置文字"</string>
+    <string name="ui_0425">"与文件比较"</string>
+    <string name="ui_0426">"PDF 文本框"</string>
+    <string name="ui_0427">"文字超出气泡。请扩大区域或启用自动适应。"</string>
+    <string name="ui_0428">"样式"</string>
+    <string name="ui_0429">"项目样式"</string>
+    <string name="ui_0430">"文字格式无效。"</string>
+    <string name="ui_0431">"翻译脚本"</string>
+    <string name="ui_0432">"采用所选值"</string>
+    <string name="ui_0433">"没有可编辑的表单字段。"</string>
+    <string name="ui_0434">"书目信息没有差异。"</string>
+    <string name="ui_0435">"名称"</string>
+    <string name="ui_0436">"新建智能收藏集"</string>
+    <string name="ui_0437">"漫画顺序（从右到左）"</string>
+    <string name="ui_0438">"整理页面"</string>
+    <string name="ui_0439">"第 %1$d 页"</string>
+    <string name="ui_0440">"离线识别扫描页。跳过已有文字的页面。"</string>
+    <string name="ui_0441">"文字识别（OCR）"</string>
+    <string name="ui_0442">"裁剪或拆分页面"</string>
+    <string name="ui_0443">"填写表单"</string>
+    <string name="ui_0444">"恢复自动排序"</string>
+    <string name="ui_0445">"请检查文字、大小和颜色。"</string>
+    <string name="ui_0446">"应用前请检查位置和文字。"</string>
+    <string name="ui_0447">"阅读方向"</string>
+    <string name="ui_0448">"下一本阅读"</string>
+    <string name="ui_0449">"字号"</string>
+    <string name="ui_0450">"翻译预览"</string>
+    <string name="ui_0451">"已存在同名收藏集。"</string>
+    <string name="ui_0452">"从草稿中移除所选页面？"</string>
+    <string name="ui_0453">"裁剪页边距"</string>
+    <string name="ui_0454">"拆分跨页"</string>
+    <string name="ui_0455">"左"</string>
+    <string name="ui_0456">"右"</string>
+    <string name="ui_0457">"上"</string>
+    <string name="ui_0458">"下"</string>
+    <string name="ui_0459">"拆分位置"</string>
+    <string name="ui_0460">"居中"</string>
+    <string name="ui_0461">"对话"</string>
+    <string name="ui_0462">"旁白"</string>
+    <string name="ui_0463">"喊叫"</string>
+    <string name="ui_0464">"调整气泡大小"</string>
+    <string name="ui_0465">"已审核／待审核"</string>
+    <string name="ui_0466">"从左到右"</string>
+    <string name="ui_0467">"从右到左"</string>
+    <string name="ui_0468">"行距（60–200 %）"</string>
+    <string name="ui_0469">"描边宽度（0–12）"</string>
+    <string name="ui_0470">"描边颜色"</string>
+    <string name="ui_0471">"自定义"</string>
+    <string name="ui_0472">"请选择 PDF、CBZ、CBR、CBT、CB7、EPUB、FB2 或 TXT。"</string>
+    <string name="ui_0473">"添加书籍、漫画或 PDF。页码会自动保存，方便随时继续阅读。"</string>
+    <string name="ui_0474">"通过 Android 文件选择器添加 PDF、CBZ、CBR、CBT、CB7、EPUB、FB2 和 TXT。"</string>
+    <string name="archive_00">"压缩包包含不允许的路径、链接或重复条目。"</string>
+    <string name="archive_01">"暂不支持解压带密码的压缩包。"</string>
+    <string name="archive_02">"压缩包超出解压限制。"</string>
+    <string name="archive_03">"无法读取压缩包。请确认它是完整且无密码的 ZIP、RAR 或 7Z 文件。"</string>
+    <string name="archive_04">"压缩包为空。"</string>
+    <string name="archive_05">"解压完成"</string>
+    <string name="archive_06">"已取消解压"</string>
+    <string name="archive_07">"解压未完成"</string>
+    <string name="archive_08">"已解压文件：%1$d\n文件夹：%2$s\n原始压缩包已保留。"</string>
+    <string name="archive_09">"文件提供方未允许删除不完整的文件。请检查目标文件夹。"</string>
+    <string name="archive_10">"将文档添加到书库"</string>
+    <string name="archive_11">"解压 ZIP、RAR 或 7Z"</string>
+    <string name="archive_12">"选择压缩包，然后选择目标文件夹。将创建新的子文件夹，不会覆盖现有文件。保留原始压缩包。不支持密码和分卷压缩包。"</string>
+    <string name="archive_13">"选择文件"</string>
+    <string name="archive_14">"选择解压位置"</string>
+    <string name="archive_15">"请选择保存解压内容的文件夹。"</string>
 </resources>

@@ -404,4 +404,90 @@
     <string name="msg_0402">"Escolha os formatos da sua biblioteca. A pasta B-Library será criada ou reutilizada neste local. Os originais serão movidos após a verificação da cópia. Sua biblioteca continuará disponível."</string>
     <string name="msg_0403">"Arquivos selecionados: %1$d"</string>
     <string name="msg_0404">"%1$s · %2$d"</string>
+    <string name="msg_0405" formatted="false">"Desenhar assinatura"</string>
+    <string name="msg_0406" formatted="false">"Desenhe sua assinatura. Você pode desfazer traços e ajustar a tinta."</string>
+    <string name="msg_0407" formatted="false">"Área da assinatura"</string>
+    <string name="msg_0408" formatted="false">"Apagar assinatura"</string>
+    <string name="msg_0409" formatted="false">"Preto"</string>
+    <string name="msg_0410" formatted="false">"Azul"</string>
+    <string name="msg_0411" formatted="false">"Posicionar assinatura"</string>
+    <string name="msg_0412" formatted="false">"Desenhe uma assinatura antes de continuar."</string>
+    <string name="msg_0413" formatted="false">"Arraste um retângulo para posicionar a assinatura. O tamanho será ajustado ao retângulo."</string>
+    <string name="msg_0414" formatted="false">"Assinatura"</string>
+    <string name="msg_0415" formatted="false">"Confira a assinatura na página antes de aplicá-la ao rascunho."</string>
+    <string name="msg_0416" formatted="false">"Reposicionar"</string>
+    <string name="msg_0417" formatted="false">"Editar assinatura"</string>
+    <string name="msg_0418" formatted="false">"Temas"</string>
+    <string name="ui_0419">"Ajustar texto ao balão"</string>
+    <string name="ui_0420">"Alinhamento"</string>
+    <string name="ui_0421">"Arraste a nova área do balão"</string>
+    <string name="ui_0422">"Buscar"</string>
+    <string name="ui_0423">"Coleções inteligentes"</string>
+    <string name="ui_0424">"Posicionar texto"</string>
+    <string name="ui_0425">"Comparar com o arquivo"</string>
+    <string name="ui_0426">"Caixa de texto PDF"</string>
+    <string name="ui_0427">"O texto ultrapassa o balão. Amplie a área ou ative o ajuste automático."</string>
+    <string name="ui_0428">"Estilo"</string>
+    <string name="ui_0429">"Estilos do projeto"</string>
+    <string name="ui_0430">"Formatação de texto inválida."</string>
+    <string name="ui_0431">"Roteiro de tradução"</string>
+    <string name="ui_0432">"Usar valores selecionados"</string>
+    <string name="ui_0433">"Não há campos de formulário editáveis."</string>
+    <string name="ui_0434">"Não há diferenças bibliográficas."</string>
+    <string name="ui_0435">"Nome"</string>
+    <string name="ui_0436">"Nova coleção inteligente"</string>
+    <string name="ui_0437">"Ordem mangá (direita para esquerda)"</string>
+    <string name="ui_0438">"Organizar páginas"</string>
+    <string name="ui_0439">"Pág. %1$d"</string>
+    <string name="ui_0440">"Reconhece páginas digitalizadas sem conexão. Ignora páginas que já contêm texto."</string>
+    <string name="ui_0441">"Reconhecer texto (OCR)"</string>
+    <string name="ui_0442">"Recortar ou dividir páginas"</string>
+    <string name="ui_0443">"Preencher formulário"</string>
+    <string name="ui_0444">"Restaurar ordem automática"</string>
+    <string name="ui_0445">"Confira o texto, tamanho e cor."</string>
+    <string name="ui_0446">"Confira a posição e o texto antes de aplicar."</string>
+    <string name="ui_0447">"Sentido de leitura"</string>
+    <string name="ui_0448">"Próximo para ler"</string>
+    <string name="ui_0449">"Tamanho da letra"</string>
+    <string name="ui_0450">"Prévia da tradução"</string>
+    <string name="ui_0451">"Já existe uma coleção com esse nome."</string>
+    <string name="ui_0452">"Remover as páginas selecionadas do rascunho?"</string>
+    <string name="ui_0453">"Recortar margens"</string>
+    <string name="ui_0454">"Dividir página dupla"</string>
+    <string name="ui_0455">"Esquerda"</string>
+    <string name="ui_0456">"Direita"</string>
+    <string name="ui_0457">"Acima"</string>
+    <string name="ui_0458">"Abaixo"</string>
+    <string name="ui_0459">"Ponto de divisão"</string>
+    <string name="ui_0460">"Centro"</string>
+    <string name="ui_0461">"Diálogo"</string>
+    <string name="ui_0462">"Narrador"</string>
+    <string name="ui_0463">"Grito"</string>
+    <string name="ui_0464">"Redimensionar balão"</string>
+    <string name="ui_0465">"Revisado / pendente"</string>
+    <string name="ui_0466">"Esquerda para direita"</string>
+    <string name="ui_0467">"Direita para esquerda"</string>
+    <string name="ui_0468">"Entrelinhas (60–200 %)"</string>
+    <string name="ui_0469">"Espessura do contorno (0–12)"</string>
+    <string name="ui_0470">"Cor do contorno"</string>
+    <string name="ui_0471">"Personalizado"</string>
+    <string name="ui_0472">"Selecione PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 ou TXT."</string>
+    <string name="ui_0473">"Adicione livros, quadrinhos ou PDFs. Sua página será salva para continuar quando quiser."</string>
+    <string name="ui_0474">"Adicione documentos pelo seletor do Android: PDF, CBZ, CBR, CBT, CB7, EPUB, FB2 e TXT."</string>
+    <string name="archive_00">"O arquivo contém caminhos, links ou entradas repetidas não permitidos."</string>
+    <string name="archive_01">"A extração de arquivos com senha não está disponível."</string>
+    <string name="archive_02">"O arquivo excede os limites de extração."</string>
+    <string name="archive_03">"Não foi possível ler o arquivo. Verifique se é um ZIP, RAR ou 7Z completo e sem senha."</string>
+    <string name="archive_04">"O arquivo está vazio."</string>
+    <string name="archive_05">"Extração concluída"</string>
+    <string name="archive_06">"Extração cancelada"</string>
+    <string name="archive_07">"Extração incompleta"</string>
+    <string name="archive_08">"Arquivos extraídos: %1$d\nPasta: %2$s\nO arquivo original é preservado."</string>
+    <string name="archive_09">"O provedor não permitiu remover o arquivo incompleto. Verifique a pasta de destino."</string>
+    <string name="archive_10">"Adicionar documentos à biblioteca"</string>
+    <string name="archive_11">"Extrair ZIP, RAR ou 7Z"</string>
+    <string name="archive_12">"Escolha um arquivo compactado e depois uma pasta de destino. Uma nova subpasta será criada, sem substituir arquivos. O original será preservado. Senhas e arquivos divididos em partes não são aceitos."</string>
+    <string name="archive_13">"Escolher arquivo"</string>
+    <string name="archive_14">"Escolher destino da extração"</string>
+    <string name="archive_15">"Selecione a pasta para salvar o conteúdo extraído."</string>
 </resources>

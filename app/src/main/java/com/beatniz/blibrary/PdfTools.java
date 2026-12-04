@@ -19,10 +19,12 @@ final class PdfTools {
   final Reader r;
   final MainActivity a;
   String active;
+  final PdfHistory history;
 
   PdfTools(Reader reader) {
     r = reader;
     a = r.a;
+    history = new PdfHistory(a.getCacheDir());
   }
 
   File draft(String id) {
@@ -40,16 +42,22 @@ final class PdfTools {
   void edit(Edit action, int next) {
     String id = r.id;
     matches.clear();
-    a.job(
+    a.cancellable(
         () -> {
           File f = File.createTempFile("pdf-", ".tmp", a.getFilesDir());
+          File before = null;
           try {
+            before = history.snapshot(source(id));
             try (PDDocument doc = PdfDocuments.open(source(id))) {
               action.edit(doc);
               doc.save(f);
             }
+            Operation.check();
             if (!f.renameTo(draft(id))) throw new UiException("No se pudo guardar el borrador.");
+            history.commit(id, before);
+            before = null;
           } finally {
+            if (before != null) before.delete();
             f.delete();
           }
           return true;
@@ -73,6 +81,7 @@ final class PdfTools {
       a.t("Índice"),
       a.t("Resaltar área"),
       a.t("Añadir nota"),
+      a.t("Dibujar firma"),
       a.t("Anotaciones"),
       a.t("Girar 90°"),
       a.t("Mover página"),
@@ -83,7 +92,14 @@ final class PdfTools {
       a.t("Volver al original"),
       a.t("Insertar páginas de otro PDF"),
       a.t("Insertar página en blanco"),
-      a.t("Exportar páginas PDF")
+      a.t("Exportar páginas PDF"),
+      a.t("Organizar páginas"),
+      a.t("Recortar o dividir páginas"),
+      a.t("Deshacer"),
+      a.t("Rehacer"),
+      a.t("Reconocer texto (OCR)"),
+      a.t("Cuadro de texto PDF"),
+      a.t("Rellenar formulario")
     };
     a.menu(
         a.t("Editor PDF · Pág. %1$d", r.index + 1),
@@ -91,6 +107,39 @@ final class PdfTools {
         i -> {
           int pg = r.index;
           switch (i) {
+            case 24:
+              new PdfText(this).open();
+              break;
+            case 25:
+              new PdfForms(this).open();
+              break;
+            case 23:
+              new PdfOcr(this).dialog();
+              break;
+            case 19:
+              new PdfOrganiser(this).select();
+              break;
+            case 20:
+              new PdfOrganiser(this).cropDialog();
+              break;
+            case 21:
+            case 22:
+              String id = r.id;
+              a.job(
+                  () -> history.restore(id, source(id), draft(id), i == 22),
+                  ok -> {
+                    if (ok) r.show(id, pg);
+                    else
+                      a.notice(
+                          a.t(
+                              i == 22
+                                  ? "No hay cambios para rehacer."
+                                  : "No hay cambios para deshacer."));
+                  });
+              break;
+            case 7:
+              new PdfSignature(this).open();
+              break;
             case 0:
               r.show(r.id, pg);
               break;
@@ -118,10 +167,10 @@ final class PdfTools {
             case 6:
               area("Nota", pg);
               break;
-            case 7:
+            case 8:
               annotations(pg);
               break;
-            case 8:
+            case 9:
               edit(
                   d -> {
                     PDPage p = d.getPage(pg);
@@ -129,7 +178,7 @@ final class PdfTools {
                   },
                   pg);
               break;
-            case 9:
+            case 10:
               a.ask(
                   a.t("Mover a página"),
                   "" + (pg + 1),
@@ -151,7 +200,7 @@ final class PdfTools {
                     }
                   });
               break;
-            case 10:
+            case 11:
               if (r.count < 2) {
                 a.notice(a.t("El documento debe conservar una página."));
                 break;
@@ -159,7 +208,7 @@ final class PdfTools {
               a.confirm(
                   a.t("¿Retirar esta página del borrador?"), () -> edit(d -> d.removePage(pg), pg));
               break;
-            case 11:
+            case 12:
               a.files.export(
                   a.t("Edición.pdf"),
                   "application/pdf",
@@ -170,10 +219,10 @@ final class PdfTools {
                     }
                   });
               break;
-            case 12:
+            case 13:
               print();
               break;
-            case 13:
+            case 14:
               a.confirm(
                   a.t("¿Descartar las ediciones de este PDF?"),
                   () -> {
@@ -182,16 +231,17 @@ final class PdfTools {
                       a.notice(a.t("No se pudo descartar."));
                       return;
                     }
+                    history.clear(r.id);
                     r.show(r.id, pg);
                   });
               break;
-            case 15:
+            case 16:
               insertPages();
               break;
-            case 16:
+            case 17:
               edit(d -> PdfPages.blank(d, pg), pg + 1);
               break;
-            case 17:
+            case 18:
               String book = r.id;
               int count = r.count;
               a.ask(
@@ -209,7 +259,7 @@ final class PdfTools {
                     }
                   });
               break;
-            case 14:
+            case 15:
               active = null;
               r.show(r.id, pg);
               break;
@@ -283,7 +333,7 @@ final class PdfTools {
     a.notice(a.t("Texto copiado."));
   }
 
-  String text(PDDocument doc, int pg) throws IOException {
+  static String text(PDDocument doc, int pg) throws IOException {
     PDFTextStripper stripper = new PDFTextStripper();
     stripper.setStartPage(pg + 1);
     stripper.setEndPage(pg + 1);
@@ -520,9 +570,11 @@ final class PdfTools {
           try (PDDocument d = PdfDocuments.open(source(r.id))) {
             for (PDAnnotation ann : d.getPage(pg).getAnnotations())
               list.add(
-                  annotationName(ann.getSubtype())
-                      + "  "
-                      + (ann.getContents() == null ? "" : ann.getContents()));
+                  ann.getCOSObject().containsKey(PdfSignature.KEY)
+                      ? a.t("Firma")
+                      : annotationName(ann.getSubtype())
+                          + "  "
+                          + (ann.getContents() == null ? "" : ann.getContents()));
           }
           return list;
         },
@@ -531,13 +583,75 @@ final class PdfTools {
             a.notice(a.t("Sin anotaciones en esta página."));
             return;
           }
+          a.menu(a.t("Anotaciones"), list.toArray(new String[0]), i -> annotationActions(pg, i));
+        });
+  }
+
+  void annotationActions(int pg, int index) {
+    Runnable remove =
+        () ->
+            a.confirm(
+                a.t("¿Quitar esta anotación del borrador?"),
+                () -> edit(d -> PdfSignature.remove(d.getPage(pg), index), pg));
+    a.job(
+        () -> {
+          try (PDDocument doc = PdfDocuments.open(source(r.id))) {
+            com.tom_roush.pdfbox.cos.COSDictionary record =
+                doc.getPage(pg).getAnnotations().get(index).getCOSObject();
+            if (record.containsKey(PdfText.KEY)) {
+              String value = record.getString(PdfText.KEY);
+              if (value.length() > 100000)
+                throw new UiException("Archivo de metadatos demasiado grande.");
+              return "TEXT:" + value;
+            }
+            return doc.getPage(pg)
+                .getAnnotations()
+                .get(index)
+                .getCOSObject()
+                .getString(PdfSignature.KEY, "");
+          }
+        },
+        json -> {
+          if (json.startsWith("TEXT:")) {
+            a.menu(
+                a.t("Cuadro de texto PDF"),
+                new String[] {a.t("Editar texto"), a.t("Quitar")},
+                choice -> {
+                  if (choice == 1) {
+                    remove.run();
+                    return;
+                  }
+                  try {
+                    PdfText text = new PdfText(this);
+                    text.replacing = index;
+                    text.data = new org.json.JSONObject(json.substring(5));
+                    text.open();
+                  } catch (Exception error) {
+                    a.fail(error);
+                  }
+                });
+            return;
+          }
+          if (json.isEmpty()) {
+            remove.run();
+            return;
+          }
           a.menu(
-              a.t("Anotaciones"),
-              list.toArray(new String[0]),
-              i ->
-                  a.confirm(
-                      a.t("¿Quitar esta anotación del borrador?"),
-                      () -> edit(d -> d.getPage(pg).getAnnotations().remove(i), pg)));
+              a.t("Firma"),
+              new String[] {a.t("Editar firma"), a.t("Borrar firma")},
+              choice -> {
+                if (choice == 1) {
+                  remove.run();
+                  return;
+                }
+                try {
+                  PdfSignature signature = new PdfSignature(this);
+                  signature.load(json, index);
+                  signature.open();
+                } catch (Exception error) {
+                  a.fail(error);
+                }
+              });
         });
   }
 

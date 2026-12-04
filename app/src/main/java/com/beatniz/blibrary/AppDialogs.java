@@ -1,7 +1,6 @@
 package com.beatniz.blibrary;
 
 import android.app.AlertDialog;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
@@ -35,10 +34,7 @@ final class AppDialogs extends AlertDialog.Builder {
     row.addView(icon, new LinearLayout.LayoutParams(a.dp(32), a.dp(32)));
     TextView label = a.label(title.toString(), 21, MainActivity.PAPER);
     label.setPadding(a.dp(12), 0, 0, 0);
-    label.setTypeface(
-        Typeface.create(
-            a.prism() ? "serif" : "sans-serif-medium",
-            a.prism() ? Typeface.BOLD_ITALIC : Typeface.NORMAL));
+    label.setTypeface(BrandTypeface.title(a));
     if (Build.VERSION.SDK_INT >= 28) label.setAccessibilityHeading(true);
     row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
     return row;

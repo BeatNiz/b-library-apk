@@ -160,6 +160,13 @@ public class MoveTestProvider extends ContentProvider {
 
   public ParcelFileDescriptor openDocument(String id, String mode, CancellationSignal signal)
       throws FileNotFoundException {
+    if (mode.equals("r") && file(id).getName().equals("truncate-extract.bin")) {
+      try (RandomAccessFile broken = new RandomAccessFile(file(id), "rw")) {
+        broken.setLength(0);
+      } catch (IOException e) {
+        throw new FileNotFoundException(e.toString());
+      }
+    }
     return ParcelFileDescriptor.open(file(id), ParcelFileDescriptor.parseMode(mode));
   }
 

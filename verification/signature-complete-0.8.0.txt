@@ -1,0 +1,57 @@
+B-Library Completa 0.8.0 (versionCode 16)
+Verificación: 2026-12-03, America/Mexico_City
+
+Cambios:
+- Única variante de distribución: complete, paquete com.beatniz.blibrary.
+- Astro Skull inicial; Pink Floyd y Puebla FC en Más > Ajustes > Temas.
+- Firma dibujada: deshacer, borrar, tinta negra/azul, grosor, tamaño y posición.
+- Vista previa antes de aplicar; edición y retirada desde Anotaciones.
+- El original permanece intacto; se modifica el borrador y se exporta una copia.
+- Trazos vectoriales en contenido PDF aislado mediante estados gráficos.
+  Un registro oculto mantiene los datos y referencias necesarios para editar.
+  No se depende del renderizado de sellos de PdfRenderer ni se rasteriza el PDF.
+- La impresión usa la clonación de páginas que preserva recursos heredados,
+  recorte, orientación y referencias entre las capas y el registro de la firma.
+- Es una firma visual, no una firma digital criptográfica.
+
+Pruebas:
+Emulador desechable Android 16 / API 36.1, x86_64, 2048 MB.
+Resultado final: OK (6 tests), 76.813 segundos.
+1. pdfEditSearchAnnotationsAndSaveReopens
+2. completeThemesMenuRetainsLibrary
+3. signatureNativeDrawingEditingPlacementAndRemoval
+4. desktopPdfPageOperationsRetainTextAfterSourceCloses
+5. signatureRotationCropAndPrintedPixels
+6. printInheritedResourcesAndPageIntervals
+
+Cobertura: dibujo por eventos táctiles reales, deshacer/borrar, color, vista
+previa, reubicación, edición posterior, exportación, impresión y eliminación.
+Se compara el contenido original después de quitar la firma y se confirma que
+el archivo original conserva sus bytes. Se renderizan los PDF impresos a 0,
+90, 180 y 270 grados con CropBox desplazado, en modos pantalla e impresión;
+se comprueban los píxeles de tinta y su ubicación, y se retira la capa tras
+reabrir. Los tres temas conservan el documento de la biblioteca de prueba.
+Capturas del lienzo, vista previa, firma aplicada y tres temas revisadas.
+Registro de errores de ejecución de la pasada final: vacío.
+
+La primera pasada detectó que Android no mostraba los sellos PDF y motivó
+el cambio a contenido vectorial. Hubo además avisos ANR de apps del emulador;
+se desactivaron Mensajes y Bienestar Digital exclusivamente en el AVD de
+pruebas, se reinició con 2048 MB y se repitió la batería completa con éxito.
+No se ejecutaron pruebas destructivas ni instalaciones en dispositivos físicos.
+
+Comprobaciones de compilación:
+assembleCompleteDebug, assembleCompleteDebugAndroidTest: correctos.
+lintCompleteDebug: 0 errores, 30 advertencias.
+check_i18n.py: 418 mensajes, 6 catálogos completos y argumentos correctos.
+Idiomas: ES (MX), EN (UK), PT (BR), japonés, chino simplificado y ruso.
+
+Las fuentes se entregan como cambios locales en el repositorio; esta petición
+no incluye commit ni push. La firma de distribución mantiene la cadena de
+actualización existente. Los detalles del APK verificado se añaden debajo.
+
+APK release firmado: B-Library-Completa-0.8.0.apk
+SHA-256: b956395a2392f798f247af03242a890f39f7f28c94c88595cbeaeae5d16aa6ee
+Certificado: 23b958a8f0639a7e122f5eca3a23657f5eb1996ecdfae66b1b0e1bc0bc344e60
+Verificados: paquete, versión, ausencia de debuggable, v2/v3 y alineación de 16 KB.
+Entrega única: F:/Beat Docs/Proyectos-EXE-APK/APK's/B-Library/B-Library-Completa-0.8.0.apk

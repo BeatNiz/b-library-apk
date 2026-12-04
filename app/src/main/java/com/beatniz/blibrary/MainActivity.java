@@ -69,7 +69,10 @@ public class MainActivity extends Activity {
 
   public void onCreate(Bundle state) {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
-    setTheme(puebla() ? R.style.PueblaTheme : prism() ? R.style.PrismTheme : R.style.AstroTheme);
+    setTheme(
+        flcl()
+            ? R.style.FlclTheme
+            : puebla() ? R.style.PueblaTheme : prism() ? R.style.PrismTheme : R.style.AstroTheme);
     super.onCreate(state);
     if (!Authorship.valid(Authorship.LABEL, Authorship.PROFILE)) {
       new AppDialogs(this)
@@ -84,7 +87,8 @@ public class MainActivity extends Activity {
     shelf = getSharedPreferences("collection", MODE_PRIVATE);
     root = new LinearLayout(this);
     root.setOrientation(LinearLayout.VERTICAL);
-    root.setBackgroundColor(puebla() ? 0xff091a2d : prism() ? android.graphics.Color.BLACK : INK);
+    root.setBackgroundColor(
+        flcl() ? 0xff142024 : puebla() ? 0xff091a2d : prism() ? android.graphics.Color.BLACK : INK);
     root.setOnApplyWindowInsetsListener(
         (v, i) -> {
           v.setPadding(
@@ -99,6 +103,7 @@ public class MainActivity extends Activity {
     collection = new CollectionScreen(this);
     reader = new Reader(this);
     files = new Transfers(this, state);
+    if (IncomingDocument.receive(this, getIntent())) return;
     String saved = state == null ? null : state.getString("doc");
     if (saved != null && shelf.contains("title." + saved)) read(saved, page(saved));
     else library();
@@ -106,6 +111,13 @@ public class MainActivity extends Activity {
       shelf.edit().putBoolean("tutorial", true).apply();
       tutorial();
     }
+  }
+
+  @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    setIntent(intent);
+    IncomingDocument.receive(this, intent);
   }
 
   void tutorial() {
@@ -226,23 +238,29 @@ public class MainActivity extends Activity {
   }
 
   boolean prism() {
-    return !puebla() && shelf.getBoolean("prism", BuildConfig.PINK_FLOYD);
+    return !flcl() && !puebla() && shelf.getBoolean("prism", BuildConfig.PINK_FLOYD);
   }
 
   boolean puebla() {
-    return BuildConfig.PUEBLA && shelf.getBoolean("puebla", true);
+    return !flcl() && shelf.getBoolean("puebla", BuildConfig.PUEBLA);
+  }
+
+  boolean flcl() {
+    return shelf.getBoolean("flcl", false);
   }
 
   int accent() {
-    return puebla() ? 0xff93d4ff : prism() ? 0xffdedede : AMBER;
+    return flcl() ? 0xffffa58b : puebla() ? 0xff93d4ff : prism() ? 0xffdedede : AMBER;
   }
 
   int panelColor() {
-    return puebla() ? 0xff10253b : prism() ? 0xff181818 : 0xff191f28;
+    return flcl() ? 0xff1d3338 : puebla() ? 0xff10253b : prism() ? 0xff181818 : 0xff191f28;
   }
 
   int brandIcon() {
-    return puebla() ? R.drawable.puebla_crest : prism() ? R.drawable.prism_icon : R.drawable.mark;
+    return flcl()
+        ? R.drawable.flcl_mark
+        : puebla() ? R.drawable.puebla_crest : prism() ? R.drawable.prism_icon : R.drawable.mark;
   }
 
   Button button(String title, Runnable action) {
